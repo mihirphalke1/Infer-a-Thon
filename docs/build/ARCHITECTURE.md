@@ -1,0 +1,5 @@
+# Local architecture
+
+One Python process serves static, dependency-free browser UI and a JSON API on loopback. SQLite holds approval-bound run state. A case contains pinned upstream coordinates, a report and isolated HTML. Browser tools examine the rendered nodes. SIE ranks a small typed catalog of repair playbooks against the report. Structural preconditions and independent checks constrain a proposal. The approval endpoint binds the reviewed diff to its digest, persists the approved bytes inside a run workspace and reopens them in Chromium. The source checkout is outside the agent's write surface.
+
+A judge can replay recorded model outputs offline. Cache keys include the model input and candidate catalog. Mode and model are visible on individual runs. A live endpoint can rank new inputs. No credential is required for local inference. Malformed requests, missing rankings and ambiguous edits yield errors or holds. The API contract records request and result fields. [Contract](CONTRACT.md)
