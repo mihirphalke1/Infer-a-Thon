@@ -1,0 +1,236 @@
+{
+  "measure": "top-1 repair playbook on eight hand-authored report paraphrases",
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "modelRevision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+  "baseline": "Jaccard similarity of lowercase alphanumeric word sets; catalog order breaks ties",
+  "count": 8,
+  "lexicalCorrect": 6,
+  "sieCorrect": 8,
+  "scope": "Four known repair families. Synthetic reports; no independent production sample.",
+  "reports": [
+    {
+      "expected": "heading",
+      "report": "Opening the rotor on checkout gives me subheadings but no top-level entry for the page title.",
+      "lexical": "heading",
+      "sie": "heading",
+      "rankings": [
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -1.4129892587661743
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -10.505308151245117
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -11.064152717590332
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -11.10875415802002
+        }
+      ]
+    },
+    {
+      "expected": "heading",
+      "report": "Pressing the screen reader shortcut for the first level skips the words at the top of the form.",
+      "lexical": "heading",
+      "sie": "heading",
+      "rankings": [
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": 2.483351230621338
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -9.402888298034668
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -11.130711555480957
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -11.241067886352539
+        }
+      ]
+    },
+    {
+      "expected": "current",
+      "report": "Among numbered page links I cannot tell which result page I am already visiting.",
+      "lexical": "name",
+      "sie": "current",
+      "rankings": [
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -9.472529411315918
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -10.952722549438477
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -10.996957778930664
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -11.467451095581055
+        }
+      ]
+    },
+    {
+      "expected": "current",
+      "report": "The second paginator link is highlighted. On focus I hear only its number.",
+      "lexical": "disabled",
+      "sie": "current",
+      "rankings": [
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -0.6004709005355835
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -11.307162284851074
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -11.465957641601562
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -11.466910362243652
+        }
+      ]
+    },
+    {
+      "expected": "disabled",
+      "report": "A greyed out tab is announced the same way as the controls that are available.",
+      "lexical": "disabled",
+      "sie": "disabled",
+      "rankings": [
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -5.753296375274658
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -9.6198091506958
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -10.894831657409668
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -11.216287612915039
+        }
+      ]
+    },
+    {
+      "expected": "disabled",
+      "report": "The navigation shows one option as unavailable, yet the accessibility inspector considers that tab enabled.",
+      "lexical": "disabled",
+      "sie": "disabled",
+      "rankings": [
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": 5.3136491775512695
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -6.677112579345703
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -10.325119018554688
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -10.928596496582031
+        }
+      ]
+    },
+    {
+      "expected": "name",
+      "report": "My reader says button twice in the tools row. Nobody has supplied names for the two symbols.",
+      "lexical": "name",
+      "sie": "name",
+      "rankings": [
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -3.6250686645507812
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -10.62112045288086
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -10.64139175415039
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -11.363186836242676
+        }
+      ]
+    },
+    {
+      "expected": "name",
+      "report": "I cannot identify either toolbar action without seeing the artwork; the controls are silent about their purpose.",
+      "lexical": "name",
+      "sie": "name",
+      "rankings": [
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": -1.060553789138794
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": -10.341560363769531
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": -11.189592361450195
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": -11.261609077453613
+        }
+      ]
+    }
+  ]
+}
