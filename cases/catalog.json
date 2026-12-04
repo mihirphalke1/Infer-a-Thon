@@ -13,7 +13,13 @@
       14,
       18
     ],
-    "upstreamSha256": "7fabd7ec9b05acc26e1b28b148ad1af71c812cea68eb31321cf5dcc7a90ec189"
+    "upstreamSha256": "7fabd7ec9b05acc26e1b28b148ad1af71c812cea68eb31321cf5dcc7a90ec189",
+    "additionalSourceLines": [
+      [
+        70,
+        86
+      ]
+    ]
   },
   {
     "id": "pagination",
