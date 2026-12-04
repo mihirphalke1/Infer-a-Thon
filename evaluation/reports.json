@@ -1,0 +1,10 @@
+[
+  {"expected":"heading","report":"Opening the rotor on checkout gives me subheadings but no top-level entry for the page title."},
+  {"expected":"heading","report":"Pressing the screen reader shortcut for the first level skips the words at the top of the form."},
+  {"expected":"current","report":"Among numbered page links I cannot tell which result page I am already visiting."},
+  {"expected":"current","report":"The second paginator link is highlighted. On focus I hear only its number."},
+  {"expected":"disabled","report":"A greyed out tab is announced the same way as the controls that are available."},
+  {"expected":"disabled","report":"The navigation shows one option as unavailable, yet the accessibility inspector considers that tab enabled."},
+  {"expected":"name","report":"My reader says button twice in the tools row. Nobody has supplied names for the two symbols."},
+  {"expected":"name","report":"I cannot identify either toolbar action without seeing the artwork; the controls are silent about their purpose."}
+]
