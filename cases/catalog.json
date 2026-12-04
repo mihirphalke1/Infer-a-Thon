@@ -1,0 +1,61 @@
+[
+  {
+    "id": "checkout",
+    "pr": 40619,
+    "title": "Missing checkout heading",
+    "component": "Checkout",
+    "report": "The checkout form is visible, but navigating by level-one heading skips its title.",
+    "sourcePath": "site/content/docs/5.3/examples/checkout/index.html",
+    "url": "https://github.com/twbs/bootstrap/pull/40619",
+    "sourceRevision": "7c392498fabed7b4327e7c798c6af152b5071d29",
+    "kind": "historical",
+    "sourceLines": [
+      14,
+      18
+    ],
+    "upstreamSha256": "7fabd7ec9b05acc26e1b28b148ad1af71c812cea68eb31321cf5dcc7a90ec189"
+  },
+  {
+    "id": "pagination",
+    "pr": 43040,
+    "title": "Current page on the wrong element",
+    "component": "Pagination",
+    "report": "When I tab through the pagination links, page two is selected visually but the focused link has no current-page state.",
+    "sourcePath": "site/src/assets/examples/cheatsheet/index.astro",
+    "url": "https://github.com/twbs/bootstrap/pull/43040",
+    "sourceRevision": "a365d67ba8cef6ff13a6978525d07296aabf2bc5",
+    "kind": "historical",
+    "sourceLines": [
+      1272,
+      1280
+    ],
+    "upstreamSha256": "8b02a1905eb78070be5135eb336224cd1c8e3adef648d542b1ad32ecfe907734"
+  },
+  {
+    "id": "navigation",
+    "pr": 38827,
+    "title": "Disabled navigation has no state",
+    "component": "Navigation",
+    "report": "The disabled tab looks unavailable in the navigation, but assistive technology reports it as enabled.",
+    "sourcePath": "js/tests/visual/tab.html",
+    "url": "https://github.com/twbs/bootstrap/pull/38827",
+    "sourceRevision": "787dfea8a29db138d5ff6100fc894f457ccd4169",
+    "kind": "historical",
+    "sourceLines": [
+      163,
+      171
+    ],
+    "upstreamSha256": "e5cf46a9071cb0b1275a66f83d8a99b7a162fb14e20b018fc03aad5602208e60"
+  },
+  {
+    "id": "ambiguous",
+    "pr": null,
+    "title": "Unnamed icon buttons",
+    "component": "Toolbar",
+    "report": "Two unlabeled icon buttons appear in the toolbar. The design has no text explaining which action either button performs.",
+    "sourcePath": "challenge/toolbar.html",
+    "url": null,
+    "sourceRevision": null,
+    "kind": "challenge"
+  }
+]
