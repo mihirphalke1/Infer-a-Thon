@@ -218,6 +218,13 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     checkPanel("After · verification", run.after || [], afterEmpty),
   );
   surface.append(observations);
+  const witnesses = run.witness;
+  if (witnesses?.before && Object.keys(witnesses.before).length) {
+    const details = element("details", "run-report");
+    details.append(element("summary", "", "Inspect browser observations"));
+    details.append(codeBlock(JSON.stringify(witnesses, null, 2), "source"));
+    surface.append(details);
+  }
   if (run.diff) {
     const diff = element("section", "diff-panel");
     const diffHeader = element("header", "section-row source-header");

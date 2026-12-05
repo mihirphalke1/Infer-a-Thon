@@ -109,8 +109,12 @@ function renderWorkflow(run, pending) {
   if (run?.status === "proposed") stepStates[1] = "active";
   if (run?.status === "blocked") stepStates[1] = "stopped";
   if (run?.status === "verified" || run?.status === "failed") {
-    stepStates[1] = "complete";
-    stepStates[2] = run.status === "verified" ? "complete" : "stopped";
+    if (run.events.some((event) => event.tool === "Approval")) {
+      stepStates[1] = "complete";
+      stepStates[2] = run.status === "verified" ? "complete" : "stopped";
+    } else {
+      stepStates[0] = "stopped";
+    }
   }
   if (pending?.type === "analyze") stepStates.splice(0, 3, "active", "", "");
   if (pending?.type === "approve") stepStates.splice(0, 3, "complete", "complete", "active");
@@ -210,7 +214,7 @@ function reportCard(item, pending) {
   if (state.pending && !pending) buttonRow.append(element("small", "muted", "Another case is running."));
   card.append(heading, report, options);
   if (item.kind === "local" && state.engine?.mode !== "live") {
-    card.append(element("p", "local-note", "Ranking this report requires live SIE."));
+    card.append(element("p", "local-note", "A new report needs live SIE. Exact recorded reports can be replayed."));
   }
   card.append(buttonRow);
   return card;

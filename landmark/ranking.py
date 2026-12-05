@@ -114,11 +114,19 @@ def engine_info():
     base_url = os.getenv(SIE_ENV)
     try:
         if base_url:
-            _connection_target(base_url)
-            return {"mode": "live", "label": "Live SIE", "model": MODEL}
+            host, port = _connection_target(base_url)
+            connection = http.client.HTTPConnection(host, port, timeout=1.5)
+            try:
+                connection.request("GET", "/readyz")
+                ready = connection.getresponse()
+                if ready.status == 200 and ready.read(32).strip().lower() == b"ok":
+                    return {"mode": "live", "label": "Live SIE", "model": MODEL}
+            finally:
+                connection.close()
+            return {"mode": "unavailable", "label": "SIE unavailable", "model": MODEL}
         if _recording():
             return {"mode": "recorded", "label": "Recorded SIE", "model": MODEL}
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
         pass
     return {"mode": "unavailable", "label": "SIE unavailable", "model": MODEL}
 

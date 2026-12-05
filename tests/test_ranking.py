@@ -28,6 +28,11 @@ class RankingTests(TestCase):
                 self.assertEqual(result["rankings"][0]["id"], winner)
                 self.assertCountEqual([item["id"] for item in result["rankings"]], ranking.candidate_ids())
 
+    def test_unreachable_live_endpoint_is_reported_unavailable(self):
+        with mock.patch.dict(os.environ, {ranking.SIE_ENV: "http://127.0.0.1:8080"}):
+            with mock.patch("http.client.HTTPConnection.request", side_effect=ConnectionRefusedError):
+                self.assertEqual(ranking.engine_info()["mode"], "unavailable")
+
     def test_modified_query_has_no_recorded_scores(self):
         for report in ("", "Unseen report", self.reports["checkout"] + " "):
             with self.subTest(report=report):
