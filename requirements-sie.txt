@@ -1,0 +1,7 @@
+# Optional local SIE runtime for Python 3.12. The default replay needs no SIE install.
+sie-server[local]==0.11.6
+sie-sdk[storage]==0.11.6
+# Newer FastAPI telemetry calls an incompatible OpenTelemetry logger interface.
+fastapi==0.141.1
+# SIE uses the RFC 9110 names for HTTP status constants.
+starlette==1.10.0
