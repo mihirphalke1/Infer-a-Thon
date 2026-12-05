@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6ee">
+    <meta name="description" content="Landmark is a local workbench for reviewing and verifying accessibility repairs.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+    <title>Landmark | Accessibility repair workbench</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to workbench</a>
+    <header class="masthead">
+      <div class="page masthead-inner">
+        <a class="wordmark" href="/" aria-label="Landmark home">
+          <span class="landmark-mark" aria-hidden="true"></span>
+          <span>Landmark<span class="wordmark-dot">.</span></span>
+        </a>
+        <div class="masthead-meta">
+          <span class="local-label">Local workspace</span>
+          <span class="engine-badge" id="engine-badge"><span class="engine-dot" aria-hidden="true"></span><span id="engine-label">Connecting</span></span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="page hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow hero-kicker">Accessibility engineering</p>
+            <h1 id="hero-title">Accessibility repair<br><em>workbench.</em></h1>
+            <p class="hero-description">Reproduce a reported defect, review the HTML change, and verify the repair in Chromium.</p>
+          </div>
+          <section class="workflow" aria-labelledby="workflow-title">
+            <div class="workflow-header">
+              <h2 id="workflow-title" class="eyebrow">Review workflow</h2>
+              <span class="workflow-browser" aria-hidden="true">HTML → Chromium</span>
+            </div>
+            <ol class="workflow-steps" id="workflow-steps">
+              <li><span class="step-icon" aria-hidden="true">01</span><span><strong>Reproduce</strong><small>Inspect source</small></span></li>
+              <li><span class="step-icon" aria-hidden="true">02</span><span><strong>Review</strong><small>Approve the diff</small></span></li>
+              <li><span class="step-icon" aria-hidden="true">03</span><span><strong>Verify</strong><small>Run browser checks</small></span></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <div class="page workspace" id="workspace" aria-busy="true">
+        <aside class="case-rail" aria-labelledby="case-library-title">
+          <div class="rail-heading">
+            <h2 id="case-library-title">Case library <span class="rail-count" id="case-count" aria-hidden="true"></span></h2>
+            <button type="button" class="add-case-button" id="add-case-button" disabled><span aria-hidden="true">+</span> Add case</button>
+          </div>
+          <nav id="case-list" aria-label="Select a case"></nav>
+          <select class="case-select" id="case-select" aria-labelledby="case-library-title" disabled></select>
+          <p class="rail-foot" id="rail-foot" hidden>Historical cases link to the original pull request. Challenge cases exercise when to abstain.</p>
+        </aside>
+
+        <section class="work-area" id="work-area" aria-label="Case details">
+          <div class="loading-surface"><p>Loading the case library…</p></div>
+        </section>
+      </div>
+      <div class="visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+    <dialog class="intake-dialog" id="intake-dialog" aria-labelledby="intake-title" aria-describedby="intake-description">
+      <form id="intake-form">
+        <h2 id="intake-title">Add a case</h2>
+        <p class="dialog-description" id="intake-description">Import a static HTML excerpt up to 48 KiB. Ranking new reports requires live SIE.</p>
+        <label class="field-label" for="intake-case-title">Title</label>
+        <input class="dialog-input" id="intake-case-title" name="title" type="text" maxlength="120" required autofocus>
+        <label class="field-label" for="intake-report">Issue report</label>
+        <textarea class="report-input" id="intake-report" name="report" maxlength="2000" rows="4" required></textarea>
+        <label class="field-label" for="intake-file">HTML file</label>
+        <input class="dialog-file" id="intake-file" name="html" type="file" accept=".html,.htm,text/html" required>
+        <p class="error-banner dialog-error" id="intake-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-outline" id="cancel-intake">Cancel</button>
+          <button type="submit" class="button button-primary" id="submit-intake">Add case</button>
+        </div>
+      </form>
+    </dialog>
+    <footer class="page site-footer"><span>Landmark</span><span>Accessibility repair review</span></footer>
+  </body>
+</html>
