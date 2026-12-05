@@ -15,7 +15,7 @@ ACCEPTED = {
 }
 
 
-def run_proof(port, require_live):
+def local_client(port):
     origin = f"http://127.0.0.1:{port}"
 
     def fetch(path, body=None, raw=False):
@@ -25,6 +25,10 @@ def run_proof(port, require_live):
             data = response.read()
         return data if raw else json.loads(data)
 
+    return fetch
+
+
+def run_proof(fetch, require_live):
     results = []
     for case in json.loads(CATALOG.read_text()):
         run = fetch("/api/runs", {"caseId": case["id"]})
@@ -51,13 +55,40 @@ def run_proof(port, require_live):
     return results
 
 
+def check_import(fetch):
+    payload = {
+        "filename": "statements.html", "title": "Statement archive pagination",
+        "report": "While browsing statements, the focused link for the selected year does not announce that it is the current page.",
+        "html": ('<main><nav aria-label="Statement archive"><ul>'
+                 '<li><a href="#last">2024</a></li><li class="page-item active" aria-current="page">'
+                 '<a href="#selected">2025</a></li><li><a href="#next">2026</a></li></ul></nav></main>'),
+    }
+    case = fetch("/api/cases", payload)
+    run = fetch("/api/runs", {"caseId": case["id"]})
+    if run["engine"] != "live" or run["status"] != "proposed":
+        raise ValueError(f"Live import did not produce the expected proposal: {run['decision']}")
+    success = fetch(f"/api/runs/{run['id']}/approve", {"digest": run["digest"]})
+    conflicting = fetch("/api/runs", {"caseId": case["id"], "report":
+        "The form title is visible, but screen-reader heading navigation finds no level-one heading."})
+    if (success["status"] != "verified" or conflicting["engine"] != "live"
+            or conflicting["status"] != "blocked" or conflicting["diff"]
+            or conflicting["rankings"][0]["id"] != "heading"):
+        raise ValueError("Expected a verified import and an abstention on conflicting evidence")
+    return {"sample": "A synthetic statement archive imported through the same API as Add case.",
+            "html": payload["html"], "verified": success, "conflictingReport": conflicting}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--require-live", action="store_true")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--import-evidence", type=Path, help="Also check a new import and a conflicting report using live SIE.")
     args = parser.parse_args()
-    result = run_proof(args.port, args.require_live)
+    fetch = local_client(args.port)
+    result = run_proof(fetch, args.require_live)
+    if args.import_evidence:
+        args.import_evidence.write_text(json.dumps(check_import(fetch), indent=2) + "\n")
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + "\n")
     for row in result:
