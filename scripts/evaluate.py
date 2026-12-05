@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from landmark import ranking
+from landmark import ranking  # noqa: E402 (support direct script invocation)
 
 
 def words(text):
