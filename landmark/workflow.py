@@ -1,0 +1,397 @@
+"""Review an isolated repair proposal, then verify the approved revision."""
+
+from datetime import datetime, timezone
+from difflib import unified_diff
+from hashlib import sha256
+from hmac import compare_digest
+import json
+from math import isclose
+from pathlib import Path
+import re
+from time import monotonic
+from uuid import uuid4
+
+from .browser import BrowserUnavailable, inspect
+from .repairs import propose_repairs
+
+
+_ID = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
+_DIGEST = re.compile(r"[a-f0-9]{64}\Z")
+_RUN_ID = re.compile(r"[a-f0-9]{32}\Z")
+_PLAYBOOKS = {"heading", "current", "disabled", "name"}
+MAX_REPORT_BYTES = 4000
+MAX_SOURCE_BYTES = 128_000
+
+
+class WorkflowError(ValueError):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def load_cases(directory):
+    directory = Path(directory)
+    catalogue = json.loads((directory / "catalog.json").read_text(encoding="utf-8"))
+    cases = {}
+    for entry in catalogue:
+        case_id = entry["id"]
+        if not _ID.fullmatch(case_id) or case_id in cases:
+            raise ValueError("Invalid case catalog ID")
+        source = (directory / f"{case_id}.html").read_bytes().decode("utf-8")
+        if not _bounded_text(source, MAX_SOURCE_BYTES):
+            raise ValueError("Invalid case catalog source")
+        cases[case_id] = {**entry, "html": source}
+    return cases
+
+
+class Workflow:
+    def __init__(self, store, cases, *, library=None, rank_report=None,
+                 get_engine_info=None, inspect_source=inspect):
+        self.store = store
+        self.cases = cases
+        self.library = library
+        if rank_report is None or get_engine_info is None:
+            from .ranking import engine_info, rank
+            rank_report = rank_report or rank
+            get_engine_info = get_engine_info or engine_info
+        self.rank_report = rank_report
+        self.get_engine_info = get_engine_info
+        self.inspect_source = inspect_source
+
+    def workspace(self):
+        return {
+            "cases": [*self.cases.values(), *self._local_cases()],
+            "runs": self.store.list_runs(),
+            "engine": self.get_engine_info(),
+        }
+
+    def _local_cases(self):
+        return self.library.list() if self.library is not None else []
+
+    def analyze(self, case_id, report=None, *, source=None):
+        if not isinstance(case_id, str) or not _ID.fullmatch(case_id):
+            raise WorkflowError(404, "Case not found.")
+        case = self.cases.get(case_id)
+        if case is None:
+            case = next((entry for entry in self._local_cases() if entry["id"] == case_id), None)
+        if case is None:
+            raise WorkflowError(404, "Case not found.")
+        report = case["report"] if report is None else report
+        source = case["html"] if source is None else source
+        if not _bounded_text(report, MAX_REPORT_BYTES):
+            raise WorkflowError(400, f"Enter a report of 1 to {MAX_REPORT_BYTES} UTF-8 bytes.")
+        if not _bounded_text(source, MAX_SOURCE_BYTES):
+            raise WorkflowError(400, f"Provide HTML of 1 to {MAX_SOURCE_BYTES} UTF-8 bytes.")
+
+        started = monotonic()
+        run = {
+            "id": uuid4().hex, "caseId": case_id, "report": report, "createdAt": _timestamp(),
+            "status": "blocked", "engine": "unavailable", "model": None, "rankings": [],
+            "decision": "", "diff": None, "digest": None, "before": [], "after": [],
+            "events": [], "elapsedMs": 0,
+            "source": {"path": case["sourcePath"], "revision": case.get("sourceRevision"),
+                       "prUrl": case.get("url"), "inputSha256": _source_digest(source)},
+            "verifiedSourceSha256": None,
+            "witness": {"before": {}, "after": None},
+        }
+        _event(run, "Source", f"Read {len(source.encode('utf-8')):,} bytes of local HTML.")
+        changes = propose_repairs(source)
+        try:
+            baseline = self.inspect_source(source)
+        except BrowserUnavailable as exc:
+            baseline = None
+            run["status"] = "failed"
+            run["decision"] = str(exc)
+            _event(run, "Chromium", str(exc))
+        if baseline is not None:
+            reproduced = _reproduced_defects(baseline)
+            run["before"] = _before_checks(baseline, reproduced)
+            run["witness"]["before"] = _witness(baseline, reproduced)
+            count = len(reproduced)
+            _event(run, "Chromium", f"Reproduced {count} accessibility issue{'s' if count != 1 else ''} in the local HTML.")
+
+        result = self.rank_report(report)
+        run.update(engine=result["mode"], model=result["model"], rankings=result["rankings"])
+        _event(run, "Rank", _ranking_detail(run))
+        proposal = None
+        if baseline is not None:
+            proposal = _decide(run, case, source, changes, baseline, reproduced)
+        run["elapsedMs"] = _milliseconds(started)
+        self.store.insert(run, proposal)
+        return run
+
+    def get_run(self, run_id):
+        return self._entry(run_id)[0]
+
+    def get_source(self, run_id):
+        self._entry(run_id)
+        source = self.store.source(run_id)
+        if source is None:
+            raise WorkflowError(409, "This run has no verified source to download.")
+        return source
+
+    def _entry(self, run_id):
+        if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
+            raise WorkflowError(404, "Run not found.")
+        stored = self.store.get(run_id)
+        if stored is None:
+            raise WorkflowError(404, "Run not found.")
+        return stored
+
+    def approve(self, run_id, digest):
+        started = monotonic()
+        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
+            raise WorkflowError(400, "Provide the full review digest.")
+        run, proposal = self._entry(run_id)
+        if not proposal or not run["digest"]:
+            raise WorkflowError(409, "This run has no proposal to approve.")
+        expected = _proposal_digest(run, proposal)
+        if not compare_digest(digest, run["digest"]) or not compare_digest(digest, expected):
+            raise WorkflowError(409, "The digest does not match this run's proposal.")
+        if run["status"] != "proposed":
+            return run
+
+        _event(run, "Approval", "Matched the digest to this run's proposed source revision.")
+        approved_source = None
+        try:
+            observed = self.inspect_source(proposal["patched"])
+            run["after"] = _after_checks(proposal["playbook"], proposal["baseline"], observed)
+            run["witness"]["after"] = _witness(observed, [proposal["playbook"]])
+            _event(run, "Chromium", "Rechecked the approved revision in a fresh, isolated browser.")
+            if all(check["passed"] for check in run["after"]):
+                run["status"] = "verified"
+                run["decision"] = "The approved edit passed verification and was saved to this run's local workspace."
+                approved_source = proposal["patched"]
+                run["verifiedSourceSha256"] = _source_digest(approved_source)
+                _event(run, "Workspace", "Saved the verified HTML revision to the run's private workspace.")
+            else:
+                run["status"] = "failed"
+                run["decision"] = "Verification found a failed check. The local revision was discarded."
+        except BrowserUnavailable as exc:
+            run["status"] = "failed"
+            run["decision"] = str(exc)
+            run["after"] = [_check("Fresh Chromium verification", False, str(exc))]
+            _event(run, "Chromium", str(exc))
+
+        run["elapsedMs"] += _milliseconds(started)
+        if self.store.publish(run, approved_source):
+            return run
+        return self.get_run(run_id)
+
+
+def _bounded_text(value, limit):
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
+        return False
+    try:
+        return len(value.encode("utf-8")) <= limit
+    except UnicodeEncodeError:
+        return False
+
+
+def _timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _milliseconds(started):
+    return round((monotonic() - started) * 1000)
+
+
+def _event(run, tool, detail):
+    run["events"].append({"tool": tool, "detail": detail, "at": _timestamp()})
+
+
+def _ranking_detail(run):
+    modes = {"live": "Live SIE", "recorded": "Recorded SIE", "unavailable": "SIE unavailable"}
+    mode = modes[run["engine"]]
+    if not run["rankings"]:
+        return f"{mode}. No playbook ranking for this report."
+    return f'{mode} ranked {run["rankings"][0]["title"]} first.'
+
+
+def _proposal_digest(run, proposal):
+    content = ["landmark-v1", run["id"], run["caseId"], proposal]
+    return sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _source_digest(source):
+    return sha256(source.encode("utf-8")).hexdigest()
+
+
+def _decide(run, case, source, changes, baseline, reproduced):
+    rankings = run["rankings"]
+    if "name" in reproduced:
+        reason = "Unnamed buttons need human review. The intended actions cannot be determined from the rendered controls."
+    elif run["engine"] == "unavailable" or not rankings:
+        reason = "No SIE ranking is available for this report. The local source is held for review."
+    elif len(rankings) > 1 and isclose(rankings[0]["score"], rankings[1]["score"], abs_tol=1e-6):
+        reason = "The top SIE candidates are tied. The local source is held for review."
+    elif rankings[0]["id"] not in _PLAYBOOKS or reproduced != [rankings[0]["id"]]:
+        reason = "The top SIE candidate did not match a single reproduced issue. The local source is held for review."
+    elif set(changes) != {rankings[0]["id"]}:
+        reason = "The source did not meet the selected playbook's safe editing conditions."
+    else:
+        playbook = rankings[0]["id"]
+        patched = changes[playbook]
+        proposal = {"playbook": playbook, "original": source, "patched": patched, "baseline": baseline}
+        run["status"] = "proposed"
+        run["decision"] = "The top SIE playbook matched the reproduced issue and source checks. Review the proposed edit."
+        label = case["sourcePath"]
+        run["diff"] = _unified_diff(source, patched, label)
+        run["digest"] = _proposal_digest(run, proposal)
+        _event(run, "Guardrail", "Chromium and the source edit matched the top-ranked playbook.")
+        _event(run, "Diff", "Prepared the per-run edit and its approval digest.")
+        return proposal
+
+    run["decision"] = reason
+    _event(run, "Guardrail", reason)
+    return None
+
+
+def _unified_diff(source, patched, label):
+    lines = unified_diff(_source_lines(source), _source_lines(patched),
+                         fromfile=f"a/{label}", tofile=f"b/{label}")
+    return "".join(line if line.endswith("\n") else f"{line}\n\\ No newline at end of file\n"
+                   for line in lines)
+
+
+def _source_lines(source):
+    lines = source.split("\n")
+    return [*(f"{line}\n" for line in lines[:-1]), *([lines[-1]] if lines[-1] else [])]
+
+
+def _check(label, passed, detail):
+    return {"label": label, "passed": passed, "detail": detail}
+
+
+def _reproduced_defects(state):
+    found = []
+    heading = state["heading"]
+    title = heading["title"]
+    if (title and title["tag"] == "h2" and title["text"] and heading["forms"]
+            and heading["levelOne"] == 0 and heading["mainLevelTwo"] == 1):
+        found.append("heading")
+    current = state["current"]
+    if (current["isLink"] and current["count"] == 1 and current["ownerCurrent"] == "page"
+            and not current["linkCurrent"] and current["link"]["tabIndex"] >= 0
+            and any(link["visible"] for link in current["siblings"])):
+        found.append("current")
+    disabled = state["disabled"]
+    if (disabled["isTab"] and not disabled["isDisabled"] and disabled["enabledTabs"] > 1
+            and disabled["tab"]["disabled"] is None):
+        found.append("disabled")
+    if state["name"]["unnamed"]:
+        found.append("name")
+    return found
+
+
+def _before_checks(state, reproduced):
+    checks = []
+    if "heading" in reproduced:
+        heading = state["heading"]
+        title = heading["title"]["text"]
+        checks.extend([
+            _check("Level-one heading", False, f'Chromium exposes “{title}” as level 2 and finds no level-one heading.'),
+            _check("Form baseline", True, f'Captured {len(heading["controls"])} form controls and the title typography.'),
+        ])
+    if "current" in reproduced:
+        current = state["current"]
+        label = current["link"]["text"]
+        checks.extend([
+            _check("Current page on its link", False, f'The list item owns aria-current="page". The “{label}” link has no current state.'),
+            _check("Pagination baseline", True, f'Captured the destination and focus state of {len(current["siblings"])} neighboring links.'),
+        ])
+    if "disabled" in reproduced:
+        disabled = state["disabled"]
+        label = disabled["tab"]["text"]
+        neighbors = disabled["enabledTabs"] - 1
+        checks.extend([
+            _check("Disabled tab state", False, f'Chromium exposes the visually disabled “{label}” tab as enabled.'),
+            _check("Tab baseline", True, f'Captured its destination and tabindex plus {neighbors} enabled neighboring tabs.'),
+        ])
+    if "name" in reproduced:
+        total = state["name"]["buttons"]
+        unnamed = state["name"]["unnamed"]
+        checks.append(_check("Button accessible names", False,
+                             f"Chromium found {unnamed} of {total} exposed buttons with an empty accessible name."))
+    if not checks:
+        checks.append(_check("Supported defect scan", True, "Chromium found no matching accessibility defect."))
+    return checks
+
+
+def _witness(state, playbooks):
+    result = {}
+    for playbook in playbooks:
+        observed = state[playbook]
+        if playbook == "heading":
+            result[playbook] = {"target": observed["title"], "exposedLevelOne": observed["levelOne"],
+                                "formControls": len(observed["controls"])}
+        elif playbook == "current":
+            result[playbook] = {"link": observed["link"], "ownerCurrent": observed["ownerCurrent"],
+                                "linkCurrent": observed["linkCurrent"], "currentMarkers": observed["count"],
+                                "neighborLinks": len(observed["siblings"])}
+        elif playbook == "disabled":
+            result[playbook] = {"tab": observed["tab"], "exposedDisabled": observed["isDisabled"],
+                                "enabledTabs": observed["enabledTabs"]}
+        else:
+            result[playbook] = {"role": "button", **observed}
+        snapshot = observed.get("accessibilitySnapshot")
+        if snapshot:
+            result[playbook]["accessibilitySnapshot"] = snapshot
+    return result
+
+
+def _after_checks(playbook, baseline, current):
+    if playbook == "heading":
+        checks = _verify_heading(baseline[playbook], current[playbook])
+    elif playbook == "current":
+        checks = _verify_current(baseline[playbook], current[playbook])
+    else:
+        checks = _verify_disabled(baseline[playbook], current[playbook])
+    checks.append(_check("Button accessible names", baseline["name"] == current["name"],
+                         f'Chromium exposes {current["name"]["buttons"]} buttons, {current["name"]["unnamed"]} unnamed.'))
+    return checks
+
+
+def _verify_heading(before, after):
+    expected = before["title"]
+    title = after["title"]
+    level_one = bool(title and title["tag"] == "h1" and after["levelOne"] == after["mainLevelOne"] == 1
+                     and title["text"] == expected["text"] and title["id"] == expected["id"])
+    typography = bool(title and title["typography"] == expected["typography"])
+    unchanged = all(before[field] == after[field] for field in ("forms", "controls", "otherHeadings"))
+    return [
+        _check("Level-one heading", level_one,
+               f'Chromium found {after["levelOne"]} exposed level-one heading(s) and {after["mainLevelOne"]} in main.'),
+        _check("Title typography", typography, "Compared the title's computed typography before and after."),
+        _check("Form and neighboring headings", unchanged,
+               f'Compared {len(after["controls"])} form controls and {len(after["otherHeadings"])} other headings.'),
+    ]
+
+
+def _verify_current(before, after):
+    active = (after["count"] == 1 and after["isLink"] and after["ownerCurrent"] is None
+              and after["linkCurrent"] == "page")
+    unchanged = after["siblings"] == before["siblings"] and after["link"] == before["link"]
+    return [
+        _check("Current page on its link", active,
+               f'Chromium found {after["count"]} current-page marker(s). The link state is {after["linkCurrent"] or "absent"}.'),
+        _check("Pagination destinations and focus", unchanged,
+               f'Compared the active link and {len(after["siblings"])} neighboring links.'),
+    ]
+
+
+def _verify_disabled(before, after):
+    expected = {**before["tab"], "disabled": "true"}
+    disabled = bool(after["tab"] and after["isTab"] and after["isDisabled"] and after["tab"]["disabled"] == "true")
+    unchanged = after["tab"] == expected and after["neighbors"] == before["neighbors"]
+    enabled = after["enabledTabs"] == before["enabledTabs"] - 1
+    state = "disabled" if after["isDisabled"] else "enabled or absent"
+    attribute = after["tab"]["disabled"] if after["tab"] else None
+    return [
+        _check("Disabled tab state", disabled,
+               f'Chromium reports the target tab as {state}. Its aria-disabled value is {attribute or "absent"}.'),
+        _check("Tab destinations and focus", unchanged,
+               "Compared the disabled anchor's href, tabindex, and pointer-event style with the original."),
+        _check("Neighboring tabs remain enabled", enabled and unchanged,
+               f'Chromium exposes {after["enabledTabs"]} enabled neighboring tabs.'),
+    ]
