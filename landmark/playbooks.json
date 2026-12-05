@@ -1,0 +1,22 @@
+[
+  {
+    "id": "heading",
+    "title": "Promote the visible title to a level-one heading",
+    "text": "The visible title of the page or checkout form is styled as text or a lower-level heading. Heading navigation in a screen reader skips the title at level one. Use a semantic h1 for the existing page title, preserving its wording and nearby structure."
+  },
+  {
+    "id": "current",
+    "title": "Put current-page state on the pagination link",
+    "text": "The active page in pagination is visually selected, but the focused page link has no current-page state. Move aria-current=page from the surrounding list item to the selected link so assistive technology announces it when the link receives focus."
+  },
+  {
+    "id": "disabled",
+    "title": "Expose disabled state on the navigation control",
+    "text": "A disabled navigation tab or link looks unavailable, yet a screen reader reports it as enabled because the disabled state is absent from the control. Expose aria-disabled=true on the existing disabled navigation control."
+  },
+  {
+    "id": "name",
+    "title": "Identify the intended actions for unnamed buttons",
+    "text": "Unlabeled icon-only buttons in a toolbar lack accessible names. If the interface does not explain which actions the buttons perform, hold for design input so the control names accurately describe their actions."
+  }
+]
