@@ -1,0 +1,32 @@
+{
+  "browser": "Chromium via Playwright",
+  "flow": "keyboard analysis and approval, JSON/HTML download, history, abstention, reload, local file intake and verification",
+  "widths": {
+    "320": {
+      "page": 320,
+      "viewport": 320
+    },
+    "390": {
+      "page": 390,
+      "viewport": 390
+    },
+    "768": {
+      "page": 768,
+      "viewport": 768
+    },
+    "1280": {
+      "page": 1280,
+      "viewport": 1280
+    }
+  },
+  "axeVersion": "4.10.3",
+  "axeViolations": {
+    "desktop initial": [],
+    "awaiting approval": [],
+    "verified repair": [],
+    "abstention": [],
+    "mobile review": [],
+    "mobile import": []
+  },
+  "pageErrors": []
+}
