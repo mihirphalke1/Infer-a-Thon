@@ -30,7 +30,7 @@ class ImportedCaseTests(unittest.TestCase):
         for overrides in [{"html":"<script>example()</script>"},{"html":'<a href="https://example.org">Link</a>'},
                           {"html":"<p onclick=x>Test</p>"},{"html":"<style>@import 'x';</style>"},
                           {"html":'<svg><path fill="url(https://example.org)"/></svg>'},
-                          {"filename":"../account.html"},{"html":"a"*50000},{"report":""}]:
+                          {"filename":"../account.html"},{"html":"a"*50000},{"report":""},{"report":"界"*1400}]:
             with self.subTest(overrides=str(overrides)[:40]), self.assertRaises(ValueError):
                 self.library.add({**self.payload, **overrides})
         self.assertEqual([], self.library.list())

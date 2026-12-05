@@ -88,6 +88,8 @@ class Library:
             raise ValueError("Supply a title, report, filename and HTML excerpt.")
         title = _required_text(payload, "title", 120)
         report = _required_text(payload, "report", 2000)
+        if len(report.encode("utf-8")) > 4000:
+            raise ValueError("The report must fit within 4,000 UTF-8 bytes.")
         filename = _required_text(payload, "filename", 120)
         if not re.fullmatch(r"[\w][\w .-]*\.html?", filename, re.IGNORECASE):
             raise ValueError("Select an .html or .htm file with a plain filename.")
