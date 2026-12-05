@@ -114,6 +114,18 @@ def _heading(source, elements):
     if len(headings) != 1 or not any(element.tag == "form" for element in content):
         return None
     title = headings[0]
+    forms = [node for node in content if node.tag == "form"]
+    if len(forms) != 1 or forms[0].start <= title.start:
+        return None
+    # A title may be wrapped in a neutral layout container or an introductory header.
+    # Prior substantive content or a nested landmark makes its relationship ambiguous.
+    preceding = [node for node in content if node.start < title.start]
+    for node in preceding:
+        if node.tag in {"div", "header"} and "role" not in node.attrs and title.inside(node):
+            continue
+        if node.tag == "img" and node.attrs.get("alt") == "":
+            continue
+        return None
     if title.closing is None or "role" in title.attrs or "aria-level" in title.attrs:
         return None
     edits = [_replace_tag(source, title.start, "h1"), _replace_tag(source, title.closing, "h1")]

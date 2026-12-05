@@ -46,6 +46,9 @@ _DOM_INSPECTION = """({currentLinkSelector, disabledTabSelector}) => {
     const neighbors = owner?.parentElement ? all(owner.parentElement, ':scope > li > a') : [];
     const tabs = all(document, disabledTabSelector);
     const disabledTab = tabs.length === 1 ? tabs[0] : null;
+    const tablist = disabledTab?.closest('[role="tablist"]');
+    const peerTabs = tablist ? all(tablist, '[role="tab"]').filter(
+        item => item.closest('[role="tablist"]') === tablist) : [];
     return {
         heading: {
             title: title ? {tag: title.localName, text: text(title), id: title.id,
@@ -72,7 +75,7 @@ _DOM_INSPECTION = """({currentLinkSelector, disabledTabSelector}) => {
         },
         disabled: {
             tab: disabledTab ? describeInteractive(disabledTab) : null,
-            neighbors: all(document, '[role="tab"]')
+            neighbors: peerTabs
                 .filter(element => element !== disabledTab).map(describeInteractive),
         },
     };
@@ -125,20 +128,32 @@ def _read_semantics(page):
         page.get_by_role("heading", level=2)
     ).count()
     main_heading = page.locator("main h1, main h2").and_(page.get_by_role("heading"))
-    if result["heading"]["title"] is not None and main_heading.count() == 1:
+    title = result["heading"]["title"]
+    result["heading"]["namedTitle"] = bool(title and main_heading.and_(page.get_by_role(
+        "heading", name=title["text"], exact=True
+    )).count() == 1)
+    if title is not None and main_heading.count() == 1:
         result["heading"]["accessibilitySnapshot"] = main_heading.aria_snapshot()
     enabled_links = page.get_by_role("link", disabled=False)
     current_link = page.locator(_CURRENT_LINK).and_(enabled_links)
-    result["current"]["isLink"] = current_link.count() == 1
+    result["current"]["isLink"] = result["current"]["link"] is not None and current_link.count() == 1
     if result["current"]["isLink"]:
         result["current"]["accessibilitySnapshot"] = current_link.aria_snapshot()
     target = page.locator(_DISABLED_TAB)
     tab = target.and_(page.get_by_role("tab"))
-    result["disabled"]["isTab"] = tab.count() == 1
+    result["disabled"]["isTab"] = result["disabled"]["tab"] is not None and tab.count() == 1
     if result["disabled"]["isTab"]:
         result["disabled"]["accessibilitySnapshot"] = tab.aria_snapshot()
     result["disabled"]["isDisabled"] = target.and_(page.get_by_role("tab", disabled=True)).count() == 1
-    result["disabled"]["enabledTabs"] = page.get_by_role("tab", disabled=False).count()
+    result["disabled"]["enabledTabs"] = 0
+    if result["disabled"]["isTab"]:
+        group = tab.locator('xpath=ancestor::*[@role="tablist"][1]')
+        if group.count() == 1:
+            enabled = group.get_by_role("tab", disabled=False)
+            result["disabled"]["enabledTabs"] = enabled.evaluate_all(
+                """tabs => tabs.filter(tab => tab.closest('[role="tablist"]') ===
+                document.querySelector('a.nav-link.disabled[role="tab"]').closest('[role="tablist"]')).length"""
+            )
     result["name"] = {
         "buttons": page.get_by_role("button").count(),
         "unnamed": page.get_by_role("button", name="", exact=True).count(),

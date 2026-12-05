@@ -267,7 +267,7 @@ def _reproduced_defects(state):
     found = []
     heading = state["heading"]
     title = heading["title"]
-    if (title and title["tag"] == "h2" and title["text"] and heading["forms"]
+    if (title and title["tag"] == "h2" and heading["namedTitle"] and heading["forms"]
             and heading["levelOne"] == 0 and heading["mainLevelTwo"] == 1):
         found.append("heading")
     current = state["current"]
@@ -356,7 +356,7 @@ def _verify_heading(before, after):
     expected = before["title"]
     title = after["title"]
     level_one = bool(title and title["tag"] == "h1" and after["levelOne"] == after["mainLevelOne"] == 1
-                     and title["text"] == expected["text"] and title["id"] == expected["id"])
+                     and after["namedTitle"] and title["text"] == expected["text"] and title["id"] == expected["id"])
     typography = bool(title and title["typography"] == expected["typography"])
     unchanged = all(before[field] == after[field] for field in ("forms", "controls", "otherHeadings"))
     return [

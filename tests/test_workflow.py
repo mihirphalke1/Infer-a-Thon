@@ -27,7 +27,7 @@ def heading_browser_state(repaired=False):
     return {
         "heading": {
             "title": {"tag": "h1" if repaired else "h2", "text": "My form", "id": "", "typography": ["24px"]},
-            "forms": 1, "controls": [{"name": "example"}], "otherHeadings": [],
+            "forms": 1, "namedTitle": True, "controls": [{"name": "example"}], "otherHeadings": [],
             "levelOne": int(repaired), "mainLevelOne": int(repaired), "mainLevelTwo": int(not repaired),
         },
         "current": {"isLink": False},
@@ -145,6 +145,27 @@ class ChromiumTests(unittest.TestCase):
                         verified = workflow.approve(run["id"], run["digest"])
                         self.assertEqual(verified["status"], "verified", verified["after"])
                         self.assertTrue(all(check["passed"] for check in verified["after"]))
+
+    def test_hidden_names_and_nonunique_responsive_tabs_hold(self):
+        cases = load_cases(ROOT / "cases")
+        heading = cases["checkout"]["html"].replace(
+            "<h2>Checkout form</h2>", '<h2><span aria-hidden="true">Checkout form</span></h2>')
+        unrelated = cases["checkout"]["html"].replace(
+            "<h2>Checkout form</h2>", "<p>Checkout form</p><aside><h2>Coupon policy</h2></aside>")
+        navigation = cases["navigation"]["html"]
+        extra = '<div hidden><a class="nav-link disabled" role="tab" href="#">Copy</a></div>'
+        single = ('<div role="tablist"><a role="tab" class="nav-link disabled" href="#">Off</a></div>'
+                  '<div role="tablist"><a role="tab" href="#">Elsewhere</a></div>')
+        scenarios = [("checkout", heading, "heading"), ("checkout", unrelated, "heading"),
+                     ("navigation", navigation + extra, "disabled"),
+                     ("navigation", single, "disabled")]
+        with TemporaryDirectory() as directory:
+            for case_id, html, playbook in scenarios:
+                workflow = Workflow(RunStore(directory), cases, rank_report=lambda _, key=playbook: ranking(key),
+                                    get_engine_info=lambda: {"mode":"live"})
+                run = workflow.analyze(case_id, source=html)
+                self.assertEqual(run["status"], "blocked")
+                self.assertIsNone(run["digest"])
 
     def test_inspection_suppresses_embedded_scripts(self):
         result = inspect('<button>Save</button><script>document.querySelector("button").textContent = ""</script>')
