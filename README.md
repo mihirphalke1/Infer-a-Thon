@@ -1,15 +1,46 @@
-Workflow: Design-system maintainers reproduce accessibility reports in a browser, inspect the affected markup, review a small fix, and recheck the behavior manually.<br>
-Input: A plain-language issue report and a pinned historical or imported static HTML excerpt.<br>
-Action: Landmark reproduces the issue in Chromium, uses Superlinked SIE to rank repair playbooks and to retrieve the closest upstream fix from 290 merged Bootstrap accessibility pull requests, and prepares an exact HTML diff for approval.<br>
-Proof: After approval, fresh Chromium checks the repair and neighboring behavior. Landmark exports the verified HTML and a JSON record with the checks and timestamped tool actions. On 67 real Bootstrap issues, SIE retrieval finds the pull request that fixed the issue at rank 1 in 68.7% of cases self-hosted and 70.1% on SIE Serverless, against 56.7% for BM25.
+**Workflow:** Design-system teams like Bootstrap's get accessibility bug reports. Today a maintainer reproduces each one in a browser, finds the broken markup, writes a fix, and rechecks it by hand.
+
+**Input:** A plain-English bug report and the page's HTML: three real Bootstrap bugs pinned to their pre-fix code, or a file you import.
+
+**Action:** Landmark confirms the bug in Chromium, uses Superlinked SIE to choose the repair and to find how Bootstrap fixed similar bugs, and proposes an exact HTML diff for a person to approve.
+
+**Proof:** After approval, a fresh Chromium session rechecks the fix and the behavior around it: 11 of 11 checks passed across the three cases. On 67 real Bootstrap issues, SIE ranks the pull request that fixed each one first 70.1% of the time, against 56.7% for BM25 keyword search.
 
 # Landmark
 
-An accessibility repair workbench for Infer-a-Thon Track 2. The three demos reproduce merged Bootstrap issues in isolated pre-fix excerpts. A fourth case contains two unnamed toolbar buttons with unknown actions. Landmark identifies the missing names and abstains. [Case provenance](cases/NOTICE.md)
+**An agent that fixes accessibility bugs in website code and proves each fix works before anyone ships it.**
 
-[Watch the narrated demo](submission/demo.mp4) · [Read the five-slide pitch](submission/landmark-pitch.pdf) · [Inspect a live proof](submission/evidence/live-runs.json)
+Built for Infer-a-Thon Track 2 (Agentic Engineering). You pick a reported bug and Landmark does the rest: it reproduces the bug in a real browser, lets SIE choose the repair, shows how Bootstrap fixed the same kind of bug before, and waits for your approval. Then it proves the fix in a fresh browser. When it can't tell what the right fix is, it changes nothing and asks a person.
 
-![Landmark showing the checkout case and its markup map](submission/evidence/workbench.png)
+[Demo script](submission/demo-script.md) · [Pitch deck](submission/landmark-pitch.pdf) · [Run records](submission/evidence/serverless-runs.json) · [Earlier demo video](submission/demo.mp4)
+
+![The Landmark workbench: a plain-language summary, the three-step flow, and the case library](submission/evidence/overview.png)
+
+## What happens in one run
+
+1. **Confirm the bug.** Landmark loads the HTML in Chromium and runs a check for the reported problem, such as "no level-one heading". A failed check confirms the bug.
+2. **Choose the fix (SIE).** SIE scores four repair playbooks against the report. Landmark continues only if SIE's top pick matches the bug Chromium found.
+3. **Find past fixes (SIE).** SIE searches 290 merged Bootstrap accessibility pull requests and lists the closest ones, so the reviewer can compare with how upstream fixed it.
+4. **Approve.** Landmark shows a small HTML diff. Nothing changes until a person clicks **Approve & verify**, and the approval is tied to that exact diff.
+5. **Prove it.** A fresh Chromium session checks that the bug is gone and nearby behavior is unchanged. The fix is saved only if every check passes. Each step is logged with a timestamp and can be exported as JSON.
+
+| Case | Real Bootstrap fix | Result |
+| --- | --- | --- |
+| Missing checkout heading | [#40619](https://github.com/twbs/bootstrap/pull/40619) | Verified, 4 of 4 checks |
+| Current page on the wrong element | [#43040](https://github.com/twbs/bootstrap/pull/43040) | Verified, 3 of 3 checks |
+| Disabled navigation has no state | [#38827](https://github.com/twbs/bootstrap/pull/38827) | Verified, 4 of 4 checks |
+| Unnamed icon buttons (synthetic) | None. The buttons' purpose is unknown. | Refused, zero edits |
+
+## Quick start
+
+Requires Python 3.12. Setup installs Playwright and Chromium.
+
+```sh
+make setup PYTHON=python3.12
+SIE_API_KEY=<your key> make dev
+```
+
+Open http://127.0.0.1:4173. The badge in the top-right corner should read **Live SIE Serverless**. Get a key at [console.superlinked.com](https://console.superlinked.com). To run SIE on your own machine with no key, see [Live SIE](#live-sie). Run `make dev` with neither setting to replay recorded SIE responses offline. To let another agent drive Landmark, see [MCP](#use-landmark-from-another-agent-mcp).
 
 ## How Landmark uses SIE
 
@@ -178,4 +209,4 @@ Superlinked has permission to republish this project as an example.
 
 Landmark application code is under the [MIT License](LICENSE). Bootstrap excerpts credit the Bootstrap Authors and include their [MIT code notice](cases/BOOTSTRAP-LICENSE). Bootstrap documents its code under MIT and documentation under CC BY 3.0. The source paths, revisions, and adaptations are recorded with the cases. [Bootstrap attribution](cases/NOTICE.md)
 
-The demonstration records the local application with synthesized macOS narration and English captions. OpenAI Codex assisted research, design, implementation, testing, and submission materials. Landmark's runtime model is the SIE reranker. Source transformations and Chromium assertions are implemented in code, and the interactive workflow requires approval before applying a repair.
+The earlier demonstration video records the local application with synthesized macOS narration and English captions. OpenAI Codex and Anthropic's Claude Code assisted with research, design, implementation, testing, and submission materials. At runtime, Landmark's only models are the SIE reranker and embedding models listed above. Source transformations and Chromium assertions are implemented in code, and the interactive workflow requires approval before applying a repair.
