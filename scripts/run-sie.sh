@@ -8,7 +8,7 @@ if ! [[ -x "$sie_bin" ]]; then
     exit 1
 fi
 
-model="cross-encoder/ms-marco-MiniLM-L-6-v2"
+models="cross-encoder/ms-marco-MiniLM-L-6-v2,ibm-granite/granite-embedding-english-r2"
 port="${LANDMARK_SIE_PORT:-8080}"
 export HF_HOME="${HF_HOME:-$PWD/.landmark/sie-hf}"
 export SIE_DATA_DIR="$PWD/.landmark/sie"
@@ -17,4 +17,4 @@ export SIE_TELEMETRY_DISABLED=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLIC
 export USE_TF=0
 mkdir -p "$SIE_DATA_DIR"
 exec "$sie_bin" serve --host 127.0.0.1 --port "$port" --device cpu \
-    --models "$model" --preload "$model" --no-remote-serving --log-level warning
+    --models "$models" --preload "$models" --no-remote-serving --log-level warning

@@ -1,0 +1,342 @@
+{
+  "sample": "A synthetic statement archive imported through the same API as Add case.",
+  "html": "<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\" aria-current=\"page\"><a href=\"#selected\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>",
+  "verified": {
+    "id": "8e7c8a6dd7ed47708272edbf67bcf349",
+    "caseId": "local-2d689994e0c7fc974f61e450",
+    "report": "While browsing statements, the focused link for the selected year does not announce that it is the current page.",
+    "createdAt": "2026-12-07T07:15:23.149Z",
+    "status": "verified",
+    "engine": "serverless",
+    "model": "Qwen/Qwen3-Reranker-0.6B",
+    "rankings": [
+      {
+        "id": "current",
+        "title": "Put current-page state on the pagination link",
+        "score": 0.9941987991333008
+      },
+      {
+        "id": "disabled",
+        "title": "Expose disabled state on the navigation control",
+        "score": 0.0009366862941533327
+      },
+      {
+        "id": "heading",
+        "title": "Promote the visible title to a level-one heading",
+        "score": 0.0004143862461205572
+      },
+      {
+        "id": "name",
+        "title": "Identify the intended actions for unnamed buttons",
+        "score": 0.00015098539006430656
+      }
+    ],
+    "decision": "The approved edit passed verification and was saved to this run's local workspace.",
+    "diff": "--- a/statements.html\n+++ b/statements.html\n@@ -1 +1 @@\n-<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\" aria-current=\"page\"><a href=\"#selected\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>\n\\ No newline at end of file\n+<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\"><a href=\"#selected\" aria-current=\"page\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>\n\\ No newline at end of file\n",
+    "digest": "07110aad171b30b2cc26171353eb3ee79e8d635fa2828631095a1a387479d26f",
+    "before": [
+      {
+        "label": "Current page on its link",
+        "passed": false,
+        "detail": "The list item owns aria-current=\"page\". The \u201c2025\u201d link has no current state."
+      },
+      {
+        "label": "Pagination baseline",
+        "passed": true,
+        "detail": "Captured the destination and focus state of 2 neighboring links."
+      }
+    ],
+    "after": [
+      {
+        "label": "Current page on its link",
+        "passed": true,
+        "detail": "Chromium found 1 current-page marker(s). The link state is page."
+      },
+      {
+        "label": "Pagination destinations and focus",
+        "passed": true,
+        "detail": "Compared the active link and 2 neighboring links."
+      },
+      {
+        "label": "Button accessible names",
+        "passed": true,
+        "detail": "Chromium exposes 0 buttons, 0 unnamed."
+      }
+    ],
+    "events": [
+      {
+        "tool": "Source",
+        "detail": "Read 212 bytes of local HTML.",
+        "at": "2026-12-07T07:15:23.149Z"
+      },
+      {
+        "tool": "Chromium",
+        "detail": "Reproduced 1 accessibility issue in the local HTML.",
+        "at": "2026-12-07T07:15:23.504Z"
+      },
+      {
+        "tool": "Rank",
+        "detail": "Live SIE Serverless ranked Put current-page state on the pagination link first.",
+        "at": "2026-12-07T07:15:24.514Z"
+      },
+      {
+        "tool": "History",
+        "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #41154 docs(pagination): put current page on link element for a11y.",
+        "at": "2026-12-07T07:15:26.906Z"
+      },
+      {
+        "tool": "Guardrail",
+        "detail": "Chromium and the source edit matched the top-ranked playbook.",
+        "at": "2026-12-07T07:15:26.906Z"
+      },
+      {
+        "tool": "Diff",
+        "detail": "Prepared the per-run edit and its approval digest.",
+        "at": "2026-12-07T07:15:26.906Z"
+      },
+      {
+        "tool": "Approval",
+        "detail": "Matched the digest to this run's proposed source revision.",
+        "at": "2026-12-07T07:15:26.911Z"
+      },
+      {
+        "tool": "Chromium",
+        "detail": "Rechecked the approved revision in a fresh, isolated browser.",
+        "at": "2026-12-07T07:15:27.249Z"
+      },
+      {
+        "tool": "Workspace",
+        "detail": "Saved the verified HTML revision to the run's private workspace.",
+        "at": "2026-12-07T07:15:27.249Z"
+      }
+    ],
+    "elapsedMs": 4096,
+    "precedents": {
+      "mode": "serverless",
+      "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+      "results": [
+        {
+          "pr": 41154,
+          "title": "docs(pagination): put current page on link element for a11y",
+          "url": "https://github.com/twbs/bootstrap/pull/41154",
+          "mergedAt": "2025-04-29T16:40:46Z",
+          "similarity": 0.510666,
+          "rerankScore": 0.011121
+        },
+        {
+          "pr": 43040,
+          "title": "Docs: move `aria-current` to the active link in the cheatsheet pagination",
+          "url": "https://github.com/twbs/bootstrap/pull/43040",
+          "mergedAt": "2026-10-11T14:53:14Z",
+          "similarity": 0.462869,
+          "rerankScore": 0.005258
+        },
+        {
+          "pr": 36492,
+          "title": "v4 Docs: outdated ARIA/PF link, expand contrast explanation in `accessibility.md`",
+          "url": "https://github.com/twbs/bootstrap/pull/36492",
+          "mergedAt": "2022-06-03T16:43:01Z",
+          "similarity": 0.354088,
+          "rerankScore": 0.005254
+        }
+      ],
+      "corpusSize": 290
+    },
+    "source": {
+      "path": "statements.html",
+      "revision": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807",
+      "prUrl": null,
+      "inputSha256": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807"
+    },
+    "verifiedSourceSha256": "4c024c0a110767444e5d57baaaba88611f8bcc46feb64cb7a31d26df94e3fffe",
+    "witness": {
+      "before": {
+        "current": {
+          "link": {
+            "text": "2025",
+            "id": "",
+            "href": "#selected",
+            "tabIndex": 0,
+            "title": "",
+            "role": null,
+            "label": null,
+            "selected": null,
+            "disabled": null,
+            "controls": null,
+            "pointerEvents": "auto",
+            "visible": true
+          },
+          "ownerCurrent": "page",
+          "linkCurrent": null,
+          "currentMarkers": 1,
+          "neighborLinks": 2,
+          "accessibilitySnapshot": "- link \"2025\":\n  - /url: \"#selected\""
+        }
+      },
+      "after": {
+        "current": {
+          "link": {
+            "text": "2025",
+            "id": "",
+            "href": "#selected",
+            "tabIndex": 0,
+            "title": "",
+            "role": null,
+            "label": null,
+            "selected": null,
+            "disabled": null,
+            "controls": null,
+            "pointerEvents": "auto",
+            "visible": true
+          },
+          "ownerCurrent": null,
+          "linkCurrent": "page",
+          "currentMarkers": 1,
+          "neighborLinks": 2,
+          "accessibilitySnapshot": "- link \"2025\":\n  - /url: \"#selected\""
+        }
+      }
+    }
+  },
+  "conflictingReport": {
+    "id": "e9ec0b482fbd4b3aaef756b3c6a5663d",
+    "caseId": "local-2d689994e0c7fc974f61e450",
+    "report": "The form title is visible, but screen-reader heading navigation finds no level-one heading.",
+    "createdAt": "2026-12-07T07:15:27.251Z",
+    "status": "blocked",
+    "engine": "serverless",
+    "model": "Qwen/Qwen3-Reranker-0.6B",
+    "rankings": [
+      {
+        "id": "heading",
+        "title": "Promote the visible title to a level-one heading",
+        "score": 0.9997986555099487
+      },
+      {
+        "id": "disabled",
+        "title": "Expose disabled state on the navigation control",
+        "score": 0.14858604967594147
+      },
+      {
+        "id": "current",
+        "title": "Put current-page state on the pagination link",
+        "score": 0.057576172053813934
+      },
+      {
+        "id": "name",
+        "title": "Identify the intended actions for unnamed buttons",
+        "score": 0.0035448595881462097
+      }
+    ],
+    "decision": "The top SIE candidate did not match a single reproduced issue. The local source is held for review.",
+    "diff": null,
+    "digest": null,
+    "before": [
+      {
+        "label": "Current page on its link",
+        "passed": false,
+        "detail": "The list item owns aria-current=\"page\". The \u201c2025\u201d link has no current state."
+      },
+      {
+        "label": "Pagination baseline",
+        "passed": true,
+        "detail": "Captured the destination and focus state of 2 neighboring links."
+      }
+    ],
+    "after": [],
+    "events": [
+      {
+        "tool": "Source",
+        "detail": "Read 212 bytes of local HTML.",
+        "at": "2026-12-07T07:15:27.251Z"
+      },
+      {
+        "tool": "Chromium",
+        "detail": "Reproduced 1 accessibility issue in the local HTML.",
+        "at": "2026-12-07T07:15:27.577Z"
+      },
+      {
+        "tool": "Rank",
+        "detail": "Live SIE Serverless ranked Promote the visible title to a level-one heading first.",
+        "at": "2026-12-07T07:15:28.541Z"
+      },
+      {
+        "tool": "History",
+        "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #19277 Forms fixes: fieldset/legend, new .form-control-legend, accessibility advice.",
+        "at": "2026-12-07T07:15:30.738Z"
+      },
+      {
+        "tool": "Guardrail",
+        "detail": "The top SIE candidate did not match a single reproduced issue. The local source is held for review.",
+        "at": "2026-12-07T07:15:30.738Z"
+      }
+    ],
+    "elapsedMs": 3487,
+    "precedents": {
+      "mode": "serverless",
+      "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+      "results": [
+        {
+          "pr": 19277,
+          "title": "Forms fixes: fieldset/legend, new .form-control-legend, accessibility advice",
+          "url": "https://github.com/twbs/bootstrap/pull/19277",
+          "mergedAt": "2016-02-25T11:28:16Z",
+          "similarity": 0.413498,
+          "rerankScore": 0.895068
+        },
+        {
+          "pr": 37210,
+          "title": "Use `<h1>` for all `modal-title` examples/uses",
+          "url": "https://github.com/twbs/bootstrap/pull/37210",
+          "mergedAt": "2022-10-02T10:02:36Z",
+          "similarity": 0.425975,
+          "rerankScore": 0.693021
+        },
+        {
+          "pr": 41487,
+          "title": "Docs: improve a11y on section heading anchor links",
+          "url": "https://github.com/twbs/bootstrap/pull/41487",
+          "mergedAt": "2025-05-25T12:56:23Z",
+          "similarity": 0.398576,
+          "rerankScore": 0.536142
+        }
+      ],
+      "corpusSize": 290
+    },
+    "source": {
+      "path": "statements.html",
+      "revision": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807",
+      "prUrl": null,
+      "inputSha256": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807"
+    },
+    "verifiedSourceSha256": null,
+    "witness": {
+      "before": {
+        "current": {
+          "link": {
+            "text": "2025",
+            "id": "",
+            "href": "#selected",
+            "tabIndex": 0,
+            "title": "",
+            "role": null,
+            "label": null,
+            "selected": null,
+            "disabled": null,
+            "controls": null,
+            "pointerEvents": "auto",
+            "visible": true
+          },
+          "ownerCurrent": "page",
+          "linkCurrent": null,
+          "currentMarkers": 1,
+          "neighborLinks": 2,
+          "accessibilitySnapshot": "- link \"2025\":\n  - /url: \"#selected\""
+        }
+      },
+      "after": null
+    }
+  }
+}

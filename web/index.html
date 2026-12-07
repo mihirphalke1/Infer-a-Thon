@@ -31,17 +31,17 @@
           <div class="hero-copy">
             <p class="eyebrow hero-kicker">Accessibility engineering</p>
             <h1 id="hero-title">Accessibility repair<br><em>workbench.</em></h1>
-            <p class="hero-description">Reproduce a reported defect, review the HTML change, and verify the repair in Chromium.</p>
+            <p class="hero-description">Landmark fixes accessibility bugs in website code, such as a disabled tab that screen readers still announce as clickable. Pick a bug, choose <strong>Analyze case</strong>, read the proposed fix, and approve it. Landmark proves the bug in a real browser first and rechecks the fix in a fresh one.</p>
           </div>
           <section class="workflow" aria-labelledby="workflow-title">
             <div class="workflow-header">
-              <h2 id="workflow-title" class="eyebrow">Review workflow</h2>
+              <h2 id="workflow-title" class="eyebrow">How it works</h2>
               <span class="workflow-browser" aria-hidden="true">HTML → Chromium</span>
             </div>
             <ol class="workflow-steps" id="workflow-steps">
-              <li><span class="step-icon" aria-hidden="true">01</span><span><strong>Reproduce</strong><small>Inspect source</small></span></li>
-              <li><span class="step-icon" aria-hidden="true">02</span><span><strong>Review</strong><small>Approve the diff</small></span></li>
-              <li><span class="step-icon" aria-hidden="true">03</span><span><strong>Verify</strong><small>Run browser checks</small></span></li>
+              <li><span class="step-icon" aria-hidden="true">01</span><span><strong>Confirm the bug</strong><small>Chromium reproduces it</small></span></li>
+              <li><span class="step-icon" aria-hidden="true">02</span><span><strong>Approve the fix</strong><small>SIE picks it; you review it</small></span></li>
+              <li><span class="step-icon" aria-hidden="true">03</span><span><strong>Prove it works</strong><small>Fresh Chromium rechecks</small></span></li>
             </ol>
           </section>
         </div>
@@ -55,7 +55,7 @@
           </div>
           <nav id="case-list" aria-label="Select a case"></nav>
           <select class="case-select" id="case-select" aria-labelledby="case-library-title" disabled></select>
-          <p class="rail-foot" id="rail-foot" hidden>Historical cases link to the original pull request. Challenge cases exercise when to abstain.</p>
+          <p class="rail-foot" id="rail-foot" hidden>Three cases are real Bootstrap bugs, each linked to its original pull request. <strong>Unnamed icon buttons</strong> tests refusal: Landmark should ask a person instead of guessing.</p>
         </aside>
 
         <section class="work-area" id="work-area" aria-label="Case details">

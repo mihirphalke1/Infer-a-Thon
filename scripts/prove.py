@@ -32,7 +32,7 @@ def run_proof(fetch, require_live):
     results = []
     for case in json.loads(CATALOG.read_text()):
         run = fetch("/api/runs", {"caseId": case["id"]})
-        if require_live and run["engine"] != "live":
+        if require_live and run["engine"] not in {"live", "serverless"}:
             raise ValueError(f"{case['id']}: expected live inference, got {run['engine']}")
         observed = {"source": {"pullRequest": case["url"], "revision": case["sourceRevision"],
                                "path": case["sourcePath"]}, "caseId": case["id"]}
@@ -65,12 +65,12 @@ def check_import(fetch):
     }
     case = fetch("/api/cases", payload)
     run = fetch("/api/runs", {"caseId": case["id"]})
-    if run["engine"] != "live" or run["status"] != "proposed":
+    if run["engine"] not in {"live", "serverless"} or run["status"] != "proposed":
         raise ValueError(f"Live import did not produce the expected proposal: {run['decision']}")
     success = fetch(f"/api/runs/{run['id']}/approve", {"digest": run["digest"]})
     conflicting = fetch("/api/runs", {"caseId": case["id"], "report":
         "The form title is visible, but screen-reader heading navigation finds no level-one heading."})
-    if (success["status"] != "verified" or conflicting["engine"] != "live"
+    if (success["status"] != "verified" or conflicting["engine"] not in {"live", "serverless"}
             or conflicting["status"] != "blocked" or conflicting["diff"]
             or conflicting["rankings"][0]["id"] != "heading"):
         raise ValueError("Expected a verified import and an abstention on conflicting evidence")

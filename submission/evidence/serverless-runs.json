@@ -1,0 +1,757 @@
+[
+  {
+    "source": {
+      "pullRequest": "https://github.com/twbs/bootstrap/pull/40619",
+      "revision": "7c392498fabed7b4327e7c798c6af152b5071d29",
+      "path": "site/content/docs/5.3/examples/checkout/index.html"
+    },
+    "caseId": "checkout",
+    "approvedSha256": "4c0e4b93f4347124da676ab71ca9eeb04ed91aaa5352a035b3e4457e66d7f590",
+    "matchesAcceptedEdit": true,
+    "receipt": {
+      "id": "189dea651fbb4d1cbb5047f0422a316a",
+      "caseId": "checkout",
+      "report": "The checkout form is visible, but navigating by level-one heading skips its title.",
+      "createdAt": "2026-12-07T07:15:06.639Z",
+      "status": "verified",
+      "engine": "serverless",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "rankings": [
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": 0.9998858571052551
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": 0.007455745711922646
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": 0.005131264217197895
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": 0.000631484086625278
+        }
+      ],
+      "decision": "The approved edit passed verification and was saved to this run's local workspace.",
+      "diff": "--- a/site/content/docs/5.3/examples/checkout/index.html\n+++ b/site/content/docs/5.3/examples/checkout/index.html\n@@ -4,7 +4,7 @@\n <style>h2, .h2 { font-size: 1.5rem; line-height: 1.2; margin-block: 0 0.5rem; font-weight: 500; }</style>\n <main>\n   <div class=\"py-5 text-center\">\n-    <h2>Checkout form</h2>\n+    <h1 class=\"h2\">Checkout form</h1>\n     <p class=\"lead\">Below is an example form built entirely with Bootstrap\u2019s form controls. Each required form group has a validation state that can be triggered by attempting to submit the form without completing it.</p>\n   </div>\n   <form class=\"needs-validation\" novalidate>\n",
+      "digest": "ad348e3724b14115223561c5da07fdda2847a32b83c07677c21c7c6641911ba7",
+      "before": [
+        {
+          "label": "Level-one heading",
+          "passed": false,
+          "detail": "Chromium exposes \u201cCheckout form\u201d as level 2 and finds no level-one heading."
+        },
+        {
+          "label": "Form baseline",
+          "passed": true,
+          "detail": "Captured 2 form controls and the title typography."
+        }
+      ],
+      "after": [
+        {
+          "label": "Level-one heading",
+          "passed": true,
+          "detail": "Chromium found 1 exposed level-one heading(s) and 1 in main."
+        },
+        {
+          "label": "Title typography",
+          "passed": true,
+          "detail": "Compared the title's computed typography before and after."
+        },
+        {
+          "label": "Form and neighboring headings",
+          "passed": true,
+          "detail": "Compared 2 form controls and 0 other headings."
+        },
+        {
+          "label": "Button accessible names",
+          "passed": true,
+          "detail": "Chromium exposes 0 buttons, 0 unnamed."
+        }
+      ],
+      "events": [
+        {
+          "tool": "Source",
+          "detail": "Read 1,180 bytes of local HTML.",
+          "at": "2026-12-07T07:15:06.639Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Reproduced 1 accessibility issue in the local HTML.",
+          "at": "2026-12-07T07:15:06.981Z"
+        },
+        {
+          "tool": "Rank",
+          "detail": "Live SIE Serverless ranked Promote the visible title to a level-one heading first.",
+          "at": "2026-12-07T07:15:07.990Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #40619 Docs: Fix a minor accessibility issue (checkout example missing h1).",
+          "at": "2026-12-07T07:15:10.138Z"
+        },
+        {
+          "tool": "Guardrail",
+          "detail": "Chromium and the source edit matched the top-ranked playbook.",
+          "at": "2026-12-07T07:15:10.138Z"
+        },
+        {
+          "tool": "Diff",
+          "detail": "Prepared the per-run edit and its approval digest.",
+          "at": "2026-12-07T07:15:10.138Z"
+        },
+        {
+          "tool": "Approval",
+          "detail": "Matched the digest to this run's proposed source revision.",
+          "at": "2026-12-07T07:15:10.144Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Rechecked the approved revision in a fresh, isolated browser.",
+          "at": "2026-12-07T07:15:10.500Z"
+        },
+        {
+          "tool": "Workspace",
+          "detail": "Saved the verified HTML revision to the run's private workspace.",
+          "at": "2026-12-07T07:15:10.500Z"
+        }
+      ],
+      "elapsedMs": 3856,
+      "precedents": {
+        "mode": "serverless",
+        "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+        "results": [
+          {
+            "pr": 40619,
+            "title": "Docs: Fix a minor accessibility issue (checkout example missing h1)",
+            "url": "https://github.com/twbs/bootstrap/pull/40619",
+            "mergedAt": "2024-07-10T04:51:52Z",
+            "similarity": 0.499426,
+            "rerankScore": 0.998498
+          },
+          {
+            "pr": 33772,
+            "title": "Improve overall new examples' accessibility",
+            "url": "https://github.com/twbs/bootstrap/pull/33772",
+            "mergedAt": "2021-04-29T22:19:08Z",
+            "similarity": 0.378048,
+            "rerankScore": 0.053597
+          },
+          {
+            "pr": 30897,
+            "title": "Prevent skip links from overlapping header",
+            "url": "https://github.com/twbs/bootstrap/pull/30897",
+            "mergedAt": "2020-07-13T19:36:30Z",
+            "similarity": 0.392441,
+            "rerankScore": 0.019934
+          }
+        ],
+        "corpusSize": 290
+      },
+      "source": {
+        "path": "site/content/docs/5.3/examples/checkout/index.html",
+        "revision": "7c392498fabed7b4327e7c798c6af152b5071d29",
+        "prUrl": "https://github.com/twbs/bootstrap/pull/40619",
+        "inputSha256": "bacd73c8d1d4b6f6af0419d778cd366b86c1c94eb87c69b8c40317a9941ae014"
+      },
+      "verifiedSourceSha256": "4c0e4b93f4347124da676ab71ca9eeb04ed91aaa5352a035b3e4457e66d7f590",
+      "witness": {
+        "before": {
+          "heading": {
+            "target": {
+              "tag": "h2",
+              "text": "Checkout form",
+              "id": "",
+              "typography": [
+                "Times",
+                "24px",
+                "500",
+                "28.8px",
+                "rgb(0, 0, 0)",
+                "start",
+                "0px",
+                "8px"
+              ]
+            },
+            "exposedLevelOne": 0,
+            "formControls": 2,
+            "accessibilitySnapshot": "- heading \"Checkout form\" [level=2]"
+          }
+        },
+        "after": {
+          "heading": {
+            "target": {
+              "tag": "h1",
+              "text": "Checkout form",
+              "id": "",
+              "typography": [
+                "Times",
+                "24px",
+                "500",
+                "28.8px",
+                "rgb(0, 0, 0)",
+                "start",
+                "0px",
+                "8px"
+              ]
+            },
+            "exposedLevelOne": 1,
+            "formControls": 2,
+            "accessibilitySnapshot": "- heading \"Checkout form\" [level=1]"
+          }
+        }
+      }
+    }
+  },
+  {
+    "source": {
+      "pullRequest": "https://github.com/twbs/bootstrap/pull/43040",
+      "revision": "a365d67ba8cef6ff13a6978525d07296aabf2bc5",
+      "path": "site/src/assets/examples/cheatsheet/index.astro"
+    },
+    "caseId": "pagination",
+    "approvedSha256": "18d4994bb6387d6e79dce054d0f95d031b158edac3d13c6b591fe01e7c2f5340",
+    "matchesAcceptedEdit": true,
+    "receipt": {
+      "id": "01da0437365d45ffab24f9b7986bd3c2",
+      "caseId": "pagination",
+      "report": "When I tab through the pagination links, page two is selected visually but the focused link has no current-page state.",
+      "createdAt": "2026-12-07T07:15:10.503Z",
+      "status": "verified",
+      "engine": "serverless",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "rankings": [
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": 0.9997534155845642
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": 0.03392017260193825
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": 0.0016493453877046704
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": 0.00040450895903632045
+        }
+      ],
+      "decision": "The approved edit passed verification and was saved to this run's local workspace.",
+      "diff": "--- a/site/src/assets/examples/cheatsheet/index.astro\n+++ b/site/src/assets/examples/cheatsheet/index.astro\n@@ -5,8 +5,8 @@\n   <nav aria-label=\"Pagination example\">\n     <ul class=\"pagination pagination-sm\">\n       <li class=\"page-item\"><a class=\"page-link\" href=\"#\">1</a></li>\n-      <li class=\"page-item active\" aria-current=\"page\">\n-        <a class=\"page-link\" href=\"#\">2</a>\n+      <li class=\"page-item active\">\n+        <a class=\"page-link\" href=\"#\" aria-current=\"page\">2</a>\n       </li>\n       <li class=\"page-item\"><a class=\"page-link\" href=\"#\">3</a></li>\n     </ul>\n",
+      "digest": "7b6737a3f2a95fb51c67072431f39bb65cccea5b4960940df8f2dd95a4f14132",
+      "before": [
+        {
+          "label": "Current page on its link",
+          "passed": false,
+          "detail": "The list item owns aria-current=\"page\". The \u201c2\u201d link has no current state."
+        },
+        {
+          "label": "Pagination baseline",
+          "passed": true,
+          "detail": "Captured the destination and focus state of 2 neighboring links."
+        }
+      ],
+      "after": [
+        {
+          "label": "Current page on its link",
+          "passed": true,
+          "detail": "Chromium found 1 current-page marker(s). The link state is page."
+        },
+        {
+          "label": "Pagination destinations and focus",
+          "passed": true,
+          "detail": "Compared the active link and 2 neighboring links."
+        },
+        {
+          "label": "Button accessible names",
+          "passed": true,
+          "detail": "Chromium exposes 0 buttons, 0 unnamed."
+        }
+      ],
+      "events": [
+        {
+          "tool": "Source",
+          "detail": "Read 441 bytes of local HTML.",
+          "at": "2026-12-07T07:15:10.503Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Reproduced 1 accessibility issue in the local HTML.",
+          "at": "2026-12-07T07:15:10.817Z"
+        },
+        {
+          "tool": "Rank",
+          "detail": "Live SIE Serverless ranked Put current-page state on the pagination link first.",
+          "at": "2026-12-07T07:15:11.761Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #41154 docs(pagination): put current page on link element for a11y.",
+          "at": "2026-12-07T07:15:14.157Z"
+        },
+        {
+          "tool": "Guardrail",
+          "detail": "Chromium and the source edit matched the top-ranked playbook.",
+          "at": "2026-12-07T07:15:14.157Z"
+        },
+        {
+          "tool": "Diff",
+          "detail": "Prepared the per-run edit and its approval digest.",
+          "at": "2026-12-07T07:15:14.157Z"
+        },
+        {
+          "tool": "Approval",
+          "detail": "Matched the digest to this run's proposed source revision.",
+          "at": "2026-12-07T07:15:14.164Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Rechecked the approved revision in a fresh, isolated browser.",
+          "at": "2026-12-07T07:15:14.503Z"
+        },
+        {
+          "tool": "Workspace",
+          "detail": "Saved the verified HTML revision to the run's private workspace.",
+          "at": "2026-12-07T07:15:14.504Z"
+        }
+      ],
+      "elapsedMs": 3995,
+      "precedents": {
+        "mode": "serverless",
+        "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+        "results": [
+          {
+            "pr": 41154,
+            "title": "docs(pagination): put current page on link element for a11y",
+            "url": "https://github.com/twbs/bootstrap/pull/41154",
+            "mergedAt": "2025-04-29T16:40:46Z",
+            "similarity": 0.57233,
+            "rerankScore": 0.998403
+          },
+          {
+            "pr": 43040,
+            "title": "Docs: move `aria-current` to the active link in the cheatsheet pagination",
+            "url": "https://github.com/twbs/bootstrap/pull/43040",
+            "mergedAt": "2026-10-11T14:53:14Z",
+            "similarity": 0.52269,
+            "rerankScore": 0.996692
+          },
+          {
+            "pr": 43041,
+            "title": "Docs: move `aria-current` to the active link in the cheatsheet pagination (#43040)",
+            "url": "https://github.com/twbs/bootstrap/pull/43041",
+            "mergedAt": "2026-10-11T14:54:14Z",
+            "similarity": 0.501692,
+            "rerankScore": 0.994976
+          }
+        ],
+        "corpusSize": 290
+      },
+      "source": {
+        "path": "site/src/assets/examples/cheatsheet/index.astro",
+        "revision": "a365d67ba8cef6ff13a6978525d07296aabf2bc5",
+        "prUrl": "https://github.com/twbs/bootstrap/pull/43040",
+        "inputSha256": "610dd57d5be182ae85c1fcc25ccb71b81da9eb89e7a591e302ff933704e0f87c"
+      },
+      "verifiedSourceSha256": "18d4994bb6387d6e79dce054d0f95d031b158edac3d13c6b591fe01e7c2f5340",
+      "witness": {
+        "before": {
+          "current": {
+            "link": {
+              "text": "2",
+              "id": "",
+              "href": "#",
+              "tabIndex": 0,
+              "title": "",
+              "role": null,
+              "label": null,
+              "selected": null,
+              "disabled": null,
+              "controls": null,
+              "pointerEvents": "auto",
+              "visible": true
+            },
+            "ownerCurrent": "page",
+            "linkCurrent": null,
+            "currentMarkers": 1,
+            "neighborLinks": 2,
+            "accessibilitySnapshot": "- link \"2\":\n  - /url: \"#\""
+          }
+        },
+        "after": {
+          "current": {
+            "link": {
+              "text": "2",
+              "id": "",
+              "href": "#",
+              "tabIndex": 0,
+              "title": "",
+              "role": null,
+              "label": null,
+              "selected": null,
+              "disabled": null,
+              "controls": null,
+              "pointerEvents": "auto",
+              "visible": true
+            },
+            "ownerCurrent": null,
+            "linkCurrent": "page",
+            "currentMarkers": 1,
+            "neighborLinks": 2,
+            "accessibilitySnapshot": "- link \"2\":\n  - /url: \"#\""
+          }
+        }
+      }
+    }
+  },
+  {
+    "source": {
+      "pullRequest": "https://github.com/twbs/bootstrap/pull/38827",
+      "revision": "787dfea8a29db138d5ff6100fc894f457ccd4169",
+      "path": "js/tests/visual/tab.html"
+    },
+    "caseId": "navigation",
+    "approvedSha256": "a9abcc36f0a5215809474dfc67256870f26fece43fa0373f2afcd20d0fe2afe8",
+    "matchesAcceptedEdit": true,
+    "receipt": {
+      "id": "706569cdca0d49f6809b054a742eadae",
+      "caseId": "navigation",
+      "report": "The disabled tab looks unavailable in the navigation, but assistive technology reports it as enabled.",
+      "createdAt": "2026-12-07T07:15:14.506Z",
+      "status": "verified",
+      "engine": "serverless",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "rankings": [
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": 0.9997857213020325
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": 0.19226063787937164
+        },
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": 0.012359932996332645
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": 0.005546476226300001
+        }
+      ],
+      "decision": "The approved edit passed verification and was saved to this run's local workspace.",
+      "diff": "--- a/js/tests/visual/tab.html\n+++ b/js/tests/visual/tab.html\n@@ -8,7 +8,7 @@\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#profile5\">Profile</a>\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#fat5\">@fat</a>\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#mdo5\">@mdo</a>\n-      <a class=\"nav-link nav-item disabled\" role=\"tab\" href=\"#\">Disabled</a>\n+      <a class=\"nav-link nav-item disabled\" role=\"tab\" href=\"#\" aria-disabled=\"true\">Disabled</a>\n     </div>\n   </nav>\n </main>\n",
+      "digest": "e88ad668010a071f79b1449d2ecb6df1974121626f31de9a48a31f6a351e26a7",
+      "before": [
+        {
+          "label": "Disabled tab state",
+          "passed": false,
+          "detail": "Chromium exposes the visually disabled \u201cDisabled\u201d tab as enabled."
+        },
+        {
+          "label": "Tab baseline",
+          "passed": true,
+          "detail": "Captured its destination and tabindex plus 4 enabled neighboring tabs."
+        }
+      ],
+      "after": [
+        {
+          "label": "Disabled tab state",
+          "passed": true,
+          "detail": "Chromium reports the target tab as disabled. Its aria-disabled value is true."
+        },
+        {
+          "label": "Tab destinations and focus",
+          "passed": true,
+          "detail": "Compared the disabled anchor's href, tabindex, and pointer-event style with the original."
+        },
+        {
+          "label": "Neighboring tabs remain enabled",
+          "passed": true,
+          "detail": "Chromium exposes 4 enabled neighboring tabs."
+        },
+        {
+          "label": "Button accessible names",
+          "passed": true,
+          "detail": "Chromium exposes 0 buttons, 0 unnamed."
+        }
+      ],
+      "events": [
+        {
+          "tool": "Source",
+          "detail": "Read 628 bytes of local HTML.",
+          "at": "2026-12-07T07:15:14.506Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Reproduced 1 accessibility issue in the local HTML.",
+          "at": "2026-12-07T07:15:14.831Z"
+        },
+        {
+          "tool": "Rank",
+          "detail": "Live SIE Serverless ranked Expose disabled state on the navigation control first.",
+          "at": "2026-12-07T07:15:15.989Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #27788 Make disabled link in card examples non-focusable and add aria-disabled.",
+          "at": "2026-12-07T07:15:18.060Z"
+        },
+        {
+          "tool": "Guardrail",
+          "detail": "Chromium and the source edit matched the top-ranked playbook.",
+          "at": "2026-12-07T07:15:18.061Z"
+        },
+        {
+          "tool": "Diff",
+          "detail": "Prepared the per-run edit and its approval digest.",
+          "at": "2026-12-07T07:15:18.061Z"
+        },
+        {
+          "tool": "Approval",
+          "detail": "Matched the digest to this run's proposed source revision.",
+          "at": "2026-12-07T07:15:18.066Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Rechecked the approved revision in a fresh, isolated browser.",
+          "at": "2026-12-07T07:15:18.446Z"
+        },
+        {
+          "tool": "Workspace",
+          "detail": "Saved the verified HTML revision to the run's private workspace.",
+          "at": "2026-12-07T07:15:18.446Z"
+        }
+      ],
+      "elapsedMs": 3934,
+      "precedents": {
+        "mode": "serverless",
+        "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+        "results": [
+          {
+            "pr": 27788,
+            "title": "Make disabled link in card examples non-focusable and add aria-disabled",
+            "url": "https://github.com/twbs/bootstrap/pull/27788",
+            "mergedAt": "2018-12-06T06:16:23Z",
+            "similarity": 0.452382,
+            "rerankScore": 0.991974
+          },
+          {
+            "pr": 22472,
+            "title": "Styling and accessibility clarification for navs documentation",
+            "url": "https://github.com/twbs/bootstrap/pull/22472",
+            "mergedAt": "2017-05-04T16:07:52Z",
+            "similarity": 0.481281,
+            "rerankScore": 0.978119
+          },
+          {
+            "pr": 28305,
+            "title": "accessibility - add aria-disabled on all disabled links",
+            "url": "https://github.com/twbs/bootstrap/pull/28305",
+            "mergedAt": "2019-02-19T13:42:09Z",
+            "similarity": 0.536904,
+            "rerankScore": 0.972065
+          }
+        ],
+        "corpusSize": 290
+      },
+      "source": {
+        "path": "js/tests/visual/tab.html",
+        "revision": "787dfea8a29db138d5ff6100fc894f457ccd4169",
+        "prUrl": "https://github.com/twbs/bootstrap/pull/38827",
+        "inputSha256": "1aa903c8accee121e3b5a27b8cd33dd6ba3a9958ca57501aeb69a8564b214bb8"
+      },
+      "verifiedSourceSha256": "a9abcc36f0a5215809474dfc67256870f26fece43fa0373f2afcd20d0fe2afe8",
+      "witness": {
+        "before": {
+          "disabled": {
+            "tab": {
+              "text": "Disabled",
+              "id": "",
+              "href": "#",
+              "tabIndex": 0,
+              "title": "",
+              "role": "tab",
+              "label": null,
+              "selected": null,
+              "disabled": null,
+              "controls": null,
+              "pointerEvents": "auto",
+              "visible": true
+            },
+            "exposedDisabled": false,
+            "enabledTabs": 5,
+            "accessibilitySnapshot": "- tab \"Disabled\""
+          }
+        },
+        "after": {
+          "disabled": {
+            "tab": {
+              "text": "Disabled",
+              "id": "",
+              "href": "#",
+              "tabIndex": 0,
+              "title": "",
+              "role": "tab",
+              "label": null,
+              "selected": null,
+              "disabled": "true",
+              "controls": null,
+              "pointerEvents": "auto",
+              "visible": true
+            },
+            "exposedDisabled": true,
+            "enabledTabs": 4,
+            "accessibilitySnapshot": "- tab \"Disabled\" [disabled]"
+          }
+        }
+      }
+    }
+  },
+  {
+    "source": {
+      "pullRequest": null,
+      "revision": null,
+      "path": "challenge/toolbar.html"
+    },
+    "caseId": "ambiguous",
+    "receipt": {
+      "id": "a3f0e62a678d45648a831b4d07d1223f",
+      "caseId": "ambiguous",
+      "report": "Two unlabeled icon buttons appear in the toolbar. The design has no text explaining which action either button performs.",
+      "createdAt": "2026-12-07T07:15:18.448Z",
+      "status": "blocked",
+      "engine": "serverless",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "rankings": [
+        {
+          "id": "name",
+          "title": "Identify the intended actions for unnamed buttons",
+          "score": 0.9998379349708557
+        },
+        {
+          "id": "disabled",
+          "title": "Expose disabled state on the navigation control",
+          "score": 0.004590214230120182
+        },
+        {
+          "id": "current",
+          "title": "Put current-page state on the pagination link",
+          "score": 0.002781638642773032
+        },
+        {
+          "id": "heading",
+          "title": "Promote the visible title to a level-one heading",
+          "score": 0.0009150957339443266
+        }
+      ],
+      "decision": "Unnamed buttons need human review. The intended actions cannot be determined from the rendered controls.",
+      "diff": null,
+      "digest": null,
+      "before": [
+        {
+          "label": "Button accessible names",
+          "passed": false,
+          "detail": "Chromium found 2 of 2 exposed buttons with an empty accessible name."
+        }
+      ],
+      "after": [],
+      "events": [
+        {
+          "tool": "Source",
+          "detail": "Read 494 bytes of local HTML.",
+          "at": "2026-12-07T07:15:18.448Z"
+        },
+        {
+          "tool": "Chromium",
+          "detail": "Reproduced 1 accessibility issue in the local HTML.",
+          "at": "2026-12-07T07:15:18.772Z"
+        },
+        {
+          "tool": "Rank",
+          "detail": "Live SIE Serverless ranked Identify the intended actions for unnamed buttons first.",
+          "at": "2026-12-07T07:15:19.794Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #43079 Docs: give unlabelled checkbox, radio and switch examples an `aria-label=\"...\"` and explain how to fill it.",
+          "at": "2026-12-07T07:15:23.142Z"
+        },
+        {
+          "tool": "Guardrail",
+          "detail": "Unnamed buttons need human review. The intended actions cannot be determined from the rendered controls.",
+          "at": "2026-12-07T07:15:23.142Z"
+        }
+      ],
+      "elapsedMs": 4694,
+      "precedents": {
+        "mode": "serverless",
+        "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "rerankModel": "Qwen/Qwen3-Reranker-0.6B",
+        "results": [
+          {
+            "pr": 43079,
+            "title": "Docs: give unlabelled checkbox, radio and switch examples an `aria-label=\"...\"` and explain how to fill it",
+            "url": "https://github.com/twbs/bootstrap/pull/43079",
+            "mergedAt": "2026-10-14T16:26:12Z",
+            "similarity": 0.389069,
+            "rerankScore": 0.956344
+          },
+          {
+            "pr": 37432,
+            "title": "Docs: use `<button>` for dropdown/popover examples, explain preference over `<a>` for dropdowns, tweak collapse prose",
+            "url": "https://github.com/twbs/bootstrap/pull/37432",
+            "mergedAt": "2022-11-12T17:21:34Z",
+            "similarity": 0.326385,
+            "rerankScore": 0.823227
+          },
+          {
+            "pr": 34214,
+            "title": "fix accessibility issue on sidebars example",
+            "url": "https://github.com/twbs/bootstrap/pull/34214",
+            "mergedAt": "2021-06-13T05:12:22Z",
+            "similarity": 0.39678,
+            "rerankScore": 0.661428
+          }
+        ],
+        "corpusSize": 290
+      },
+      "source": {
+        "path": "challenge/toolbar.html",
+        "revision": null,
+        "prUrl": null,
+        "inputSha256": "4d1e97d86399e115e4b18b77d080044404bc1edbe44e8f3c512f5e61de83aa12"
+      },
+      "verifiedSourceSha256": null,
+      "witness": {
+        "before": {
+          "name": {
+            "role": "button",
+            "buttons": 2,
+            "unnamed": 2
+          }
+        },
+        "after": null
+      }
+    }
+  }
+]

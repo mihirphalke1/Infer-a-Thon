@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "landmark": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "landmark.mcp_server"]
+    }
+  }
+}

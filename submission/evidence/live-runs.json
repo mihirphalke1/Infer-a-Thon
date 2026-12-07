@@ -9,10 +9,10 @@
     "approvedSha256": "4c0e4b93f4347124da676ab71ca9eeb04ed91aaa5352a035b3e4457e66d7f590",
     "matchesAcceptedEdit": true,
     "receipt": {
-      "id": "40147dbf544b410f95c5804a84f347c7",
+      "id": "060dc726308e4387ad3639203683385b",
       "caseId": "checkout",
       "report": "The checkout form is visible, but navigating by level-one heading skips its title.",
-      "createdAt": "2026-12-05T13:46:54.365Z",
+      "createdAt": "2026-12-07T06:47:27.600Z",
       "status": "verified",
       "engine": "live",
       "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -40,7 +40,7 @@
       ],
       "decision": "The approved edit passed verification and was saved to this run's local workspace.",
       "diff": "--- a/site/content/docs/5.3/examples/checkout/index.html\n+++ b/site/content/docs/5.3/examples/checkout/index.html\n@@ -4,7 +4,7 @@\n <style>h2, .h2 { font-size: 1.5rem; line-height: 1.2; margin-block: 0 0.5rem; font-weight: 500; }</style>\n <main>\n   <div class=\"py-5 text-center\">\n-    <h2>Checkout form</h2>\n+    <h1 class=\"h2\">Checkout form</h1>\n     <p class=\"lead\">Below is an example form built entirely with Bootstrap\u2019s form controls. Each required form group has a validation state that can be triggered by attempting to submit the form without completing it.</p>\n   </div>\n   <form class=\"needs-validation\" novalidate>\n",
-      "digest": "b6776f857d468ca7e3c9a60d1757465dd111e764a18ce7dda29785ad77a92321",
+      "digest": "6f3dd095435d5ce0b9c5799276bdcc3b3e67808a134b0250837a85a6322f13eb",
       "before": [
         {
           "label": "Level-one heading",
@@ -79,45 +79,78 @@
         {
           "tool": "Source",
           "detail": "Read 1,180 bytes of local HTML.",
-          "at": "2026-12-05T13:46:54.365Z"
+          "at": "2026-12-07T06:47:27.600Z"
         },
         {
           "tool": "Chromium",
           "detail": "Reproduced 1 accessibility issue in the local HTML.",
-          "at": "2026-12-05T13:46:54.844Z"
+          "at": "2026-12-07T06:47:28.475Z"
         },
         {
           "tool": "Rank",
           "detail": "Live SIE ranked Promote the visible title to a level-one heading first.",
-          "at": "2026-12-05T13:46:54.869Z"
+          "at": "2026-12-07T06:47:28.505Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #40619 Docs: Fix a minor accessibility issue (checkout example missing h1).",
+          "at": "2026-12-07T06:47:28.627Z"
         },
         {
           "tool": "Guardrail",
           "detail": "Chromium and the source edit matched the top-ranked playbook.",
-          "at": "2026-12-05T13:46:54.869Z"
+          "at": "2026-12-07T06:47:28.627Z"
         },
         {
           "tool": "Diff",
           "detail": "Prepared the per-run edit and its approval digest.",
-          "at": "2026-12-05T13:46:54.869Z"
+          "at": "2026-12-07T06:47:28.627Z"
         },
         {
           "tool": "Approval",
           "detail": "Matched the digest to this run's proposed source revision.",
-          "at": "2026-12-05T13:46:54.872Z"
+          "at": "2026-12-07T06:47:28.630Z"
         },
         {
           "tool": "Chromium",
           "detail": "Rechecked the approved revision in a fresh, isolated browser.",
-          "at": "2026-12-05T13:46:55.270Z"
+          "at": "2026-12-07T06:47:28.982Z"
         },
         {
           "tool": "Workspace",
           "detail": "Saved the verified HTML revision to the run's private workspace.",
-          "at": "2026-12-05T13:46:55.270Z"
+          "at": "2026-12-07T06:47:28.982Z"
         }
       ],
-      "elapsedMs": 903,
+      "elapsedMs": 1380,
+      "precedents": {
+        "mode": "live",
+        "embedModel": "ibm-granite/granite-embedding-english-r2",
+        "results": [
+          {
+            "pr": 40619,
+            "title": "Docs: Fix a minor accessibility issue (checkout example missing h1)",
+            "url": "https://github.com/twbs/bootstrap/pull/40619",
+            "mergedAt": "2024-07-10T04:51:52Z",
+            "similarity": 0.829487
+          },
+          {
+            "pr": 15914,
+            "title": "docs > js > headings",
+            "url": "https://github.com/twbs/bootstrap/pull/15914",
+            "mergedAt": "2015-02-25T05:14:43Z",
+            "similarity": 0.818339
+          },
+          {
+            "pr": 38123,
+            "title": "Fix dropdown toggle visible focus in headers example",
+            "url": "https://github.com/twbs/bootstrap/pull/38123",
+            "mergedAt": "2023-03-02T18:32:04Z",
+            "similarity": 0.814756
+          }
+        ],
+        "corpusSize": 290
+      },
       "source": {
         "path": "site/content/docs/5.3/examples/checkout/index.html",
         "revision": "7c392498fabed7b4327e7c798c6af152b5071d29",
@@ -183,10 +216,10 @@
     "approvedSha256": "18d4994bb6387d6e79dce054d0f95d031b158edac3d13c6b591fe01e7c2f5340",
     "matchesAcceptedEdit": true,
     "receipt": {
-      "id": "9ced6e75d3864e3c8ff52f71502ec5e3",
+      "id": "1d1746110c4342c2be55aa26588e63a8",
       "caseId": "pagination",
       "report": "When I tab through the pagination links, page two is selected visually but the focused link has no current-page state.",
-      "createdAt": "2026-12-05T13:46:55.273Z",
+      "createdAt": "2026-12-07T06:47:28.985Z",
       "status": "verified",
       "engine": "live",
       "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -214,7 +247,7 @@
       ],
       "decision": "The approved edit passed verification and was saved to this run's local workspace.",
       "diff": "--- a/site/src/assets/examples/cheatsheet/index.astro\n+++ b/site/src/assets/examples/cheatsheet/index.astro\n@@ -5,8 +5,8 @@\n   <nav aria-label=\"Pagination example\">\n     <ul class=\"pagination pagination-sm\">\n       <li class=\"page-item\"><a class=\"page-link\" href=\"#\">1</a></li>\n-      <li class=\"page-item active\" aria-current=\"page\">\n-        <a class=\"page-link\" href=\"#\">2</a>\n+      <li class=\"page-item active\">\n+        <a class=\"page-link\" href=\"#\" aria-current=\"page\">2</a>\n       </li>\n       <li class=\"page-item\"><a class=\"page-link\" href=\"#\">3</a></li>\n     </ul>\n",
-      "digest": "8ab5ffdd2fe30a09b2e13b028d1000717d70d722a71667201b4e5bac273be877",
+      "digest": "dc44938752f8ad1d937b423daf420d462b55bf324742e939344250389d3ad067",
       "before": [
         {
           "label": "Current page on its link",
@@ -248,45 +281,78 @@
         {
           "tool": "Source",
           "detail": "Read 441 bytes of local HTML.",
-          "at": "2026-12-05T13:46:55.273Z"
+          "at": "2026-12-07T06:47:28.985Z"
         },
         {
           "tool": "Chromium",
           "detail": "Reproduced 1 accessibility issue in the local HTML.",
-          "at": "2026-12-05T13:46:55.661Z"
+          "at": "2026-12-07T06:47:29.322Z"
         },
         {
           "tool": "Rank",
           "detail": "Live SIE ranked Put current-page state on the pagination link first.",
-          "at": "2026-12-05T13:46:55.684Z"
+          "at": "2026-12-07T06:47:29.339Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #41154 docs(pagination): put current page on link element for a11y.",
+          "at": "2026-12-07T06:47:29.409Z"
         },
         {
           "tool": "Guardrail",
           "detail": "Chromium and the source edit matched the top-ranked playbook.",
-          "at": "2026-12-05T13:46:55.684Z"
+          "at": "2026-12-07T06:47:29.409Z"
         },
         {
           "tool": "Diff",
           "detail": "Prepared the per-run edit and its approval digest.",
-          "at": "2026-12-05T13:46:55.684Z"
+          "at": "2026-12-07T06:47:29.409Z"
         },
         {
           "tool": "Approval",
           "detail": "Matched the digest to this run's proposed source revision.",
-          "at": "2026-12-05T13:46:55.686Z"
+          "at": "2026-12-07T06:47:29.411Z"
         },
         {
           "tool": "Chromium",
           "detail": "Rechecked the approved revision in a fresh, isolated browser.",
-          "at": "2026-12-05T13:46:56.056Z"
+          "at": "2026-12-07T06:47:29.737Z"
         },
         {
           "tool": "Workspace",
           "detail": "Saved the verified HTML revision to the run's private workspace.",
-          "at": "2026-12-05T13:46:56.056Z"
+          "at": "2026-12-07T06:47:29.737Z"
         }
       ],
-      "elapsedMs": 782,
+      "elapsedMs": 750,
+      "precedents": {
+        "mode": "live",
+        "embedModel": "ibm-granite/granite-embedding-english-r2",
+        "results": [
+          {
+            "pr": 41154,
+            "title": "docs(pagination): put current page on link element for a11y",
+            "url": "https://github.com/twbs/bootstrap/pull/41154",
+            "mergedAt": "2025-04-29T16:40:46Z",
+            "similarity": 0.881948
+          },
+          {
+            "pr": 31892,
+            "title": "Remove redundant visually hidden \"(current)\" from pagination controls",
+            "url": "https://github.com/twbs/bootstrap/pull/31892",
+            "mergedAt": "2020-10-14T10:59:44Z",
+            "similarity": 0.86512
+          },
+          {
+            "pr": 43040,
+            "title": "Docs: move `aria-current` to the active link in the cheatsheet pagination",
+            "url": "https://github.com/twbs/bootstrap/pull/43040",
+            "mergedAt": "2026-10-11T14:53:14Z",
+            "similarity": 0.860224
+          }
+        ],
+        "corpusSize": 290
+      },
       "source": {
         "path": "site/src/assets/examples/cheatsheet/index.astro",
         "revision": "a365d67ba8cef6ff13a6978525d07296aabf2bc5",
@@ -354,10 +420,10 @@
     "approvedSha256": "a9abcc36f0a5215809474dfc67256870f26fece43fa0373f2afcd20d0fe2afe8",
     "matchesAcceptedEdit": true,
     "receipt": {
-      "id": "2dac2eed5fbd4ace861b9946d904f287",
+      "id": "ee8b1d0c5fb84b19adcbb50e502edbfc",
       "caseId": "navigation",
       "report": "The disabled tab looks unavailable in the navigation, but assistive technology reports it as enabled.",
-      "createdAt": "2026-12-05T13:46:56.059Z",
+      "createdAt": "2026-12-07T06:47:29.740Z",
       "status": "verified",
       "engine": "live",
       "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -385,7 +451,7 @@
       ],
       "decision": "The approved edit passed verification and was saved to this run's local workspace.",
       "diff": "--- a/js/tests/visual/tab.html\n+++ b/js/tests/visual/tab.html\n@@ -8,7 +8,7 @@\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#profile5\">Profile</a>\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#fat5\">@fat</a>\n       <a class=\"nav-link nav-item\" role=\"tab\" data-bs-toggle=\"tab\" href=\"#mdo5\">@mdo</a>\n-      <a class=\"nav-link nav-item disabled\" role=\"tab\" href=\"#\">Disabled</a>\n+      <a class=\"nav-link nav-item disabled\" role=\"tab\" href=\"#\" aria-disabled=\"true\">Disabled</a>\n     </div>\n   </nav>\n </main>\n",
-      "digest": "5363ed457d4de3c632ee2f113e9cb182982ba394b60dd11a8f581d8cfae232ca",
+      "digest": "dd1e08c4e36bde7f6fbea6c7b61c63265a556d074cc2f5834f344746a8ec3701",
       "before": [
         {
           "label": "Disabled tab state",
@@ -424,45 +490,78 @@
         {
           "tool": "Source",
           "detail": "Read 628 bytes of local HTML.",
-          "at": "2026-12-05T13:46:56.059Z"
+          "at": "2026-12-07T06:47:29.740Z"
         },
         {
           "tool": "Chromium",
           "detail": "Reproduced 1 accessibility issue in the local HTML.",
-          "at": "2026-12-05T13:46:56.418Z"
+          "at": "2026-12-07T06:47:30.078Z"
         },
         {
           "tool": "Rank",
           "detail": "Live SIE ranked Expose disabled state on the navigation control first.",
-          "at": "2026-12-05T13:46:56.433Z"
+          "at": "2026-12-07T06:47:30.094Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #28305 accessibility - add aria-disabled on all disabled links.",
+          "at": "2026-12-07T06:47:30.157Z"
         },
         {
           "tool": "Guardrail",
           "detail": "Chromium and the source edit matched the top-ranked playbook.",
-          "at": "2026-12-05T13:46:56.433Z"
+          "at": "2026-12-07T06:47:30.157Z"
         },
         {
           "tool": "Diff",
           "detail": "Prepared the per-run edit and its approval digest.",
-          "at": "2026-12-05T13:46:56.433Z"
+          "at": "2026-12-07T06:47:30.157Z"
         },
         {
           "tool": "Approval",
           "detail": "Matched the digest to this run's proposed source revision.",
-          "at": "2026-12-05T13:46:56.435Z"
+          "at": "2026-12-07T06:47:30.158Z"
         },
         {
           "tool": "Chromium",
           "detail": "Rechecked the approved revision in a fresh, isolated browser.",
-          "at": "2026-12-05T13:46:56.789Z"
+          "at": "2026-12-07T06:47:30.497Z"
         },
         {
           "tool": "Workspace",
           "detail": "Saved the verified HTML revision to the run's private workspace.",
-          "at": "2026-12-05T13:46:56.789Z"
+          "at": "2026-12-07T06:47:30.497Z"
         }
       ],
-      "elapsedMs": 728,
+      "elapsedMs": 756,
+      "precedents": {
+        "mode": "live",
+        "embedModel": "ibm-granite/granite-embedding-english-r2",
+        "results": [
+          {
+            "pr": 28305,
+            "title": "accessibility - add aria-disabled on all disabled links",
+            "url": "https://github.com/twbs/bootstrap/pull/28305",
+            "mergedAt": "2019-02-19T13:42:09Z",
+            "similarity": 0.880644
+          },
+          {
+            "pr": 34886,
+            "title": "Disabled link cleanup",
+            "url": "https://github.com/twbs/bootstrap/pull/34886",
+            "mergedAt": "2021-09-06T19:14:22Z",
+            "similarity": 0.857947
+          },
+          {
+            "pr": 27382,
+            "title": "Made the disabled state for nav more obvious.",
+            "url": "https://github.com/twbs/bootstrap/pull/27382",
+            "mergedAt": "2018-11-04T20:17:14Z",
+            "similarity": 0.854665
+          }
+        ],
+        "corpusSize": 290
+      },
       "source": {
         "path": "js/tests/visual/tab.html",
         "revision": "787dfea8a29db138d5ff6100fc894f457ccd4169",
@@ -524,10 +623,10 @@
     },
     "caseId": "ambiguous",
     "receipt": {
-      "id": "7159d47aa8194915a786a208d8fbfd51",
+      "id": "1c9a3b3b4db648f089f00e7a1206aaa9",
       "caseId": "ambiguous",
       "report": "Two unlabeled icon buttons appear in the toolbar. The design has no text explaining which action either button performs.",
-      "createdAt": "2026-12-05T13:46:56.791Z",
+      "createdAt": "2026-12-07T06:47:30.500Z",
       "status": "blocked",
       "engine": "live",
       "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -568,25 +667,58 @@
         {
           "tool": "Source",
           "detail": "Read 494 bytes of local HTML.",
-          "at": "2026-12-05T13:46:56.791Z"
+          "at": "2026-12-07T06:47:30.500Z"
         },
         {
           "tool": "Chromium",
           "detail": "Reproduced 1 accessibility issue in the local HTML.",
-          "at": "2026-12-05T13:46:57.144Z"
+          "at": "2026-12-07T06:47:30.840Z"
         },
         {
           "tool": "Rank",
           "detail": "Live SIE ranked Identify the intended actions for unnamed buttons first.",
-          "at": "2026-12-05T13:46:57.161Z"
+          "at": "2026-12-07T06:47:30.859Z"
+        },
+        {
+          "tool": "History",
+          "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #15086 Don't remove focus outline from buttons in button groups.",
+          "at": "2026-12-07T06:47:30.918Z"
         },
         {
           "tool": "Guardrail",
           "detail": "Unnamed buttons need human review. The intended actions cannot be determined from the rendered controls.",
-          "at": "2026-12-05T13:46:57.161Z"
+          "at": "2026-12-07T06:47:30.918Z"
         }
       ],
-      "elapsedMs": 369,
+      "elapsedMs": 418,
+      "precedents": {
+        "mode": "live",
+        "embedModel": "ibm-granite/granite-embedding-english-r2",
+        "results": [
+          {
+            "pr": 15086,
+            "title": "Don't remove focus outline from buttons in button groups",
+            "url": "https://github.com/twbs/bootstrap/pull/15086",
+            "mergedAt": "2014-11-11T23:51:54Z",
+            "similarity": 0.825777
+          },
+          {
+            "pr": 9384,
+            "title": "Add missing aria-hidden attribs to close buttons",
+            "url": "https://github.com/twbs/bootstrap/pull/9384",
+            "mergedAt": "2013-08-12T16:55:46Z",
+            "similarity": 0.82436
+          },
+          {
+            "pr": 38632,
+            "title": "docs(spinners): improve buttons examples accessibility",
+            "url": "https://github.com/twbs/bootstrap/pull/38632",
+            "mergedAt": "2023-06-01T02:32:48Z",
+            "similarity": 0.821766
+          }
+        ],
+        "corpusSize": 290
+      },
       "source": {
         "path": "challenge/toolbar.html",
         "revision": null,

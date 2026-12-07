@@ -1,0 +1,661 @@
+{
+ "measure": "Find the merged pull request that GitHub records as closing each real accessibility issue",
+ "dataset": {
+  "repository": "twbs/bootstrap",
+  "queries": 67,
+  "candidates": 290,
+  "capturedAt": "2026-12-07T06:08:18+00:00",
+  "groundTruth": "GitHub closingIssuesReferences: the issues each merged pull request closed",
+  "cleaning": "Comments, code blocks, links, URLs and #numbers removed; text truncated to 1200 characters"
+ },
+ "sie": {
+  "deployment": "serverless",
+  "embedModel": "Snowflake/snowflake-arctic-embed-l-v2.0",
+  "embedModelRevision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+  "rerankModels": [
+   "Qwen/Qwen3-Reranker-0.6B",
+   "tencent/R3-rerank-0.6b"
+  ],
+  "shortlist": 20
+ },
+ "baseline": "BM25 (k1=1.5, b=0.75) over the same document text",
+ "latencyMs": {
+  "p50": 3499.0,
+  "p90": 4356.3
+ },
+ "results": {
+  "bm25": {
+   "recall@1": 0.5672,
+   "recall@3": 0.7313,
+   "recall@5": 0.791,
+   "recall@10": 0.8358,
+   "mrr": 0.6659
+  },
+  "sieDense": {
+   "recall@1": 0.6119,
+   "recall@3": 0.8657,
+   "recall@5": 0.8955,
+   "recall@10": 0.9254,
+   "mrr": 0.739
+  },
+  "sieDense+Qwen/Qwen3-Reranker-0.6B": {
+   "recall@1": 0.7015,
+   "recall@3": 0.8657,
+   "recall@5": 0.9104,
+   "recall@10": 0.9403,
+   "mrr": 0.79
+  },
+  "sieDense+tencent/R3-rerank-0.6b": {
+   "recall@1": 0.6567,
+   "recall@3": 0.8358,
+   "recall@5": 0.8657,
+   "recall@10": 0.9254,
+   "mrr": 0.7546
+  }
+ },
+ "queries": [
+  {
+   "issue": 14241,
+   "title": "aria-describedby attribute removed from tooltips/popovers before the hide event fires",
+   "answer": 14242,
+   "bm25Rank": 39,
+   "sieDenseRank": 22,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 22,
+   "rerankRank:tencent/R3-rerank-0.6b": 22
+  },
+  {
+   "issue": 15109,
+   "title": "role=\"navigation\" in navbars is redundant since they use <nav>?",
+   "answer": 15125,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 15928,
+   "title": "Encourage use of icons with form validation states for the sake of colorblind users?",
+   "answer": 15929,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 15741,
+   "title": "collapse.js: For multiple triggers targeting the same element, collapsed class/aria-expanded attribute is not applied to all triggers",
+   "answer": 15941,
+   "bm25Rank": 1,
+   "sieDenseRank": 3,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 15972,
+   "title": "a[data-toggle=\"collapse\"] also needs to have role=\"button\"",
+   "answer": 15987,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 16134,
+   "title": "Tooltips and aria-describedby: Screenreaders don't see them",
+   "answer": 16136,
+   "bm25Rank": 53,
+   "sieDenseRank": 7,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 3,
+   "rerankRank:tencent/R3-rerank-0.6b": 6
+  },
+  {
+   "issue": 16099,
+   "title": "Add ARIA attributes to collapsed navbar (similar to dropdown)",
+   "answer": 16140,
+   "bm25Rank": 1,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 16020,
+   "title": "Remove aria-hidden instances that are redundant to display:none",
+   "answer": 16158,
+   "bm25Rank": 1,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 16223,
+   "title": "tab key select radio button in buttons group in form submits no data",
+   "answer": 16226,
+   "bm25Rank": 4,
+   "sieDenseRank": 3,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 3,
+   "rerankRank:tencent/R3-rerank-0.6b": 5
+  },
+  {
+   "issue": 16090,
+   "title": "Arrow Keydown event triggers click event for all [role=\"menu]",
+   "answer": 16263,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 15875,
+   "title": "Bullet lists are not accessible in bootstrap modals.",
+   "answer": 16623,
+   "bm25Rank": 2,
+   "sieDenseRank": 3,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 6
+  },
+  {
+   "issue": 28295,
+   "title": "Dropdown does not conform to ARIA authoring practices",
+   "answer": 28299,
+   "bm25Rank": 13,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 28528,
+   "title": ".progress-bar-animated ignores $enable-prefers-reduced-motion-media-query.",
+   "answer": 28530,
+   "bm25Rank": 2,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 29891,
+   "title": "Focus state removed from btn-link:focus ruleset",
+   "answer": 30036,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 30338,
+   "title": "tabs - accessibility issue when using ul/li semantic",
+   "answer": 30382,
+   "bm25Rank": 2,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 15304,
+   "title": "Links (as part of regular text) not distinguishable enough",
+   "answer": 30389,
+   "bm25Rank": 7,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 30687,
+   "title": "Remove role=\"document\" from the dialog and add aria-modal=\"true\"",
+   "answer": 30755,
+   "bm25Rank": 1,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 30491,
+   "title": "Review skip links theming",
+   "answer": 30897,
+   "bm25Rank": 3,
+   "sieDenseRank": 5,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 5,
+   "rerankRank:tencent/R3-rerank-0.6b": 8
+  },
+  {
+   "issue": 30773,
+   "title": "Add role=\"dialog\" in the modal via script",
+   "answer": 30936,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 31749,
+   "title": "Info badge colour",
+   "answer": 31839,
+   "bm25Rank": 62,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 31891,
+   "title": "[Docs] Remove redundant visually hidden \"(current)\" from pagination controls",
+   "answer": 31892,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 32041,
+   "title": "[Docs] Example for components > navbar > external content is ... odd/contrived",
+   "answer": 32090,
+   "bm25Rank": 208,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 28918,
+   "title": "make dynamic tabs actually ARIA 1.1 practices compliant",
+   "answer": 33079,
+   "bm25Rank": 3,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 31345,
+   "title": "[Accessibility] nav tabs : tabpanel focus issues",
+   "answer": 33079,
+   "bm25Rank": 5,
+   "sieDenseRank": 22,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 22,
+   "rerankRank:tencent/R3-rerank-0.6b": 22
+  },
+  {
+   "issue": 34814,
+   "title": "Tabs Component Keyboard Navigation",
+   "answer": 33079,
+   "bm25Rank": 7,
+   "sieDenseRank": 36,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 36,
+   "rerankRank:tencent/R3-rerank-0.6b": 36
+  },
+  {
+   "issue": 28481,
+   "title": "v5: Modal focus changes",
+   "answer": 33865,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 32954,
+   "title": "dropdown keyboard fixes",
+   "answer": 34052,
+   "bm25Rank": 5,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 7,
+   "rerankRank:tencent/R3-rerank-0.6b": 3
+  },
+  {
+   "issue": 34777,
+   "title": ".accordion-item missing $accordion-color variable?",
+   "answer": 35231,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 35577,
+   "title": "Offcanvas navbar expand remaining aria-hidden",
+   "answer": 35589,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 36506,
+   "title": "v5 docs: missing (clear) visible focus indication for version switch button and code samples",
+   "answer": 36507,
+   "bm25Rank": 49,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 36596,
+   "title": "Docs: problems with the two off-canvas components for docs navigation and general navigation on small screen",
+   "answer": 36717,
+   "bm25Rank": 290,
+   "sieDenseRank": 47,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 47,
+   "rerankRank:tencent/R3-rerank-0.6b": 47
+  },
+  {
+   "issue": 36714,
+   "title": "Progress Bar Examples have accessibility issues",
+   "answer": 36732,
+   "bm25Rank": 46,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 36736,
+   "title": "Zero-width/zero-value progress bars not announced consistently by browser/assistive technology combinations",
+   "answer": 36831,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 26804,
+   "title": "Bad UX for Checkbox Button on mobile browser",
+   "answer": 37026,
+   "bm25Rank": 2,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 31149,
+   "title": "Outline checkbox toggle button state indistinguishable when hovered",
+   "answer": 37026,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 33481,
+   "title": "V5 beta3 - deselecting button group checkbox on ios safari doesn't work.",
+   "answer": 37026,
+   "bm25Rank": 1,
+   "sieDenseRank": 19,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 4,
+   "rerankRank:tencent/R3-rerank-0.6b": 17
+  },
+  {
+   "issue": 34664,
+   "title": "Button checkboxes do not uncheck",
+   "answer": 37026,
+   "bm25Rank": 1,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 36502,
+   "title": "Outline checkbox button has incorrect focus state",
+   "answer": 37026,
+   "bm25Rank": 2,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 37179,
+   "title": "Title modal - accessibility issue",
+   "answer": 37210,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 37295,
+   "title": "Carousel: No listeners for mobile carousels with `data-bs-ride=boolean`",
+   "answer": 37354,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 37426,
+   "title": "Enhance dropdown link examples",
+   "answer": 37432,
+   "bm25Rank": 16,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 3
+  },
+  {
+   "issue": 37591,
+   "title": "Accordion: Missing role on `.accordion-collapse` ?",
+   "answer": 37718,
+   "bm25Rank": 8,
+   "sieDenseRank": 9,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 3,
+   "rerankRank:tencent/R3-rerank-0.6b": 3
+  },
+  {
+   "issue": 37022,
+   "title": "Use WCAG 3 luminance algorithm ",
+   "answer": 37731,
+   "bm25Rank": 3,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 38070,
+   "title": "offcanvas scrolls back to trigger element on close",
+   "answer": 38079,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 38222,
+   "title": "Wrong aria-labelledby generated by tab.js",
+   "answer": 38223,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 38471,
+   "title": "Improve tab navigations accessibility with `Home` and `End` keys",
+   "answer": 38498,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 38801,
+   "title": "DP Aria for the dropdowns",
+   "answer": 38828,
+   "bm25Rank": 1,
+   "sieDenseRank": 3,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 2,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 38999,
+   "title": "Range form element track background is practically invisible on a white background",
+   "answer": 39095,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 40757,
+   "title": "bootstrap docs: Windows high contrast: navbar has transparent background",
+   "answer": 40911,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 35793,
+   "title": "A11y: Closing a dropdown should return focus to the dropdown control",
+   "answer": 41365,
+   "bm25Rank": 5,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 41543,
+   "title": "Incorrect comparison in color-contrast function (should be >= instead of >)",
+   "answer": 41585,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 41725,
+   "title": "List group action items appear disabled",
+   "answer": 41777,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 41873,
+   "title": "Docs: warn about usability / accessibility issues of Toasts",
+   "answer": 42249,
+   "bm25Rank": 2,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 40841,
+   "title": "Collapse’s `aria-expanded` attribute never leaves `true` state.",
+   "answer": 42664,
+   "bm25Rank": 1,
+   "sieDenseRank": 3,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 3,
+   "rerankRank:tencent/R3-rerank-0.6b": 6
+  },
+  {
+   "issue": 42328,
+   "title": "Missing aria-pressed=\"false\" at toggle buttons initialization (button plugin)",
+   "answer": 42713,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43045,
+   "title": "v6 homepage: accessibility improvement",
+   "answer": 43105,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 4,
+   "rerankRank:tencent/R3-rerank-0.6b": 3
+  },
+  {
+   "issue": 43121,
+   "title": "v6: Strength sets an unprefixed --strength-color pointing to a non-existent token, level text color is never applied",
+   "answer": 43122,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43245,
+   "title": "v6: [Forms] Adorned inputs (`.form-adorn`) lose validation border color on `:focus-visible`",
+   "answer": 43247,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43257,
+   "title": "[v6] .invalid-feedback doesn't work well with .form-floating",
+   "answer": 43247,
+   "bm25Rank": 12,
+   "sieDenseRank": 5,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 9,
+   "rerankRank:tencent/R3-rerank-0.6b": 5
+  },
+  {
+   "issue": 43333,
+   "title": "`.visually-hidden` class uses the deprecated `clip` CSS property",
+   "answer": 43344,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43323,
+   "title": "v6: OTP input keeps the rest of a selection when you type over it",
+   "answer": 43417,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43070,
+   "title": "v6: Dialog can be closed by escape key even if we set the option keyboard: false",
+   "answer": 43418,
+   "bm25Rank": 43,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 43120,
+   "title": "v6: Drawer doesn't move focus inside when opened (visibility is still hidden at showModal())",
+   "answer": 43418,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 43278,
+   "title": "Dialog closes when a file input inside it has its picker cancelled",
+   "answer": 43418,
+   "bm25Rank": 1,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43340,
+   "title": "v6: Drawer is not visible / positioned outside the viewport in RTL mode",
+   "answer": 43418,
+   "bm25Rank": 1,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 2
+  },
+  {
+   "issue": 43361,
+   "title": "v6: Menu: submenus can't be opened on touch devices with default submenuTrigger: 'both'",
+   "answer": 43419,
+   "bm25Rank": 2,
+   "sieDenseRank": 2,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  },
+  {
+   "issue": 43374,
+   "title": "v6: Menu: submenus don't stack with a back button below 576px as documented, and get clipped on small screens",
+   "answer": 43419,
+   "bm25Rank": 2,
+   "sieDenseRank": 1,
+   "rerankRank:Qwen/Qwen3-Reranker-0.6B": 1,
+   "rerankRank:tencent/R3-rerank-0.6b": 1
+  }
+ ]
+}

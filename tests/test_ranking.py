@@ -13,7 +13,7 @@ class RankingTests(TestCase):
         cls.reports = {case["id"]: case["report"] for case in json.loads(cases_path.read_text(encoding="utf-8"))}
 
     def setUp(self):
-        patcher = mock.patch.dict(os.environ, {ranking.SIE_ENV: ""})
+        patcher = mock.patch.dict(os.environ, {ranking.SIE_ENV: "", "SIE_API_KEY": ""})
         patcher.start()
         self.addCleanup(patcher.stop)
 

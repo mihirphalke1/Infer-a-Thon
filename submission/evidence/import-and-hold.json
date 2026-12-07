@@ -2,10 +2,10 @@
   "sample": "A synthetic statement archive imported through the same API as Add case.",
   "html": "<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\" aria-current=\"page\"><a href=\"#selected\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>",
   "verified": {
-    "id": "239ef5f563f74022849e4f3d3cfd92c7",
+    "id": "bb33e183a88f4d7691d412a50baec883",
     "caseId": "local-2d689994e0c7fc974f61e450",
     "report": "While browsing statements, the focused link for the selected year does not announce that it is the current page.",
-    "createdAt": "2026-12-05T13:46:57.164Z",
+    "createdAt": "2026-12-07T06:47:30.922Z",
     "status": "verified",
     "engine": "live",
     "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -33,7 +33,7 @@
     ],
     "decision": "The approved edit passed verification and was saved to this run's local workspace.",
     "diff": "--- a/statements.html\n+++ b/statements.html\n@@ -1 +1 @@\n-<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\" aria-current=\"page\"><a href=\"#selected\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>\n\\ No newline at end of file\n+<main><nav aria-label=\"Statement archive\"><ul><li><a href=\"#last\">2024</a></li><li class=\"page-item active\"><a href=\"#selected\" aria-current=\"page\">2025</a></li><li><a href=\"#next\">2026</a></li></ul></nav></main>\n\\ No newline at end of file\n",
-    "digest": "d60d9faf52dfbb8f3358f8e66cdbcfb8d4fa89fe560a0f28f1782d82e84ee536",
+    "digest": "9f7c1bf5420b2aa00d0d869c14022722428407c9253ba6bb001c65ec0ca23fe1",
     "before": [
       {
         "label": "Current page on its link",
@@ -67,45 +67,78 @@
       {
         "tool": "Source",
         "detail": "Read 212 bytes of local HTML.",
-        "at": "2026-12-05T13:46:57.164Z"
+        "at": "2026-12-07T06:47:30.922Z"
       },
       {
         "tool": "Chromium",
         "detail": "Reproduced 1 accessibility issue in the local HTML.",
-        "at": "2026-12-05T13:46:57.514Z"
+        "at": "2026-12-07T06:47:31.259Z"
       },
       {
         "tool": "Rank",
         "detail": "Live SIE ranked Put current-page state on the pagination link first.",
-        "at": "2026-12-05T13:46:57.529Z"
+        "at": "2026-12-07T06:47:31.279Z"
+      },
+      {
+        "tool": "History",
+        "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #41154 docs(pagination): put current page on link element for a11y.",
+        "at": "2026-12-07T06:47:31.341Z"
       },
       {
         "tool": "Guardrail",
         "detail": "Chromium and the source edit matched the top-ranked playbook.",
-        "at": "2026-12-05T13:46:57.530Z"
+        "at": "2026-12-07T06:47:31.341Z"
       },
       {
         "tool": "Diff",
         "detail": "Prepared the per-run edit and its approval digest.",
-        "at": "2026-12-05T13:46:57.530Z"
+        "at": "2026-12-07T06:47:31.341Z"
       },
       {
         "tool": "Approval",
         "detail": "Matched the digest to this run's proposed source revision.",
-        "at": "2026-12-05T13:46:57.531Z"
+        "at": "2026-12-07T06:47:31.343Z"
       },
       {
         "tool": "Chromium",
         "detail": "Rechecked the approved revision in a fresh, isolated browser.",
-        "at": "2026-12-05T13:46:57.867Z"
+        "at": "2026-12-07T06:47:31.672Z"
       },
       {
         "tool": "Workspace",
         "detail": "Saved the verified HTML revision to the run's private workspace.",
-        "at": "2026-12-05T13:46:57.867Z"
+        "at": "2026-12-07T06:47:31.672Z"
       }
     ],
-    "elapsedMs": 701,
+    "elapsedMs": 750,
+    "precedents": {
+      "mode": "live",
+      "embedModel": "ibm-granite/granite-embedding-english-r2",
+      "results": [
+        {
+          "pr": 41154,
+          "title": "docs(pagination): put current page on link element for a11y",
+          "url": "https://github.com/twbs/bootstrap/pull/41154",
+          "mergedAt": "2025-04-29T16:40:46Z",
+          "similarity": 0.843078
+        },
+        {
+          "pr": 15714,
+          "title": "Skip link workarounds for Chrome and IE",
+          "url": "https://github.com/twbs/bootstrap/pull/15714",
+          "mergedAt": "2015-02-04T15:38:17Z",
+          "similarity": 0.831338
+        },
+        {
+          "pr": 33027,
+          "title": "Revamp sticky header offset to improve a11y",
+          "url": "https://github.com/twbs/bootstrap/pull/33027",
+          "mergedAt": "2021-02-10T05:27:44Z",
+          "similarity": 0.830686
+        }
+      ],
+      "corpusSize": 290
+    },
     "source": {
       "path": "statements.html",
       "revision": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807",
@@ -163,10 +196,10 @@
     }
   },
   "conflictingReport": {
-    "id": "6053354d16b9435e96a89a9ffc165d85",
+    "id": "05c0d2a97dc143538645dcc94e11eb15",
     "caseId": "local-2d689994e0c7fc974f61e450",
     "report": "The form title is visible, but screen-reader heading navigation finds no level-one heading.",
-    "createdAt": "2026-12-05T13:46:57.869Z",
+    "createdAt": "2026-12-07T06:47:31.674Z",
     "status": "blocked",
     "engine": "live",
     "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
@@ -212,25 +245,58 @@
       {
         "tool": "Source",
         "detail": "Read 212 bytes of local HTML.",
-        "at": "2026-12-05T13:46:57.869Z"
+        "at": "2026-12-07T06:47:31.674Z"
       },
       {
         "tool": "Chromium",
         "detail": "Reproduced 1 accessibility issue in the local HTML.",
-        "at": "2026-12-05T13:46:58.227Z"
+        "at": "2026-12-07T06:47:32.004Z"
       },
       {
         "tool": "Rank",
         "detail": "Live SIE ranked Promote the visible title to a level-one heading first.",
-        "at": "2026-12-05T13:46:58.242Z"
+        "at": "2026-12-07T06:47:32.020Z"
+      },
+      {
+        "tool": "History",
+        "detail": "SIE searched 290 merged Bootstrap accessibility PRs. Closest precedent: #15914 docs > js > headings.",
+        "at": "2026-12-07T06:47:32.083Z"
       },
       {
         "tool": "Guardrail",
         "detail": "The top SIE candidate did not match a single reproduced issue. The local source is held for review.",
-        "at": "2026-12-05T13:46:58.242Z"
+        "at": "2026-12-07T06:47:32.083Z"
       }
     ],
-    "elapsedMs": 373,
+    "elapsedMs": 409,
+    "precedents": {
+      "mode": "live",
+      "embedModel": "ibm-granite/granite-embedding-english-r2",
+      "results": [
+        {
+          "pr": 15914,
+          "title": "docs > js > headings",
+          "url": "https://github.com/twbs/bootstrap/pull/15914",
+          "mergedAt": "2015-02-25T05:14:43Z",
+          "similarity": 0.849185
+        },
+        {
+          "pr": 19277,
+          "title": "Forms fixes: fieldset/legend, new .form-control-legend, accessibility advice",
+          "url": "https://github.com/twbs/bootstrap/pull/19277",
+          "mergedAt": "2016-02-25T11:28:16Z",
+          "similarity": 0.845717
+        },
+        {
+          "pr": 15581,
+          "title": "Add example of using .form-inline with visible <label>s",
+          "url": "https://github.com/twbs/bootstrap/pull/15581",
+          "mergedAt": "2015-01-16T16:20:41Z",
+          "similarity": 0.84368
+        }
+      ],
+      "corpusSize": 290
+    },
     "source": {
       "path": "statements.html",
       "revision": "855c375ebd09a994cdffd7fe70fdb33e29286f43751578667f7a3c4f0c105807",

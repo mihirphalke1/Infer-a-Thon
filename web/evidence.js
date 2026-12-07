@@ -62,9 +62,10 @@ export function resultBadge(run) {
   return badge;
 }
 
-function checkPanel(headingText, checks, empty) {
+function checkPanel(headingText, checks, empty, note) {
   const panel = element("section", "proof-panel");
   panel.append(element("h4", "panel-label", headingText));
+  if (note) panel.append(element("p", "muted panel-note", note));
   if (!checks.length) {
     panel.append(element("p", "muted empty-evidence", empty));
     return panel;
@@ -89,8 +90,10 @@ function checkPanel(headingText, checks, empty) {
 function rankingsPanel(run) {
   const section = element("section", "proof-panel ranking-panel");
   const heading = element("div", "section-row");
-  heading.append(element("h4", "panel-label", "Playbook ranking"), element("span", "engine-caption", modeLabels[run.engine] || run.engine));
+  heading.append(element("h4", "panel-label", "SIE · Playbook ranking"), element("span", "engine-caption", modeLabels[run.engine] || run.engine));
   section.append(heading);
+  section.append(element("p", "muted panel-note",
+    "Which fix applies? SIE scored each repair playbook against the issue report. Landmark proposes a fix only when SIE’s top pick matches the defect Chromium reproduced."));
   if (!run.rankings?.length) {
     section.append(element("p", "muted empty-evidence", "The ranking engine returned no playbooks."));
     return section;
@@ -109,6 +112,41 @@ function rankingsPanel(run) {
   }
   section.append(list);
   if (run.model) section.append(element("p", "model-name", run.model));
+  return section;
+}
+
+function precedentsPanel(run) {
+  const found = run.precedents;
+  const section = element("section", "proof-panel ranking-panel precedent-panel");
+  const heading = element("div", "section-row");
+  heading.append(element("h4", "panel-label", "SIE · Upstream precedents"),
+    element("span", "engine-caption", modeLabels[found?.mode] || found?.mode || "SIE unavailable"));
+  section.append(heading);
+  if (!found?.results?.length) {
+    section.append(element("p", "muted empty-evidence", "No SIE precedent search is available for this report."));
+    return section;
+  }
+  section.append(element("p", "muted panel-note",
+    "How did Bootstrap fix similar bugs? " + (found.rerankModel
+      ? `SIE embedded the report, shortlisted 20 of ${found.corpusSize} merged Bootstrap accessibility pull requests, and reranked them.`
+      : `SIE embedded the report and searched ${found.corpusSize} merged Bootstrap accessibility pull requests for the closest upstream fixes.`)));
+  const list = element("ol", "ranking-list");
+  const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+  for (const result of found.results) {
+    const row = element("li");
+    const link = element("a", "rank-name", `#${result.pr} ${result.title}`);
+    link.href = result.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const score = element("span", "rank-score");
+    const reranked = typeof result.rerankScore === "number";
+    score.append(element("span", "visually-hidden", reranked ? "Rerank score " : "Cosine similarity "),
+      numberFormat.format(reranked ? result.rerankScore : result.similarity));
+    row.append(link, score);
+    list.append(row);
+  }
+  section.append(list);
+  section.append(element("p", "model-name", found.rerankModel ? `${found.embedModel} → ${found.rerankModel}` : found.embedModel));
   return section;
 }
 
@@ -214,8 +252,10 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     : run.status === "proposed" ? "Runs after reviewer approval."
       : run.status === "blocked" ? "The run stopped before applying a change." : "No after-checks were recorded.";
   observations.append(
-    checkPanel("Before · reproduction", run.before || [], "No reproduction checks were recorded."),
-    checkPanel("After · verification", run.after || [], afterEmpty),
+    checkPanel("Before · reproduction", run.before || [], "No reproduction checks were recorded.",
+      "What Chromium found in the original HTML. A red cross is the reported bug, confirmed."),
+    checkPanel("After · verification", run.after || [], afterEmpty,
+      "Fresh Chromium checks after approval. The fix is saved only if every check passes."),
   );
   surface.append(observations);
   const witnesses = run.witness;
@@ -234,6 +274,7 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     if (run.status === "proposed") surface.append(approvalPanel(run, pending, busy, onApprove));
   }
   surface.append(rankingsPanel(run));
+  surface.append(precedentsPanel(run));
   if (run.events?.length) surface.append(eventTimeline(run));
   return surface;
 }

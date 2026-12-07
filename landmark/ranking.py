@@ -1,4 +1,4 @@
-"""Rank repair playbooks using a local SIE server or an exact recorded response."""
+"""Rank repair playbooks with self-hosted SIE, SIE Serverless, or an exact recorded response."""
 
 import hashlib
 import http.client
@@ -6,11 +6,13 @@ import json
 import math
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
+
+from . import sie
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+SERVERLESS_MODEL = "Qwen/Qwen3-Reranker-0.6B"  # SIE Serverless does not host the MiniLM reranker
 MODEL_REVISION = "c5ee24cb16019beea0893ab7796b1df96625c6b8"
 SIE_RELEASE = "0.11.6"
 SIE_ENV = "LANDMARK_SIE_URL"
@@ -34,19 +36,7 @@ def request_key(request, ids):
 
 
 def _connection_target(base_url):
-    origin = urlsplit(base_url)
-    if (
-        origin.scheme != "http"
-        or origin.hostname not in {"127.0.0.1", "::1"}
-        or origin.username is not None
-        or origin.password is not None
-        or origin.path not in {"", "/"}
-        or origin.query
-        or origin.fragment
-        or origin.port == 0
-    ):
-        raise ValueError(f"{SIE_ENV} must be a loopback HTTP origin, e.g. http://127.0.0.1:8080")
-    return origin.hostname, origin.port
+    return sie.loopback_target(base_url)
 
 
 def request_json(base_url, path, request=None, *, timeout=10):
@@ -124,6 +114,10 @@ def engine_info():
             finally:
                 connection.close()
             return {"mode": "unavailable", "label": "SIE unavailable", "model": MODEL}
+        if os.getenv(sie.KEY_ENV, "").strip():
+            if sie.ready(SERVERLESS_MODEL, timeout=5):
+                return {"mode": "serverless", "label": "Live SIE Serverless", "model": SERVERLESS_MODEL}
+            return {"mode": "unavailable", "label": "SIE unavailable", "model": MODEL}
         if _recording():
             return {"mode": "recorded", "label": "Recorded SIE", "model": MODEL}
     except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
@@ -144,6 +138,11 @@ def rank(report):
             if headers.get("x-sie-served-by") != "local":
                 return unavailable
             return {"mode": "live", "model": MODEL, "rankings": response_rankings(response)}
+        if os.getenv(sie.KEY_ENV, "").strip():
+            scores, _ = sie.score(SERVERLESS_MODEL, report, request["documents"], deployment=sie.target())
+            results = [{"index": index, "relevance_score": score} for index, score in enumerate(scores)]
+            return {"mode": "serverless", "model": SERVERLESS_MODEL,
+                    "rankings": response_rankings({"model": MODEL, "results": results})}
 
         ids = candidate_ids()
         entry = _recording()[request_key(request, ids)]

@@ -46,7 +46,7 @@ def load_cases(directory):
 
 class Workflow:
     def __init__(self, store, cases, *, library=None, rank_report=None,
-                 get_engine_info=None, inspect_source=inspect):
+                 get_engine_info=None, inspect_source=inspect, find_precedents=None):
         self.store = store
         self.cases = cases
         self.library = library
@@ -57,6 +57,9 @@ class Workflow:
         self.rank_report = rank_report
         self.get_engine_info = get_engine_info
         self.inspect_source = inspect_source
+        if find_precedents is None:
+            from .history import find as find_precedents
+        self.find_precedents = find_precedents
 
     def workspace(self):
         return {
@@ -88,7 +91,7 @@ class Workflow:
             "id": uuid4().hex, "caseId": case_id, "report": report, "createdAt": _timestamp(),
             "status": "blocked", "engine": "unavailable", "model": None, "rankings": [],
             "decision": "", "diff": None, "digest": None, "before": [], "after": [],
-            "events": [], "elapsedMs": 0,
+            "events": [], "elapsedMs": 0, "precedents": None,
             "source": {"path": case["sourcePath"], "revision": case.get("sourceRevision"),
                        "prUrl": case.get("url"), "inputSha256": _source_digest(source)},
             "verifiedSourceSha256": None,
@@ -113,6 +116,8 @@ class Workflow:
         result = self.rank_report(report)
         run.update(engine=result["mode"], model=result["model"], rankings=result["rankings"])
         _event(run, "Rank", _ranking_detail(run))
+        run["precedents"] = self.find_precedents(report)
+        _event(run, "History", _precedent_detail(run["precedents"]))
         proposal = None
         if baseline is not None:
             proposal = _decide(run, case, source, changes, baseline, reproduced)
@@ -201,11 +206,20 @@ def _event(run, tool, detail):
 
 
 def _ranking_detail(run):
-    modes = {"live": "Live SIE", "recorded": "Recorded SIE", "unavailable": "SIE unavailable"}
+    modes = {"live": "Live SIE", "serverless": "Live SIE Serverless", "recorded": "Recorded SIE",
+             "unavailable": "SIE unavailable"}
     mode = modes[run["engine"]]
     if not run["rankings"]:
         return f"{mode}. No playbook ranking for this report."
     return f'{mode} ranked {run["rankings"][0]["title"]} first.'
+
+
+def _precedent_detail(found):
+    if not found or not found.get("results"):
+        return "No SIE precedent search is available for this report."
+    top = found["results"][0]
+    return (f'SIE searched {found["corpusSize"]} merged Bootstrap accessibility PRs. '
+            f'Closest precedent: #{top["pr"]} {top["title"]}.')
 
 
 def _proposal_digest(run, proposal):

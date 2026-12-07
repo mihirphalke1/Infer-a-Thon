@@ -7,6 +7,7 @@ export const statusLabels = {
 
 export const modeLabels = {
   live: "Live SIE",
+  serverless: "Live SIE Serverless",
   recorded: "Recorded SIE",
   unavailable: "SIE unavailable",
 };
