@@ -5,7 +5,7 @@
 - [x] Public-facing [README](../README.md) with the four opening lines, Superlinked reuse permission, setup, result limits, and AI disclosure.
 - [x] [MIT license](../LICENSE) and [Bootstrap attribution](../cases/NOTICE.md).
 - [x] Three historical cases and one synthetic abstention challenge. [Case catalog](../cases/catalog.json)
-- [x] Live inference receipts and exact replay recordings. [Workflow evidence](evidence/live-runs.json) · [SIE capture notes](../evidence/sie/README.md)
+- [x] Live inference receipts and exact replay recordings. December 7 recheck confirmed two unseen reports and failure handling. The demo shows the live scores at 0:38. [Integration check](evidence/sie-integration-check.json) [Workflow evidence](evidence/live-runs.json) · [SIE capture notes](../evidence/sie/README.md)
 - [x] 20 of 20 tests passed with `LANDMARK_TEST_CHROMIUM=1 make test`. The browser harness exercised keyboard analysis and approval, both downloads, history, abstention, reload, and local file import. The optional axe audit reported no violations in the six inspected states. [Interface audit](evidence/interface-qa.json)
 - [x] Small ranking comparison with labeled reports, baseline, and results. [Evaluation](../evaluation/results.json)
 - [x] Five-slide outline and timed demo script. [Pitch](pitch.md) · [Demo script](demo-script.md)

@@ -11,40 +11,36 @@ An accessibility repair workbench for Infer-a-Thon Track 2. The three demos repr
 
 ![Landmark showing the checkout case and its markup map](submission/evidence/workbench.png)
 
-## Run locally
+## Live SIE
 
-Use Python 3.12 and Make from the repository root. The first setup downloads Playwright and Chromium.
+For the judging demo, use Python 3.12 and Make. From the repository root, install the app and start the official SIE server in one terminal. The first setup downloads Playwright, Chromium and the public model. Inference runs locally on CPU.
 
 ```sh
 make setup PYTHON=python3.12
-make dev
-```
-
-Open [the local workbench](http://127.0.0.1:4173). The default mode uses genuine, bundled SIE recordings and can run offline after setup. Reuse requires an exact match for the report, model, and ordered candidate texts. The run identifies its engine mode. A new report needs live inference. [Recording provenance](evidence/sie/README.md)
-
-1. Select **Missing checkout heading** and choose **Analyze case**. Inspect the failed level-one heading check, SIE ranking, and proposed HTML diff.
-2. Choose **Approve & verify** to authorize that exact proposal. Landmark compares a digest bound to the run and runs fresh Chromium checks on the proposed HTML. A passing result makes the private copy available as **Download repaired HTML**.
-3. Choose **Export JSON** for the run record. Expand **Tool activity** for the timestamped actions. **History** reopens earlier runs.
-4. Repeat for pagination and navigation. Analyze **Unnamed icon buttons** to see an abstention with no proposal or approval control. [Demo script](submission/demo-script.md)
-
-## Live SIE
-
-In one terminal, install and start Superlinked SIE Server 0.11.6. The first launch downloads the public model. The script runs CPU inference on loopback with remote serving disabled.
-
-```sh
 python3.12 -m venv .venv-sie
 .venv-sie/bin/python -m pip install -r requirements-sie.txt
 bash scripts/run-sie.sh
 ```
 
-In another terminal, check readiness and start Landmark with the loopback endpoint. Stop any earlier Landmark server using port 4173 before starting this one.
+In a second terminal, check SIE readiness and start the workbench.
 
 ```sh
 curl --fail http://127.0.0.1:8080/readyz
 LANDMARK_SIE_URL=http://127.0.0.1:8080 make dev
 ```
 
+Open the workbench and check for **Live SIE**. In the recorded demo at **0:38**, the Playbook ranking panel shows all four scores and the model alongside the proposed diff. [Local workbench](http://127.0.0.1:4173) · [Demo recording](submission/demo.mp4)
+
 SIE reranks four playbooks with `cross-encoder/ms-marco-MiniLM-L-6-v2`. Its top-ranked playbook must agree with one reproduced browser defect and a matching source pattern. Missing or invalid inference, a tie, conflicting evidence, or uncertain control intent stops the proposal. A configured live endpoint that fails results in an abstention for a reproduced issue. [SIE project](https://github.com/superlinked/sie) · [Runtime and model details](evidence/sie/README.md)
+
+1. Select **Missing checkout heading** and choose **Analyze case**. Inspect the failed level-one heading check, SIE ranking, and proposed HTML diff.
+2. Choose **Approve & verify** to authorize that exact proposal. Landmark compares a digest bound to the run and runs fresh Chromium checks on the proposed HTML. A passing result makes the private copy available as **Download repaired HTML**.
+3. Choose **Export JSON** for the run record. Expand **Tool activity** for the timestamped actions. **History** reopens earlier runs.
+4. Repeat for pagination and navigation. Analyze **Unnamed icon buttons** to see an abstention with no proposal or approval control. [Demo script](submission/demo-script.md)
+
+### Offline replay
+
+After app setup, running `make dev` with `LANDMARK_SIE_URL` unset opens **Recorded SIE** mode. It replays genuine bundled responses only for exact matches on the report, model and ordered candidates. Chromium reproduction and verification still run locally. [Recording provenance](evidence/sie/README.md)
 
 ## Supported inputs and edits
 
