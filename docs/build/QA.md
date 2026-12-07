@@ -28,3 +28,14 @@ The judge review used provisional weights and scored the pre-release build 80/10
 ## Recorded demonstration
 
 The 111.28-second MP4 contains a real local browser session and synthesized English narration. FFmpeg decoded the video and audio, and extracted the timed English caption stream. Sampled frames show the workbench, proposed diff, verification results and history. The media file is 4,314,572 bytes. [Watch the demo](../../submission/demo.mp4)
+
+## December 7 live SIE integration check
+
+Sent two previously unrecorded reports about the same pagination excerpt through fresh Landmark runs. The independently requested `POST /v1/rerank` responses carried `X-SIE-Served-By: local`. Their four scores and order matched the application receipts. The official server reported SIE 0.11.6 and the pinned MiniLM model revision.
+
+| Report | SIE's first choice | Agent outcome |
+| --- | --- | --- |
+| Focused page link lacks the current-page announcement | Pagination | Proposed the edit, waited for approval, then passed three fresh Chromium checks. The downloaded HTML matched the receipt hash. |
+| Level-one heading navigation skips the form title | Heading | The browser reproduced a pagination defect. Landmark withheld the patch. |
+
+A separate disposable workbench pointed at an unreachable live endpoint also held a bundled case. No ranking or diff was produced. At 0:38, the local demo recording visibly shows the live model name, scores and proposed repair. [Deadline check receipts](../../submission/evidence/sie-integration-check.json) · [Demo](../../submission/demo.mp4)
