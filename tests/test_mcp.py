@@ -48,7 +48,8 @@ class MCPTests(unittest.TestCase):
         self.assertEqual(len(responses), 2)
         self.assertEqual(responses[0]["result"]["protocolVersion"], "2025-06-18")
         names = {tool["name"] for tool in responses[1]["result"]["tools"]}
-        self.assertEqual(names, {"list_cases", "analyze_case", "get_run", "sie_status"})
+        self.assertEqual(names, {"list_cases", "analyze_case", "get_run", "sie_status", "check_page", "check_url",
+                                 "apply_suggestions", "get_report", "get_pull_request", "get_fixed_page"})
 
     def test_agent_cannot_approve_without_the_opt_in(self):
         server = Server(self.workflow)
@@ -77,6 +78,9 @@ class MCPTests(unittest.TestCase):
         self.assertTrue(self.call(server, "analyze_case", {"case": "checkout"})["isError"])
         cases = self.call(server, "list_cases")["structuredContent"]["cases"]
         self.assertIn("checkout", {case["id"] for case in cases})
+
+    def test_a_website_is_reported_on_and_bad_addresses_become_tool_errors(self):
+        self.assertTrue(self.call(Server(self.workflow), "check_url", {"url": "http://localhost/"})["isError"])
 
     def test_malformed_lines_get_json_rpc_errors(self):
         stdout = io.StringIO()
