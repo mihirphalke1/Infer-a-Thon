@@ -3,84 +3,372 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f6ee">
-    <meta name="description" content="Landmark is a local workbench for reviewing and verifying accessibility repairs.">
+    <meta name="theme-color" content="#eef2f5">
+    <meta name="description" content="Landmark is an AI agent that fixes accessibility bugs in website code and proves each fix in a real browser.">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/story.js"></script>
     <title>Landmark | Accessibility repair workbench</title>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to workbench</a>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg class="paper-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="rip" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="11"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter>
+      <filter id="rip-fiber" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="4" seed="5"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>
+    </svg>
     <header class="masthead">
       <div class="page masthead-inner">
-        <a class="wordmark" href="/" aria-label="Landmark home">
+        <a class="wordmark" href="#problem" aria-label="Landmark, back to the start">
           <span class="landmark-mark" aria-hidden="true"></span>
           <span>Landmark<span class="wordmark-dot">.</span></span>
         </a>
+        <nav class="pitch-tabs" id="pitch-tabs" aria-label="Pitch">
+          <a href="#problem" data-tab="problem"><span class="stop-dot" aria-hidden="true"></span>Problem</a>
+          <a href="#how" data-tab="how"><span class="stop-dot" aria-hidden="true"></span>How it works</a>
+          <a href="#demo" data-tab="demo"><span class="stop-dot" aria-hidden="true"></span>Try it live</a>
+          <a href="#proof" data-tab="proof"><span class="stop-dot" aria-hidden="true"></span>Does it work?</a>
+          <a href="#impact" data-tab="impact"><span class="stop-dot" aria-hidden="true"></span>Why it matters</a>
+        </nav>
         <div class="masthead-meta">
-          <span class="local-label">Local workspace</span>
           <span class="engine-badge" id="engine-badge"><span class="engine-dot" aria-hidden="true"></span><span id="engine-label">Connecting</span></span>
         </div>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="page hero-inner">
+      <section class="tab-panel story" data-tab="problem" aria-labelledby="problem-title" hidden>
+        <div class="page hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow hero-kicker">Accessibility engineering</p>
-            <h1 id="hero-title">Accessibility repair<br><em>workbench.</em></h1>
-            <p class="hero-description">Landmark fixes accessibility bugs in website code, such as a disabled tab that screen readers still announce as clickable. Pick a bug, choose <strong>Analyze case</strong>, read the proposed fix, and approve it. Landmark proves the bug in a real browser first and rechecks the fix in a fresh one.</p>
-          </div>
-          <section class="workflow" aria-labelledby="workflow-title">
-            <div class="workflow-header">
-              <h2 id="workflow-title" class="eyebrow">How it works</h2>
-              <span class="workflow-browser" aria-hidden="true">HTML → Chromium</span>
+            <p class="hero-kicker"><svg class="kicker-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9a2 2 0 0 1 4 0"/></svg>An AI agent that fixes accessibility bugs</p>
+            <h1 id="problem-title" class="story-title" tabindex="-1">A page can look fine and still be broken.</h1>
+            <p class="story-lead">Landmark finds the accessibility bugs your eyes can’t see, <strong>writes the code that fixes them</strong>, and proves each fix works before it ships.</p>
+            <figure class="hero-fix">
+              <figcaption>A real fix Landmark wrote</figcaption>
+              <div class="mini-change" role="group" aria-label="Before and after code">
+                <code class="mini-line" data-kind="removed"><span class="visually-hidden">Before: </span>&lt;h2&gt;Checkout form&lt;/h2&gt;</code>
+                <code class="mini-line" data-kind="added"><span class="visually-hidden">After: </span>&lt;h1 class="h2"&gt;Checkout form&lt;/h1&gt;</code>
+              </div>
+            </figure>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#how">See how it fixes one</a>
+              <a class="button button-outline" href="#demo">Try it live</a>
             </div>
-            <ol class="workflow-steps" id="workflow-steps">
-              <li><span class="step-icon" aria-hidden="true">01</span><span><strong>Confirm the bug</strong><small>Chromium reproduces it</small></span></li>
-              <li><span class="step-icon" aria-hidden="true">02</span><span><strong>Approve the fix</strong><small>SIE picks it; you review it</small></span></li>
-              <li><span class="step-icon" aria-hidden="true">03</span><span><strong>Prove it works</strong><small>Fresh Chromium rechecks</small></span></li>
-            </ol>
+            <ul class="trust-row">
+              <li><svg class="trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>Writes the fix itself</li>
+              <li><svg class="trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-4.9M15 19l2 2 4-4"/></svg>Approved by a person</li>
+              <li><svg class="trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Proven in a real browser</li>
+            </ul>
+          </div>
+          <figure class="agent-map" aria-labelledby="agent-map-title">
+            <div class="agent-map-head">
+              <h2 id="agent-map-title" class="agent-map-title">How the agent thinks</h2>
+              <button type="button" class="tour-toggle" id="tour-toggle" aria-pressed="false">Pause</button>
+            </div>
+            <div class="agent-canvas" id="agent-canvas">
+              <svg class="paper-collage" viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <defs>
+                  <filter id="torn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+                  <filter id="torn-fiber" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="4" seed="3"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
+                </defs>
+                <circle class="paper-sun" cx="500" cy="86" r="80" filter="url(#torn)"/>
+                <path class="paper-fiber" d="M-40 405 C 160 350, 360 235, 640 120 L 640 215 C 360 315, 170 435, -40 490 Z" filter="url(#torn-fiber)"/>
+                <path class="paper-cream" d="M-40 405 C 160 350, 360 235, 640 120 L 640 215 C 360 315, 170 435, -40 490 Z" filter="url(#torn)"/>
+                <path class="paper-fiber" d="M-40 480 C 150 425, 330 310, 640 205 L 640 330 C 380 410, 200 525, -40 600 Z" filter="url(#torn-fiber)"/>
+                <path class="paper-sage" d="M-40 480 C 150 425, 330 310, 640 205 L 640 330 C 380 410, 200 525, -40 600 Z" filter="url(#torn)"/>
+                <path class="paper-clay" d="M290 540 L 470 478 L 530 548 L 330 608 Z" filter="url(#torn)"/>
+                <path class="paper-fiber" d="M-40 610 C 200 545, 400 480, 640 430 L 640 700 L -40 700 Z" filter="url(#torn-fiber)"/>
+                <path class="paper-forest" d="M-40 610 C 200 545, 400 480, 640 430 L 640 700 L -40 700 Z" filter="url(#torn)"/>
+              </svg>
+              <svg class="agent-edges" id="agent-edges" aria-hidden="true" focusable="false"></svg>
+              <p class="map-note" aria-hidden="true">Heard, not just seen.</p>
+              <ol class="agent-nodes" aria-label="The agent’s steps, in order">
+                <li class="agent-node" data-node="report" data-role="person"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg><span>Bug report</span></button></li>
+                <li class="agent-node" data-node="reproduce" data-role="browser"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg><span>Reproduce it</span></button></li>
+                <li class="agent-node" data-node="sie" data-role="sie"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11h4M11 9v4"/></svg><span>Choose the fix</span></button></li>
+                <li class="agent-node" data-node="precedents" data-role="sie"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7"/><path d="M4 4v4.7h4.7M12 8v4l3 2"/></svg><span>Find past fixes</span></button></li>
+                <li class="agent-node" data-node="gate" data-role="gate"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12l2 2 4-4"/></svg><span>Three signals agree?</span></button></li>
+                <li class="agent-node" data-node="refuse" data-role="refuse"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.5-2.8L4 13.5a1.5 1.5 0 0 1 2.6-1.5L8 14"/></svg><span>Ask a person</span></button></li>
+                <li class="agent-node" data-node="approve" data-role="person"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-4.9M15 19l2 2 4-4"/></svg><span>Writes the fix</span></button></li>
+                <li class="agent-node" data-node="verify" data-role="verified"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Proves the fix</span></button></li>
+                <li class="agent-node" data-node="compare" data-role="verified"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/><path d="M10.5 10h3M10.5 14h3"/></svg><span>Match the experts</span></button></li>
+                <li class="agent-node is-soon" data-node="pr" data-role="verified"><button type="button" aria-controls="agent-detail"><svg class="node-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V11a3 3 0 0 0-3-3h-4"/><path d="M13 6l-2 2 2 2"/></svg><span>Pull request</span><span class="soon-tag">Soon</span></button></li>
+              </ol>
+            </div>
+            <div class="agent-detail" id="agent-detail"></div>
+          </figure>
+        </div>
+        <div class="page problem-detail">
+          <div class="problem-copy">
+            <h2 class="section-title">Why this happens</h2>
+            <p class="story-lead">Many blind and low-vision people browse with a <strong>screen reader</strong>, software that reads a website aloud. It doesn’t read the screen. It reads the page’s code, so when the code is wrong, the page breaks for them while looking perfect to everyone else.</p>
+            <p class="story-body">Today a developer fixes each of these bugs by hand: reproduce it, change the code, then check that nothing else broke. Landmark does that whole job, and shows its work.</p>
+          </div>
+          <figure class="two-ways">
+            <div class="two-ways-head">
+              <h2 class="two-ways-title">One checkout page, two ways</h2>
+              <div class="segmented" role="group" aria-label="Show the page as">
+                <button type="button" data-way="seen" aria-pressed="true">Seen</button>
+                <button type="button" data-way="heard" aria-pressed="false">Heard</button>
+              </div>
+            </div>
+            <div class="way way-seen" data-way-panel="seen">
+              <div class="mock-page" aria-label="What a sighted visitor sees: a large Checkout form title above First name and Last name fields." role="img">
+                <span class="mock-title">Checkout form</span>
+                <span class="mock-lead"></span><span class="mock-lead short"></span>
+                <span class="mock-row"><span class="mock-field"><span>First name</span></span><span class="mock-field"><span>Last name</span></span></span>
+                <span class="mock-button">Continue to checkout</span>
+              </div>
+              <p class="way-note">Looks right: a big, clear title above the form.</p>
+            </div>
+            <div class="way way-heard" data-way-panel="heard" hidden>
+              <ol class="transcript" id="problem-transcript">
+                <li data-bad="true">Checkout form, heading level 2</li>
+                <li>Below is an example form built entirely with Bootstrap’s form controls</li>
+                <li>First name, edit text</li>
+                <li>Last name, edit text</li>
+              </ol>
+              <button type="button" class="listen-button" data-listen="problem-transcript">Listen</button>
+              <p class="way-note">Screen reader users jump straight to a page’s main heading, level 1. This page has none, so they skip the whole checkout.</p>
+            </div>
+            <figcaption>A real bug from Bootstrap, one of the most widely used website toolkits. Its team fixed it in <a href="https://github.com/twbs/bootstrap/pull/40619" target="_blank" rel="noopener noreferrer">pull request #40619</a>.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="tab-panel story" data-tab="how" aria-labelledby="how-title" hidden>
+        <div class="page story-inner">
+          <div class="page-intro">
+            <div>
+              <h1 id="how-title" class="story-title" tabindex="-1">How Landmark fixes one bug</h1>
+              <p class="story-lead">Follow the checkout bug through seven stops. Select a stop to see what happens there.</p>
+            </div>
+            <svg class="vignette" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+            <defs><clipPath id="clip-how"><circle cx="160" cy="112" r="96"/></clipPath></defs>
+            <g><circle class="v-ground" cx="160" cy="112" r="106" filter="url(#rip-fiber)"/><g clip-path="url(#clip-how)">
+            <circle class="v-sun" cx="206" cy="62" r="30" filter="url(#rip)"/>
+            <path class="v-fiber" d="M40 140 C 90 118, 130 160, 180 136 S 250 104, 290 112 L 290 230 L 40 230 Z" filter="url(#rip-fiber)"/>
+            <path class="v-sage" d="M40 140 C 90 118, 130 160, 180 136 S 250 104, 290 112 L 290 230 L 40 230 Z" filter="url(#rip)"/>
+            <path class="v-forest" d="M40 184 C 110 168, 200 194, 290 172 L 290 230 L 40 230 Z" filter="url(#rip)"/>
+            <path class="v-trail" d="M78 178 C 100 130, 130 172, 160 148 C 190 124, 214 118, 240 98"/>
+            <g class="v-stops"><circle cx="78" cy="178" r="5"/><circle cx="102" cy="154" r="5"/><circle cx="130" cy="156" r="5"/><circle cx="160" cy="148" r="5"/><circle cx="188" cy="129" r="5"/><circle cx="214" cy="115" r="5"/><circle class="v-goal" cx="240" cy="98" r="7"/></g>
+            </g></g>
+          </svg>
+          </div>
+          <ol class="route" id="route"></ol>
+          <section class="stop-panel" id="stop-panel" aria-live="polite"></section>
+          <div class="stop-controls">
+            <button type="button" class="button button-outline" id="stop-back">Back</button>
+            <span class="stop-count" id="stop-count"></span>
+            <button type="button" class="button button-primary" id="stop-next">Next stop</button>
+          </div>
+          <p class="refuse-callout"><strong>If anything is unclear, Landmark stops.</strong> When the signals disagree or the right fix is unknown, it changes nothing and asks a person.</p>
+
+          <section class="more-block" aria-labelledby="fixes-title">
+            <h2 id="fixes-title" class="section-title">What it can fix today</h2>
+            <p class="section-lead">Common bugs from Bootstrap, the toolkit behind millions of websites, and from everyday forms. Each one looks fine on screen and sounds wrong to a screen reader.</p>
+            <ul class="fix-grid">
+              <li data-tone="clay"><h3>The page has no main title</h3><p>Screen-reader users jump to the main heading to learn what a page is about. Landmark turns the visible title into that heading, without changing how it looks.</p></li>
+              <li data-tone="sage"><h3>The current page isn’t announced</h3><p>In a row of page numbers, the current page is often shown only with color. Landmark marks it so it’s read out as the current page.</p></li>
+              <li data-tone="forest"><h3>A disabled link sounds clickable</h3><p>A greyed-out link can still sound available. Landmark marks it as disabled, so nobody tries to use it.</p></li>
+              <li data-tone="sun"><h3>A button has no name</h3><p>An icon button can be read as just “button”. Only a person knows what it does, so Landmark asks instead of guessing.</p></li>
+              <li data-tone="sage"><h3>A form field has no name</h3><p>A label that isn’t connected to its field leaves a screen reader saying just “edit text”. Landmark connects the visible label, so the field is read with its name.</p></li>
+              <li data-tone="clay"><h3>Check a whole page, no bug report needed</h3><p>Paste a page and Landmark finds the problems itself. It fixes the safe ones and lists the rest, like missing image descriptions or hard-to-read colors, for a person.</p></li>
+            </ul>
+          </section>
+
+          <section class="more-block" aria-labelledby="rules-title">
+            <h2 id="rules-title" class="section-title">The rules it checks against</h2>
+            <p class="section-lead">Every check comes from the <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a>, written by the W3C. Laws point to the same rules: the <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" target="_blank" rel="noopener noreferrer">US Justice Department’s 2024 ADA rule</a> for public bodies and the <a href="https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/union-equality-strategy-rights-persons-disabilities-2021-2030/european-accessibility-act_en" target="_blank" rel="noopener noreferrer">European Accessibility Act</a> both rely on WCAG 2.1 Level AA, which WCAG 2.2 builds on.</p>
+            <ul class="rules-list">
+              <li><span class="rule-check">A form field has no name</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" target="_blank" rel="noopener noreferrer">1.3.1 Info and Relationships</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a></span><span class="rule-level">Level A</span><span class="rule-action">Fixes it when the visible label is written right next to the field</span></li>
+              <li><span class="rule-check">A field has only a placeholder</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" target="_blank" rel="noopener noreferrer">3.3.2 Labels or Instructions</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person to write a label</span></li>
+              <li><span class="rule-check">An image has no description</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" target="_blank" rel="noopener noreferrer">1.1.1 Non-text Content</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
+              <li><span class="rule-check">A link or button has no name</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html" target="_blank" rel="noopener noreferrer">2.4.4 Link Purpose (In Context)</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
+              <li><span class="rule-check">Text is hard to read</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">1.4.3 Contrast (Minimum)</a></span><span class="rule-level">Level AA</span><span class="rule-action">Asks a person to choose colors</span></li>
+              <li><span class="rule-check">The page language isn’t set</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html" target="_blank" rel="noopener noreferrer">3.1.1 Language of Page</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
+              <li><span class="rule-check">The page has no main title</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" target="_blank" rel="noopener noreferrer">1.3.1 Info and Relationships</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html" target="_blank" rel="noopener noreferrer">2.4.6 Headings and Labels</a></span><span class="rule-level">Level A, AA</span><span class="rule-action">Fixes it when the visible title is the page’s only heading before its forms</span></li>
+              <li><span class="rule-check">The current page or a disabled link isn’t announced</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a>, using <a href="https://www.w3.org/TR/wai-aria-1.2/" target="_blank" rel="noopener noreferrer">WAI-ARIA</a> states</span><span class="rule-level">Level A</span><span class="rule-action">Fixes it in the Bootstrap pattern it was proven on</span></li>
+            </ul>
+            <p class="rules-note">WCAG doesn’t name a main heading as a rule of its own; a single main title is the common way to meet 1.3.1 and 2.4.6, and it’s how screen-reader users find what a page is about. Landmark checks a focused set of rules, not all of WCAG. See the full <a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener noreferrer">WCAG 2.2 quick reference</a>.</p>
+          </section>
+
+          <section class="more-block" aria-labelledby="hand-title">
+            <h2 id="hand-title" class="section-title">By hand, and with Landmark</h2>
+            <ul class="compare-rows">
+              <li><span class="compare-step">Find the bug</span><span class="compare-old">Test the page with a screen reader yourself</span><span class="compare-new">Reproduced in a real browser, automatically</span></li>
+              <li><span class="compare-step">Choose a fix</span><span class="compare-old">Search old issues and guess</span><span class="compare-new">SIE matches it to fixes that worked before</span></li>
+              <li><span class="compare-step">Check it works</span><span class="compare-old">Hope nothing else broke</span><span class="compare-new">A fresh browser proves it, every time</span></li>
+              <li><span class="compare-step">When unsure</span><span class="compare-old">Ship it anyway</span><span class="compare-new">It stops and asks a person</span></li>
+            </ul>
           </section>
         </div>
       </section>
 
-      <div class="page workspace" id="workspace" aria-busy="true">
+      <section class="tab-panel" data-tab="demo" aria-labelledby="demo-title" hidden>
+        <div class="page demo-head">
+          <div>
+            <h1 id="demo-title" class="demo-title" tabindex="-1">Try it live</h1>
+            <p class="demo-guide">Pick a bug and press <strong>Find and fix this bug</strong>, or choose <strong>Check my own page</strong> to let Landmark find the problems itself. It explains each step in plain words and changes nothing until you approve.</p>
+          </div>
+          <ol class="workflow-steps" id="workflow-steps" aria-label="Progress of the selected case">
+            <li><span class="step-icon" aria-hidden="true">1</span><span><strong>Find the bug</strong><small>The browser reproduces it</small></span></li>
+            <li><span class="step-icon" aria-hidden="true">2</span><span><strong>Write the fix</strong><small>You approve the change</small></span></li>
+            <li><span class="step-icon" aria-hidden="true">3</span><span><strong>Prove it works</strong><small>A fresh browser rechecks it</small></span></li>
+          </ol>
+        </div>
+        <div class="page workspace" id="workspace" aria-busy="true">
         <aside class="case-rail" aria-labelledby="case-library-title">
           <div class="rail-heading">
-            <h2 id="case-library-title">Case library <span class="rail-count" id="case-count" aria-hidden="true"></span></h2>
-            <button type="button" class="add-case-button" id="add-case-button" disabled><span aria-hidden="true">+</span> Add case</button>
+            <h2 id="case-library-title">Pick a bug <span class="rail-count" id="case-count" aria-hidden="true"></span></h2>
           </div>
           <nav id="case-list" aria-label="Select a case"></nav>
           <select class="case-select" id="case-select" aria-labelledby="case-library-title" disabled></select>
-          <p class="rail-foot" id="rail-foot" hidden>Three cases are real Bootstrap bugs, each linked to its original pull request. <strong>Unnamed icon buttons</strong> tests refusal: Landmark should ask a person instead of guessing.</p>
         </aside>
 
         <section class="work-area" id="work-area" aria-label="Case details">
           <div class="loading-surface"><p>Loading the case library…</p></div>
         </section>
       </div>
+      </section>
+
+      <section class="tab-panel story" data-tab="proof" aria-labelledby="proof-title" hidden>
+        <div class="page story-inner">
+          <div class="page-intro">
+            <div>
+              <h1 id="proof-title" class="story-title" tabindex="-1">It fixes real bugs, and proves it.</h1>
+              <p class="story-lead">We tested Landmark on bugs that Bootstrap’s own team had already fixed, so the right answer was known before we started.</p>
+            </div>
+            <svg class="vignette" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+            <defs><clipPath id="clip-proof"><circle cx="160" cy="112" r="96"/></clipPath></defs>
+            <g><circle class="v-ground" cx="160" cy="112" r="106" filter="url(#rip-fiber)"/><g clip-path="url(#clip-proof)">
+            <path class="v-fiber" d="M-10 118 C 80 90, 200 140, 330 96 L 330 230 L -10 230 Z" filter="url(#rip-fiber)"/>
+            <path class="v-cream" d="M-10 118 C 80 90, 200 140, 330 96 L 330 230 L -10 230 Z" filter="url(#rip)"/>
+            <path class="v-sage" d="M-10 170 C 90 140, 210 186, 330 150 L 330 230 L -10 230 Z" filter="url(#rip)"/>
+            <circle class="v-sun" cx="160" cy="88" r="50" filter="url(#rip)"/>
+            <path class="v-check" d="M136 90 L 154 108 L 186 72"/>
+            <path class="v-forest" d="M-10 204 C 110 186, 220 214, 330 196 L 330 230 L -10 230 Z" filter="url(#rip)"/>
+            </g></g>
+          </svg>
+          </div>
+          <ul class="feature-grid">
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z"/><path d="M12 9v9M4 13h4M16 13h4M5 7l3 2M19 7l-3 2M5 19l3-2M19 19l-3-2"/></svg><h2>Every bug fixed</h2><p>Each real Bootstrap bug was reproduced, fixed and rechecked in a fresh browser.</p></li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg><h2>Same fix as the experts</h2><p>Every fix matched the one Bootstrap’s maintainers merged, line for line, without Landmark ever seeing it.</p></li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><h2>Knows when to stop</h2><p>Given a bug with no clear fix, it changed nothing and asked a person instead of guessing.</p></li>
+          </ul>
+          <div class="proof-split">
+            <section class="bench" aria-labelledby="bench-title">
+              <h2 id="bench-title" class="bench-title">Better at finding how bugs were fixed before</h2>
+              <p class="bench-note">For every report, <button type="button" class="term" data-term="sie">SIE</button> searches Bootstrap’s history for past fixes to similar bugs. It puts the right one first more often than keyword search does.</p>
+              <ul class="compare-bars" aria-label="How often the right past fix comes first">
+                <li style="--value: 56.7"><span>Keyword search</span></li>
+                <li style="--value: 70.1" data-best="true"><span>Landmark with Superlinked SIE</span></li>
+              </ul>
+              <details class="measure">
+                <summary>How we measured this</summary>
+                <p>We took 67 real Bootstrap bug reports and asked each method to pick, from 290 merged fixes, the one that solved it. GitHub links each report to its fix, so we didn’t grade the answers ourselves. Keyword search (BM25) put the right fix first 56.7% of the time. SIE with Arctic embeddings and a Qwen3 reranker, the setup Landmark uses live, did so 70.1% of the time.</p>
+              </details>
+            </section>
+            <aside class="session-proof" aria-labelledby="session-title">
+              <h2 id="session-title" class="session-title">What you just watched</h2>
+              <ul class="activity" id="session-runs"></ul>
+              <p class="session-note" id="session-empty">Run a bug on the Try it live tab and it appears here.</p>
+            </aside>
+          </div>
+
+          <section class="more-block" aria-labelledby="tested-title">
+            <h2 id="tested-title" class="section-title">The bugs we tested on</h2>
+            <p class="section-lead">Each of these was a real report. Bootstrap’s team had already merged a fix, which Landmark never saw until its own fix was proven.</p>
+            <ul class="tested-list">
+              <li data-outcome="fixed"><span class="tested-name">Missing checkout heading</span><span class="tested-where">Checkout page · <a href="https://github.com/twbs/bootstrap/pull/40619" target="_blank" rel="noopener noreferrer">PR #40619</a></span><span class="tested-result">Fixed, same as the experts</span></li>
+              <li data-outcome="fixed"><span class="tested-name">Current page on the wrong element</span><span class="tested-where">Page numbers · <a href="https://github.com/twbs/bootstrap/pull/43040" target="_blank" rel="noopener noreferrer">PR #43040</a></span><span class="tested-result">Fixed, same as the experts</span></li>
+              <li data-outcome="fixed"><span class="tested-name">Disabled navigation has no state</span><span class="tested-where">Navigation · <a href="https://github.com/twbs/bootstrap/pull/38827" target="_blank" rel="noopener noreferrer">PR #38827</a></span><span class="tested-result">Fixed, same as the experts</span></li>
+              <li data-outcome="stopped"><span class="tested-name">Unnamed icon buttons</span><span class="tested-where">Toolbar · a trap with no right answer</span><span class="tested-result">Stopped and asked a person</span></li>
+            </ul>
+          </section>
+
+          <section class="more-block" aria-labelledby="proven-title">
+            <h2 id="proven-title" class="section-title">What “proven” means</h2>
+            <p class="section-lead">After you approve, a brand-new browser opens the fixed page. The fix is saved only if all of these hold.</p>
+            <ol class="proven-steps">
+              <li><h3>The bug is gone</h3><p>The exact problem from the report no longer happens.</p></li>
+              <li><h3>It looks the same</h3><p>Sighted visitors see no difference. Fonts and sizes match.</p></li>
+              <li><h3>Nothing nearby broke</h3><p>Forms, links and other headings around the fix are unchanged.</p></li>
+              <li><h3>No new problems</h3><p>Every button and link still has a name a screen reader can read.</p></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel story" data-tab="impact" aria-labelledby="impact-title" hidden>
+        <div class="page story-inner">
+          <div class="page-intro">
+            <div>
+              <h1 id="impact-title" class="story-title" tabindex="-1">Fix it once. It’s fixed everywhere.</h1>
+              <p class="story-lead">One in six people lives with a disability, and nearly every popular homepage has accessibility failures. Toolkits like Bootstrap sit underneath millions of websites, so a fix made there reaches all of them. That’s where Landmark works.</p>
+            </div>
+            <svg class="vignette" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+            <circle class="v-ring v-ring-3" cx="160" cy="118" r="98" filter="url(#rip-fiber)"/>
+            <circle class="v-ring v-ring-2" cx="160" cy="118" r="70" filter="url(#rip)"/>
+            <circle class="v-ring v-ring-1" cx="160" cy="118" r="44" filter="url(#rip)"/>
+            <circle class="v-sun" cx="160" cy="118" r="20" filter="url(#rip)"/>
+            <g class="v-sites"><rect x="26" y="30" width="34" height="24" rx="4"/><rect x="262" y="40" width="34" height="24" rx="4"/><rect x="30" y="170" width="34" height="24" rx="4"/><rect x="258" y="176" width="34" height="24" rx="4"/><rect x="143" y="2" width="34" height="24" rx="4"/></g>
+          </svg>
+          </div>
+          <ul class="feature-grid">
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h2>A person stays in charge</h2><p>Nothing changes until someone approves the exact change, and that approval can’t be reused for anything else.</p></li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h2>Safe by default</h2><p>If the AI is unavailable or the signals disagree, nothing changes. It only ever writes to its own private copy.</p></li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg><h2>Works with your AI tools</h2><p>Coding assistants can use Landmark through <button type="button" class="term" data-term="mcp">MCP</button>, but they can never approve their own fixes.</p></li>
+          </ul>
+          <section class="roadmap" aria-labelledby="next-title">
+            <h2 id="next-title" class="impact-heading">Coming next</h2>
+            <ul class="next-list">
+              <li>Opens the pull request on GitHub for you. Today it writes the pull request, with the proof attached, for you to download and open.</li>
+              <li>More fixes it can write on its own: keyboard order, and color contrast suggestions for a person to pick</li>
+              <li>Runs on every change to a design system</li>
+              <li>Toolkits beyond Bootstrap</li>
+            </ul>
+          </section>
+          <section class="more-block" aria-labelledby="helps-title">
+            <h2 id="helps-title" class="section-title">Who it helps</h2>
+            <ul class="fix-grid fix-grid-3">
+              <li data-tone="clay"><h3>People using screen readers</h3><p>Pages finally say what they show: the title, the current page, which buttons work.</p></li>
+              <li data-tone="sage"><h3>Design-system teams</h3><p>Small fixes with proof attached are quick to review, so accessibility bugs stop piling up.</p></li>
+              <li data-tone="forest"><h3>Everyone building on top</h3><p>Fix a toolkit once, and every site that updates gets the fix for free.</p></li>
+            </ul>
+          </section>
+
+          <section class="more-block" aria-labelledby="faq-title">
+            <div class="faq-layout">
+            <div>
+              <h2 id="faq-title" class="section-title">Questions people ask</h2>
+              <p class="section-lead">Short answers to what judges, teams and accessibility experts ask first.</p>
+            </div>
+            <div class="faq">
+              <details><summary>Will it change my code without asking?</summary><p>No. It shows you the exact change first. Nothing is written until a person approves it, and an approval only works for that one change.</p></details>
+              <details><summary>What if the AI gets it wrong?</summary><p>Three separate checks have to agree before it suggests anything. If any of them disagree, or the AI isn’t available, it stops and asks a person.</p></details>
+              <details><summary>How do I know the fix really works?</summary><p>A fresh browser opens the fixed page and checks it again. If any check fails, the fix is thrown away.</p></details>
+              <details><summary>Does it replace accessibility experts?</summary><p>No. It handles the clear, repeatable fixes and hands anything uncertain to a person, so experts spend their time where judgment matters.</p></details>
+              <details><summary>Can I use it from my coding assistant?</summary><p>Yes. Landmark works through MCP, so tools like Claude Code can ask it to find and propose fixes. They still can’t approve their own changes.</p></details>
+            </div>
+            </div>
+          </section>
+
+          <div class="closing">
+            <svg class="closing-paper" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="v-fiber" d="M-20 40 C 300 0, 700 60, 1220 14 L 1220 320 L -20 320 Z" filter="url(#rip-fiber)"/>
+              <path class="v-forest" d="M-20 40 C 300 0, 700 60, 1220 14 L 1220 320 L -20 320 Z" filter="url(#rip)"/>
+              <path class="v-sage-dark" d="M600 320 C 760 230, 980 250, 1220 180 L 1220 320 Z" filter="url(#rip)"/>
+            </svg>
+            <svg class="closing-sun" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="v-sun" cx="60" cy="60" r="50" filter="url(#rip)"/></svg>
+            <p class="closing-line">Accessibility fixes that are fast, safe and proven.</p>
+            <a class="button button-primary" href="#demo">Try it live</a>
+          </div>
+          <p class="team">Built by Team Sunshine: Mihir Phalke and Aakanksha Singh, KJSCE</p>
+        </div>
+      </section>
       <div class="visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
-    <dialog class="intake-dialog" id="intake-dialog" aria-labelledby="intake-title" aria-describedby="intake-description">
-      <form id="intake-form">
-        <h2 id="intake-title">Add a case</h2>
-        <p class="dialog-description" id="intake-description">Import a static HTML excerpt up to 48 KiB. Ranking new reports requires live SIE.</p>
-        <label class="field-label" for="intake-case-title">Title</label>
-        <input class="dialog-input" id="intake-case-title" name="title" type="text" maxlength="120" required autofocus>
-        <label class="field-label" for="intake-report">Issue report</label>
-        <textarea class="report-input" id="intake-report" name="report" maxlength="2000" rows="4" required></textarea>
-        <label class="field-label" for="intake-file">HTML file</label>
-        <input class="dialog-file" id="intake-file" name="html" type="file" accept=".html,.htm,text/html" required>
-        <p class="error-banner dialog-error" id="intake-error" role="alert" hidden></p>
-        <div class="dialog-actions">
-          <button type="button" class="button button-outline" id="cancel-intake">Cancel</button>
-          <button type="submit" class="button button-primary" id="submit-intake">Add case</button>
-        </div>
-      </form>
-    </dialog>
-    <footer class="page site-footer"><span>Landmark</span><span>Accessibility repair review</span></footer>
+    <footer class="page site-footer"><span>Landmark finds and fixes accessibility bugs, then proves each fix in a fresh browser. Nothing changes without a person’s approval.</span><span>Made by Team Sunshine (Mihir Phalke and Aakanksha Singh, KJSCE) for Infer-a-Thon</span></footer>
   </body>
 </html>

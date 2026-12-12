@@ -41,6 +41,10 @@ def check(axe_path):
         page.on("pageerror", lambda error: failures.append(str(error)))
 
         def audit(label):
+            # Measure settled text, not a fade or reveal that is still running.
+            page.evaluate("""() => Promise.all(document.getAnimations()
+                .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+                .map((animation) => animation.finished.catch(() => null)))""")
             if axe_path:
                 page.evaluate(axe_path.read_text())
                 result = page.evaluate("""async () => (await axe.run(document, {runOnly: {
@@ -49,9 +53,35 @@ def check(axe_path):
                 findings[label] = result
 
         page.goto(origin)
+        expect(page.locator("#problem-title")).to_be_visible()
+        audit("pitch problem")
+        page.get_by_role("button", name="Heard").click()
+        expect(page.locator("#problem-transcript")).to_be_visible()
+        audit("pitch problem heard")
+        page.get_by_role("button", name="Seen").click()
+        page.locator("#problem-title").focus()
+        for tab in ("how", "demo", "proof", "impact"):
+            page.locator("body").press("ArrowRight")
+            expect(page.locator(f'.tab-panel[data-tab="{tab}"] h1')).to_be_visible()
+            if tab != "demo":
+                audit(f"pitch {tab}")
+            if tab == "how":
+                page.get_by_role("button", name="Stop 2: Reproduce").click()
+                page.locator("#stop-panel .term").first.click()
+                expect(page.locator("#stop-panel .term-note")).to_be_visible()
+                audit("pitch how stop and term")
+                page.locator("#route [aria-current=step]").press("End")
+                expect(page.locator("#stop-panel .match")).to_be_visible()
+                audit("pitch how last stop")
+                page.locator("#how-title").focus()
+        page.locator("body").press("ArrowLeft")
+        expect(page.locator("#proof-title")).to_be_visible()
+        page.get_by_role("link", name="Try it live").click()
+        expect(page.locator("#analyze-case")).to_be_visible()
+        page.reload()
         expect(page.locator("#analyze-case")).to_be_visible()
         page.keyboard.press("Tab")
-        expect(page.get_by_text("Skip to workbench")).to_be_focused()
+        expect(page.get_by_text("Skip to content")).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("main#main")).to_be_focused()
         audit("desktop initial")
@@ -63,7 +93,8 @@ def check(axe_path):
         page.keyboard.press("Enter")
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=30000)
         with page.expect_download() as downloaded:
-            page.get_by_role("link", name="Export JSON").click()
+            page.locator(".tech-details > summary").first.click()
+            page.get_by_role("link", name="Download the evidence (.json)").click()
         receipt = json.loads(Path(downloaded.value.path()).read_text())
         assert receipt["status"] == "verified" and all(check["passed"] for check in receipt["after"])
         with page.expect_download() as download_source:
@@ -84,28 +115,33 @@ def check(axe_path):
         for width in (320, 390, 768, 1280):
             page.set_viewport_size({"width": width, "height": 844})
             sizes = page.evaluate("({page:document.documentElement.scrollWidth,viewport:innerWidth})")
-            assert sizes["page"] <= width, (width, sizes)
+            if sizes["page"] > width:
+                wide = page.evaluate("""() => Array.from(document.querySelectorAll('body *'))
+                    .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('pre, .pitch-tabs'))
+                    .slice(0, 6).map((node) => `${node.tagName}.${node.className} in .${node.parentElement.className}`)""")
+                raise AssertionError((width, sizes, wide))
             measurements[str(width)] = sizes
         page.set_viewport_size({"width":390,"height":844})
         audit("mobile review")
-        add = page.get_by_role("button", name="Add case", exact=False).first
-        add.click()
-        audit("mobile import")
-        page.keyboard.press("Escape")
-        expect(add).to_be_focused()
-        add.click()
-        page.get_by_label("Title", exact=True).fill("Imported checkout")
-        original = json.loads((ROOT / "cases/catalog.json").read_text())[0]
-        page.get_by_label("Issue report").fill(original["report"])
-        page.locator('input[type="file"]').set_input_files(ROOT / "cases/checkout.html")
-        page.locator('#intake-form button[type="submit"]').click()
-        expect(page.locator("#case-title")).to_have_text("Imported checkout")
-        page.locator("#analyze-case").click()
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.locator("[data-check-page]").click()
+        expect(page.locator("#check-title")).to_be_visible()
+        page.locator("#load-sample").click()
+        expect(page.locator("#check-html")).not_to_have_value("")
+        audit("page check form")
+        page.locator("#check-page").click()
         expect(page.locator("#approve-run")).to_be_enabled(timeout=30000)
+        expect(page.locator(".finding")).to_have_count(10)
+        audit("page check findings")
         page.locator("#approve-run").click()
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=30000)
+        with page.expect_download() as fixed_page:
+            page.locator('a[href$="/source"]').click()
+        fixed = Path(fixed_page.value.path()).read_text()
+        assert '<label for="full-name">Full name</label>' in fixed and '<h1 class="h2">' in fixed
+        audit("page check verified")
         browser.close()
-    return {"browser": "Chromium via Playwright", "flow":"keyboard analysis and approval, JSON/HTML download, history, abstention, reload, local file intake and verification",
+    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, keyboard analysis and approval, JSON/HTML download, history, abstention, reload, whole-page check of the sample page with approval and verification",
             "widths": measurements, "axeVersion":"4.10.3" if axe_path else None, "axeViolations": findings,
             "pageErrors":failures}
 

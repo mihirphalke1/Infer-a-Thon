@@ -3,6 +3,7 @@ export const statusLabels = {
   verified: "Verified",
   blocked: "Abstained",
   failed: "Verification failed",
+  clean: "No problems found",
 };
 
 export const modeLabels = {

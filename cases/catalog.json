@@ -19,7 +19,8 @@
         70,
         86
       ]
-    ]
+    ],
+    "page": "Bootstrap’s checkout example"
   },
   {
     "id": "pagination",
@@ -35,7 +36,8 @@
       1272,
       1280
     ],
-    "upstreamSha256": "8b02a1905eb78070be5135eb336224cd1c8e3adef648d542b1ad32ecfe907734"
+    "upstreamSha256": "8b02a1905eb78070be5135eb336224cd1c8e3adef648d542b1ad32ecfe907734",
+    "page": "Bootstrap’s cheatsheet page"
   },
   {
     "id": "navigation",
@@ -51,7 +53,8 @@
       163,
       171
     ],
-    "upstreamSha256": "e5cf46a9071cb0b1275a66f83d8a99b7a162fb14e20b018fc03aad5602208e60"
+    "upstreamSha256": "e5cf46a9071cb0b1275a66f83d8a99b7a162fb14e20b018fc03aad5602208e60",
+    "page": "Bootstrap’s tab test page"
   },
   {
     "id": "ambiguous",
@@ -62,6 +65,7 @@
     "sourcePath": "challenge/toolbar.html",
     "url": null,
     "sourceRevision": null,
-    "kind": "challenge"
+    "kind": "challenge",
+    "page": "toolbar.html, made for this test"
   }
 ]

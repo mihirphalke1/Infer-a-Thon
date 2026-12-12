@@ -1,4 +1,6 @@
+import { speakLines } from "./story.js";
 import { action, element, icon, modeLabels, statusLabels, timeElement } from "./ui.js";
+import { once, prefersReducedMotion, verticalCutReveal } from "./motion.js";
 
 const mappedTags = new Set([
   "main", "section", "header", "nav", "aside", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6",
@@ -42,7 +44,7 @@ export function markupMap(item, openSource) {
     const row = element("li", "tree-row");
     row.style.setProperty("--depth", Math.min(entry.depth, 3));
     const attribute = entry.attribute ? `${entry.attribute}${entry.value ? `="${entry.value}"` : ""}` : "";
-    const detail = [entry.directText, attribute].filter(Boolean).join(" · ");
+    const detail = [entry.directText, attribute].filter(Boolean).join(", ");
     row.append(element("code", "tree-tag", `<${entry.tag}>`));
     if (detail) {
       const text = element("span", "tree-detail", detail);
@@ -57,7 +59,8 @@ export function markupMap(item, openSource) {
 }
 
 export function resultBadge(run) {
-  const badge = element("span", "result-badge", statusLabels[run.status] || run.status);
+  const label = run.mode === "scan" && run.status === "blocked" ? "Needs a person" : statusLabels[run.status] || run.status;
+  const badge = element("span", "result-badge", label);
   badge.dataset.status = run.status;
   return badge;
 }
@@ -87,10 +90,196 @@ function checkPanel(headingText, checks, empty, note) {
   return panel;
 }
 
+const gateSignals = [
+  ["sie", "SIE", "reads the report"],
+  ["chromium", "Chromium", "renders the page"],
+  ["source", "Source", "checks the markup"],
+];
+
+// The odd one out is the dissenter: a finding named by at least two signals is the consensus.
+function gateConsensus(gate) {
+  const votes = new Map();
+  for (const [keyName] of gateSignals) {
+    const found = gate[keyName].found;
+    if (found.length === 1) votes.set(found[0], (votes.get(found[0]) || 0) + 1);
+  }
+  return [...votes].find(([, count]) => count >= 2)?.[0];
+}
+
+function gatePanel(run) {
+  const gate = run.gate;
+  const section = element("section", "gate-panel");
+  section.dataset.agreed = Boolean(gate.agreed);
+  const heading = element("div", "section-row");
+  heading.append(element("h4", "panel-label", "Agreement gate"),
+    element("span", "engine-caption", "3 independent signals"));
+  section.append(heading);
+  section.append(element("p", "muted panel-note",
+    "Landmark edits only when the model, the browser and the source all name the same fix. One dissent and nothing changes."));
+  const consensus = gateConsensus(gate);
+  const list = element("ol", "gate-signals");
+  for (const [keyName, name, role] of gateSignals) {
+    const signal = gate[keyName];
+    const agrees = signal.found.length === 1 && signal.found[0] === consensus;
+    const row = element("li", "gate-signal");
+    row.dataset.state = agrees ? "agree" : "dissent";
+    const marker = element("span", "check-marker");
+    marker.dataset.passed = agrees;
+    marker.append(icon(agrees ? "check" : "close"));
+    const text = element("div", "gate-text");
+    const title = element("p", "gate-source");
+    title.append(element("strong", "", name), ` ${role}`);
+    const finding = element("p", "gate-finding", signal.labels.join(" + ") || "Nothing found");
+    finding.prepend(element("span", "visually-hidden", agrees ? "Agrees: " : "Differs: "));
+    text.append(title, finding, element("small", "", signal.detail));
+    row.append(marker, text);
+    list.append(row);
+  }
+  section.append(list);
+  const dissenters = gateSignals.filter(([keyName]) => {
+    const found = gate[keyName].found;
+    return !(found.length === 1 && found[0] === consensus);
+  }).map(([, name]) => name);
+  const verdictText = gate.agreed ? "All three agree. A fix is proposed for your review." : stopReason(gate, dissenters);
+  const verdict = element("p", "gate-verdict");
+  section.append(verticalCutReveal(verdict, verdictText, { key: `${run.id}:gate` }));
+  return section;
+}
+
+function stopReason(gate, dissenters) {
+  if (gate.chromium.found.includes("name")) return "Intent is unknown. Landmark will not guess; a person decides.";
+  return dissenters.length === 1 ? `${dissenters[0]} disagrees with the other two. No edit is made; the case is held for a person.`
+    : "The signals disagree. No edit is made; the case is held for a person.";
+}
+
+function outlineLines(outline) {
+  return outline ? outline.split("\n") : [];
+}
+
+// Turns an accessibility-tree line into roughly what a screen reader says.
+function spoken(line) {
+  const text = line.trim().replace(/^- /, "").replace(/:$/, "");
+  const match = text.match(/^([\w-]+)(?: "(.*?)")?(.*)$/);
+  if (!match) return text;
+  const [, role, name, rest] = match;
+  const states = [...rest.matchAll(/\[([\w-]+)(?:=([^\]]*))?\]/g)].map(([, key, value]) => {
+    if (key === "level") return `level ${value}`;
+    if (key === "current") return "current page";
+    if (key === "disabled") return "dimmed";
+    return value ? `${key} ${value}` : key;
+  });
+  return [name, [role.replace(/-/g, " "), ...states].join(" ")].filter(Boolean).join(", ");
+}
+
+function treeBlock(title, outline, highlighted, tone, emptyText, key) {
+  const figure = element("figure", "sr-column");
+  figure.dataset.tone = tone;
+  figure.append(element("figcaption", "", title));
+  if (!outline) {
+    figure.append(element("p", "muted empty-evidence", emptyText));
+    return figure;
+  }
+  const surface = element("pre", "sr-tree");
+  surface.tabIndex = 0;
+  surface.setAttribute("aria-label", `${title} accessibility tree`);
+  const code = element("code");
+  const lines = outlineLines(outline);
+  for (const [index, line] of lines.entries()) {
+    if (highlighted.has(line)) {
+      const mark = element("mark", "sr-mark", line);
+      if (key && once(`${key}:${tone}:${index}`)) mark.dataset.sweep = "true";
+      code.append(mark);
+    } else {
+      code.append(element("span", "", line));
+    }
+    if (index < lines.length - 1) code.append("\n");
+  }
+  surface.append(code);
+  figure.append(surface);
+  const marks = Array.from(code.querySelectorAll(".sr-mark"));
+  if (marks.length) {
+    marks.forEach((mark) => { mark.dataset.say = spoken(mark.textContent); });
+    const listen = element("button", "listen-button listen-small", `Listen to ${title.toLowerCase()}`);
+    listen.type = "button";
+    listen.setAttribute("aria-pressed", "false");
+    listen.addEventListener("click", () => speakLines(listen, marks));
+    figure.append(listen);
+  }
+  return figure;
+}
+
+function screenReaderChanges(run) {
+  const outline = run.screenReader || {};
+  const before = outlineLines(outline.before);
+  const after = outlineLines(outline.after);
+  const afterSet = new Set(after);
+  const beforeSet = new Set(before);
+  const normalize = (line) => line.trim().replace(/:$/, "").replace(/ \[current=[^\]]*\]$/, "");
+  const targets = new Set(Object.values(run.witness?.before || {})
+    .map((observed) => observed?.accessibilitySnapshot?.split("\n")[0])
+    .filter(Boolean).map(normalize));
+  const removed = new Set(outline.after ? before.filter((line) => !afterSet.has(line))
+    : before.filter((line) => targets.has(normalize(line)) || /^\s*- button$/.test(line)));
+  const added = new Set(after.filter((line) => !beforeSet.has(line)));
+  return { removed, added };
+}
+
+function screenReaderPanel(run) {
+  const outline = run.screenReader;
+  const section = element("section", "proof-panel sr-panel");
+  const heading = element("div", "section-row");
+  heading.append(element("h4", "panel-label", "What a screen reader gets"),
+    element("span", "engine-caption", "Chromium accessibility tree"));
+  section.append(heading);
+  section.append(element("p", "muted panel-note",
+    "The page as assistive technology receives it. A sighted user sees the same page both times; this is what changes for everyone else."));
+  const { removed, added } = screenReaderChanges(run);
+  const grid = element("div", "sr-grid");
+  const pendingText = run.status === "proposed" ? "Appears after approval, from a fresh browser."
+    : run.status === "clean" ? "Nothing needed fixing, so there is no after state."
+      : "No change was made, so there is no after state.";
+  grid.append(
+    treeBlock("Before", outline.before, removed, "before", "", run.id),
+    treeBlock("After", outline.after, added, "after", pendingText, run.id),
+  );
+  section.append(grid);
+  if ((outline.before || "").includes("[current=") || (outline.after || "").includes("[current=")) {
+    section.append(element("p", "muted panel-note",
+      "Chromium’s snapshot omits aria-current, so the current-page state on the link is added from the browser’s DOM check."));
+  }
+  return section;
+}
+
+function upstreamPanel(run) {
+  const audit = run.upstream;
+  const section = element("section", "upstream-panel");
+  section.dataset.identical = Boolean(audit.identical);
+  const heading = element("div", "section-row");
+  heading.append(element("h4", "panel-label", "Compared with Bootstrap’s merged fix"));
+  const link = element("a", "pr-link", `PR #${audit.pr}`);
+  link.href = audit.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.append(icon("external"));
+  heading.append(link);
+  section.append(heading);
+  const verdict = element("p", "upstream-verdict");
+  verticalCutReveal(verdict, audit.identical ? "Identical to the fix Bootstrap’s maintainers merged."
+    : "Partly matches the fix Bootstrap’s maintainers merged.", { key: `${run.id}:upstream` });
+  const score = element("p", "upstream-score");
+  section.append(verdict);
+  section.append(element("p", "muted panel-note",
+    "Checked only after verification. The merged fix is never shown to the ranking, repair or verification steps, so it can confirm Landmark’s work but not shape it."));
+  const details = element("details", "run-report");
+  details.append(element("summary", "", "Show Bootstrap’s diff"), codeBlock(audit.diff, "diff"));
+  section.append(details);
+  return section;
+}
+
 function rankingsPanel(run) {
   const section = element("section", "proof-panel ranking-panel");
   const heading = element("div", "section-row");
-  heading.append(element("h4", "panel-label", "SIE · Playbook ranking"), element("span", "engine-caption", modeLabels[run.engine] || run.engine));
+  heading.append(element("h4", "panel-label", "Which fix SIE picked"), element("span", "engine-caption", modeLabels[run.engine] || run.engine));
   section.append(heading);
   section.append(element("p", "muted panel-note",
     "Which fix applies? SIE scored each repair playbook against the issue report. Landmark proposes a fix only when SIE’s top pick matches the defect Chromium reproduced."));
@@ -100,12 +289,15 @@ function rankingsPanel(run) {
   }
   const list = element("ol", "ranking-list");
   const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
-  for (const rank of run.rankings) {
+  for (const [index, rank] of run.rankings.entries()) {
     const row = element("li");
     row.append(element("span", "rank-name", rank.title));
     if (typeof rank.score === "number" && Number.isFinite(rank.score)) {
+      if (rank.score >= 0.1) row.style.setProperty("--match", Math.min(100, rank.score * 100).toFixed(1));
+      row.title = `Score ${numberFormat.format(rank.score)}`;
       const score = element("span", "rank-score");
-      score.append(element("span", "visually-hidden", "Score "), numberFormat.format(rank.score));
+      score.append(element("span", "visually-hidden", `Score ${numberFormat.format(rank.score)}`));
+      if (index === 0) score.append(element("span", "best-match", "Best match"));
       row.append(score);
     }
     list.append(row);
@@ -119,7 +311,7 @@ function precedentsPanel(run) {
   const found = run.precedents;
   const section = element("section", "proof-panel ranking-panel precedent-panel");
   const heading = element("div", "section-row");
-  heading.append(element("h4", "panel-label", "SIE · Upstream precedents"),
+  heading.append(element("h4", "panel-label", "Similar past fixes, found by SIE"),
     element("span", "engine-caption", modeLabels[found?.mode] || found?.mode || "SIE unavailable"));
   section.append(heading);
   if (!found?.results?.length) {
@@ -138,11 +330,9 @@ function precedentsPanel(run) {
     link.href = result.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    const score = element("span", "rank-score");
     const reranked = typeof result.rerankScore === "number";
-    score.append(element("span", "visually-hidden", reranked ? "Rerank score " : "Cosine similarity "),
-      numberFormat.format(reranked ? result.rerankScore : result.similarity));
-    row.append(link, score);
+    row.title = `${reranked ? "Rerank score" : "Cosine similarity"} ${numberFormat.format(reranked ? result.rerankScore : result.similarity)}`;
+    row.append(link);
     list.append(row);
   }
   section.append(list);
@@ -174,10 +364,44 @@ function codeBlock(value, type) {
   return surface;
 }
 
+function outsideLink(href, text) {
+  const link = element("a", "", text);
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.append(element("span", "visually-hidden", " (opens in a new tab)"));
+  return link;
+}
+
+// Where this HTML came from, shown above the code so anyone can compare it with the original.
+function sourceOrigin(item) {
+  const line = element("p", "source-origin");
+  if (item.savedFrom) {
+    line.append(element("strong", "", "Saved from "), outsideLink(item.savedFrom, item.savedFrom.replace(/^https?:\/\//, "")),
+      item.savedOn ? ` on ${new Date(`${item.savedOn}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : "",
+      ". Scripts were removed; nothing else was changed.");
+    return line;
+  }
+  if (item.kind === "historical" && item.sourceRevision && item.sourcePath) {
+    const lines = item.sourceLines ? `#L${item.sourceLines[0]}-L${item.sourceLines[1]}` : "";
+    line.append(element("strong", "", "From Bootstrap’s code "),
+      outsideLink(`https://github.com/twbs/bootstrap/blob/${item.sourceRevision}/${item.sourcePath}${lines}`, item.sourcePath),
+      ", as it was just before their team fixed this bug.");
+    return line;
+  }
+  if (item.kind === "challenge") {
+    line.append("Made for this test: a toolbar whose buttons have no name and no clear purpose.");
+    return line;
+  }
+  return null;
+}
+
 export function sourceView(item) {
   const panel = element("section", "source-panel");
+  const origin = sourceOrigin(item);
+  if (origin) panel.append(origin);
   const header = element("header", "section-row source-header");
-  header.append(element("h3", "panel-label", "HTML excerpt"), element("code", "file-path", item.sourcePath));
+  header.append(element("h3", "panel-label", item.kind === "page" ? "The page’s HTML" : "HTML excerpt"), element("code", "file-path", item.sourcePath));
   panel.append(header, codeBlock(item.html, "source"));
   return panel;
 }
@@ -201,7 +425,10 @@ function approvalPanel(run, pending, busy, onApprove) {
   const section = element("section", "approval-panel");
   const text = element("div");
   text.append(element("h4", "", "Review and approve"));
-  text.append(element("p", "", "Approving applies this exact diff to the run’s local copy and starts a fresh Chromium verification."));
+  text.append(element("p", "", "Approving applies the change to a private copy of the page and rechecks it in a fresh browser."));
+  const digest = element("p", "digest-line", "Your approval is locked to this exact change. If anything in it changes, it has to be approved again.");
+  digest.title = `Digest ${run.digest}`;
+  text.append(digest);
   const verifying = pending?.type === "approve";
   const approve = action(verifying ? "Verifying in Chromium…" : "Approve & verify", "button button-approve", () => onApprove(run), verifying ? undefined : "arrow");
   approve.id = "approve-run";
@@ -211,36 +438,339 @@ function approvalPanel(run, pending, busy, onApprove) {
   return section;
 }
 
+// Plain-language story of the run, revealed one step at a time the first time it is shown.
+function heardLine(lines, lead, tone) {
+  const words = [...lines].map(spoken).filter(Boolean).slice(0, 2);
+  if (!words.length) return null;
+  const row = element("div", "heard-line");
+  row.dataset.tone = tone;
+  const quote = element("p");
+  quote.append(`${lead} `);
+  const items = words.map((text) => {
+    const said = element("q", "", text);
+    said.dataset.say = text;
+    return said;
+  });
+  items.forEach((said, index) => quote.append(...(index ? [" and ", said] : [said])));
+  const listen = element("button", "listen-button listen-small", "Listen");
+  listen.type = "button";
+  listen.setAttribute("aria-pressed", "false");
+  listen.setAttribute("aria-label", `Listen: ${lead.toLowerCase()} ${words.join(" and ")}`);
+  listen.addEventListener("click", () => speakLines(listen, items));
+  row.append(quote, listen);
+  return row;
+}
+
+const TOKEN = /\s+|[^\s=<>"]+="[^"]*"|<\/?[^\s<>/]+|\/?>|[^\s<>]+/g;
+
+// Marks the tokens of `a` that are not part of the longest common sequence with `b`.
+function changedTokens(a, b) {
+  const rows = a.length + 1, cols = b.length + 1;
+  const table = Array.from({ length: rows }, () => new Uint16Array(cols));
+  for (let i = a.length - 1; i >= 0; i -= 1) {
+    for (let j = b.length - 1; j >= 0; j -= 1) {
+      table[i][j] = a[i] === b[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+    }
+  }
+  const keptA = new Set(), keptB = new Set();
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) { keptA.add(i); keptB.add(j); i += 1; j += 1; }
+    else if (table[i + 1][j] >= table[i][j + 1]) i += 1;
+    else j += 1;
+  }
+  return [a.map((_, i) => !keptA.has(i) && a[i].trim() !== ""), b.map((_, j) => !keptB.has(j) && b[j].trim() !== "")];
+}
+
+function markedCode(tokens, marks, tag) {
+  const code = element("code", "change-code");
+  let plainText = "";
+  const flush = () => { if (plainText) { code.append(plainText); plainText = ""; } };
+  tokens.forEach((token, index) => {
+    if (!marks[index]) { plainText += token; return; }
+    flush();
+    code.append(element(tag, "", token));
+  });
+  flush();
+  return code;
+}
+
+function changeRow(kind, text, tokens, marks) {
+  const row = element("div", "change-row");
+  row.dataset.kind = kind;
+  row.append(element("span", "change-tag", kind === "removed" ? "Before" : "After"),
+    tokens ? markedCode(tokens, marks, kind === "removed" ? "del" : "ins") : element("code", "change-code", text));
+  return row;
+}
+
+// The diff as before/after pairs, with only the changed words highlighted.
+function changeLines(diff, limit = 4) {
+  const pairs = [];
+  let removed = [], added = [];
+  const close = () => {
+    const count = Math.max(removed.length, added.length);
+    for (let index = 0; index < count; index += 1) pairs.push([removed[index], added[index]]);
+    removed = []; added = [];
+  };
+  for (const line of (diff || "").split("\n")) {
+    if (/^(---|\+\+\+)/.test(line)) continue;
+    if (line.startsWith("-")) { if (added.length) close(); removed.push(line.slice(1).trim()); }
+    else if (line.startsWith("+")) added.push(line.slice(1).trim());
+    else close();
+  }
+  close();
+  if (!pairs.length) return null;
+  const block = element("div", "change-list");
+  block.setAttribute("role", "group");
+  block.setAttribute("aria-label", "The exact change");
+  pairs.slice(0, limit).forEach(([before, after], index) => {
+    const pair = element("div", "change-pair");
+    if (pairs.length > 1) pair.append(element("p", "change-count", `Change ${index + 1} of ${pairs.length}`));
+    if (before != null && after != null) {
+      const a = before.match(TOKEN) || [], b = after.match(TOKEN) || [];
+      const [marksA, marksB] = changedTokens(a, b);
+      pair.append(changeRow("removed", before, a, marksA), changeRow("added", after, b, marksB));
+    } else if (before != null) pair.append(changeRow("removed", before));
+    else pair.append(changeRow("added", after));
+    block.append(pair);
+  });
+  if (pairs.length > limit) block.append(element("p", "mini-more", `${pairs.length - limit} more ${pairs.length - limit === 1 ? "change" : "changes"} in the technical details`));
+  return block;
+}
+
+function plain(text) {
+  return String(text || "").replace(/^Chromium/, "The browser").replace(/Chromium/g, "the browser");
+}
+
+function storyStep(list, stepState, title, ...body) {
+  const step = element("li", "story-step");
+  step.dataset.state = stepState;
+  step.style.setProperty("--i", list.children.length);
+  const marker = element("span", "story-marker");
+  marker.setAttribute("aria-hidden", "true");
+  if (stepState === "done") marker.append(icon("check"));
+  else if (stepState === "stop") marker.append(icon("close"));
+  else marker.append(String(list.children.length + 1));
+  const text = element("div", "story-text");
+  text.append(element("h4", "step-title", title), ...body.filter(Boolean));
+  step.append(marker, text);
+  list.append(step);
+  return step;
+}
+
+// The whole sentences every note ends with, such as the shared reason a person is needed.
+function commonEnding(texts) {
+  const split = texts.map((text) => text.split(/(?<=\.)\s+/));
+  const shared = [];
+  for (let back = 1; ; back += 1) {
+    const sentence = split[0][split[0].length - back];
+    if (sentence === undefined || !split.every((parts) => parts[parts.length - back] === sentence)) break;
+    shared.unshift(sentence);
+  }
+  return shared.join(" ");
+}
+
+// Three or more of the same problem left for a person become one item with examples, so a busy page
+// stays readable. Fixes are always listed one by one.
+function findingList(findings, key) {
+  const list = element("ul", "finding-list");
+  const groups = new Map();
+  for (const finding of findings) {
+    const group = groups.get(finding.title) || [];
+    group.push(finding);
+    groups.set(finding.title, group);
+  }
+  for (const [title, group] of groups) {
+    if (group.length < 3 || key !== "person") {
+      for (const finding of group) {
+        const row = element("li", "finding");
+        row.dataset.kind = finding.kind;
+        row.append(element("strong", "", finding.title), element("span", "finding-note", finding[key] || finding.detail));
+        if (finding.where) row.append(element("code", "finding-where", finding.where));
+        list.append(row);
+      }
+      continue;
+    }
+    const notes = group.map((finding) => finding[key] || finding.detail);
+    const shared = commonEnding(notes);
+    const row = element("li", "finding finding-group");
+    row.dataset.kind = group[0].kind;
+    const heading = element("strong", "", title);
+    heading.append(element("span", "finding-count", `${group.length} places`));
+    row.append(heading, element("span", "finding-note", shared || notes[0]));
+    const examples = element("ul", "finding-examples");
+    for (const [index, finding] of group.slice(0, 4).entries()) {
+      const specific = shared ? notes[index].slice(0, notes[index].length - shared.length).trim() : "";
+      examples.append(element("li", "", specific || finding.where || finding.detail));
+    }
+    row.append(examples);
+    const more = group.length - 4;
+    const capped = group[0].kind === "contrast" && group.length >= 12;
+    if (more > 0 || capped) {
+      row.append(element("p", "finding-more", [more > 0 ? `And ${more} more.` : "", capped ? "Landmark lists the first 12 it finds, so there may be more." : ""].filter(Boolean).join(" ")));
+    }
+    list.append(row);
+  }
+  return list;
+}
+
+function scanStory(run, pending, busy, onApprove) {
+  const list = element("ol", "run-story");
+  list.setAttribute("aria-label", "What Landmark did, step by step");
+  if (!prefersReducedMotion() && once(`${run.id}:${run.status}:${pending?.type || ""}:story`)) list.dataset.reveal = "true";
+  const findings = run.findings || [];
+  const fixable = findings.filter((finding) => finding.fix);
+  const person = findings.filter((finding) => finding.person);
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (run.status === "failed" && !findings.length) {
+    storyStep(list, "stop", "It couldn’t open the page", element("p", "", plain(run.decision)));
+    return list;
+  }
+  storyStep(list, "done", "It checked the whole page on its own",
+    element("p", "", findings.length
+      ? `It found ${plural(findings.length, "problem")}. ${fixable.length ? `It can fix ${fixable.length} safely` : "None has a safe fix"}${person.length ? `, and ${person.length} need${person.length === 1 ? "s" : ""} a person.` : "."}`
+      : "It found none of the problems it looks for. Nothing to fix. Download the report above to keep a record that the page passed."));
+  if (fixable.length) storyStep(list, "done", `It can fix ${fixable.length === 1 ? "this" : `these ${fixable.length}`}`, findingList(fixable, "fix"));
+  if (person.length) storyStep(list, "person", `${person.length === 1 ? "This needs" : `These ${person.length} need`} a person`,
+    element("p", "", "Landmark won’t guess at these. Each one needs someone who knows the page."), findingList(person, "person"),
+    !fixable.length ? element("p", "story-calm", "Nothing was changed, so there’s no pull request. Download the report above to hand these to the page’s team.") : null);
+  if (run.diff) {
+    if (run.status === "proposed") {
+      storyStep(list, "wait", fixable.length === 1 ? "It wrote the fix. Approve it?" : "It wrote the fixes. Approve them?",
+        element("p", "", "This is every line Landmark changed. Nothing is applied until you approve."),
+        changeLines(run.diff, 8), approvalPanel(run, pending, busy, onApprove));
+      storyStep(list, pending?.type === "approve" ? "wait" : "todo",
+        pending?.type === "approve" ? "Rechecking the page in a fresh browser…" : "Next, it rechecks the page in a fresh browser",
+        element("p", "", "The fixes are saved only if every one works and nothing new breaks."));
+    } else {
+      storyStep(list, "done", fixable.length === 1 ? "It wrote the fix, and you approved it" : "It wrote the fixes, and you approved them", changeLines(run.diff, 8));
+      if (run.status === "verified") {
+        storyStep(list, "done", "Fixed, and proven in a fresh browser",
+          element("p", "", `All ${plural(run.after.length, "check")} passed: ${fixable.length === 1 ? "the fix works" : "every fix works"} and nothing new broke. Download the fixed page or the pull request above.`),
+          person.length ? element("p", "story-calm", `The pull request also lists the ${plural(person.length, "problem")} left for a person.`) : null);
+      } else if (run.status === "failed") {
+        storyStep(list, "stop", "A fix didn’t pass the recheck", element("p", "", "Some checks failed, so nothing was saved."));
+      }
+    }
+  }
+  return list;
+}
+
+function runStory(run, pending, busy, onApprove) {
+  if (run.mode === "scan") return scanStory(run, pending, busy, onApprove);
+  const list = element("ol", "run-story");
+  list.setAttribute("aria-label", "What Landmark did, step by step");
+  if (!prefersReducedMotion() && once(`${run.id}:${run.status}:${pending?.type || ""}:story`)) list.dataset.reveal = "true";
+  const { removed, added } = screenReaderChanges(run);
+  const failing = (run.before || []).find((check) => !check.passed);
+
+  storyStep(list, failing ? "done" : "stop", failing ? "It found the bug" : "It could not confirm a bug",
+    element("p", "", failing ? plain(failing.detail) : "The browser didn’t show the problem described in the report."),
+    heardLine(removed, "A screen reader says", "before"));
+
+  if (run.gate) {
+    const consensus = gateConsensus(run.gate);
+    const chips = element("ul", "signal-chips");
+    const names = { sie: "SIE read the report", chromium: "The browser saw the bug", source: "The code allows the fix" };
+    const dissenters = [];
+    for (const [keyName, name] of gateSignals) {
+      const found = run.gate[keyName].found;
+      const agrees = found.length === 1 && found[0] === consensus;
+      if (!agrees) dissenters.push(name);
+      const chip = element("li", "signal-chip", names[keyName]);
+      chip.dataset.agrees = agrees;
+      chip.prepend(icon(agrees ? "check" : "close"), element("span", "visually-hidden", agrees ? "Agrees: " : "Differs: "));
+      chips.append(chip);
+    }
+    if (run.gate.agreed) {
+      const pick = run.rankings?.[0]?.title;
+      storyStep(list, "done", "Three separate checks agree on one fix", chips,
+        pick ? element("p", "story-pick", `The fix: ${pick}.`) : null);
+    } else {
+      storyStep(list, "stop", "The checks disagree, so it stopped", chips,
+        element("p", "", stopReason(run.gate, dissenters)),
+        element("p", "story-calm", "Nothing was changed. A person should decide this one."));
+    }
+  }
+
+  if (run.diff) {
+    if (run.status === "proposed") {
+      storyStep(list, "wait", "It wrote the fix. Approve it?", element("p", "", "This is the whole code change Landmark wrote. Nothing is applied until you approve it."),
+        changeLines(run.diff), approvalPanel(run, pending, busy, onApprove));
+    } else {
+      storyStep(list, "done", "It wrote the fix, and you approved it", changeLines(run.diff));
+    }
+  }
+
+  if (run.status === "proposed") {
+    storyStep(list, pending?.type === "approve" ? "wait" : "todo",
+      pending?.type === "approve" ? "Rechecking it in a fresh browser…" : "Next, it rechecks the page in a fresh browser",
+      element("p", "", "The fix is saved only if every check passes."));
+  } else if (run.status === "verified") {
+    const upstream = run.upstream ? element("p", "story-pick", run.upstream.identical
+      ? "It’s the same fix Bootstrap’s maintainers merged." : "It partly matches the fix Bootstrap’s maintainers merged.") : null;
+    storyStep(list, "done", "Fixed, and proven in a fresh browser", element("p", "", "Every check passed, so the fixed page was saved. Download it or the pull request above."),
+      heardLine(added, "Now a screen reader says", "after"), upstream);
+  } else if (run.status === "failed") {
+    storyStep(list, "stop", "The fix didn’t pass the recheck", element("p", "", "Some checks failed, so nothing was saved."));
+  }
+  return list;
+}
+
 export function runPanel(item, run, { pending, busy, onApprove }) {
-  const surface = element("section", "run-panel");
+  let surface = element("section", "run-panel");
   const heading = element("header", "run-header");
   const titleRow = element("div", "run-title-row");
-  const title = element("h3", "run-title", "Run evidence");
+  const title = element("h3", "run-title", "What Landmark did");
   title.id = "run-title";
   title.tabIndex = -1;
   titleRow.append(title, resultBadge(run));
-  const download = element("a", "button button-outline", "Export JSON");
+  const download = element("a", "button button-outline", "Download the evidence (.json)");
   download.href = `/api/runs/${encodeURIComponent(run.id)}/proof`;
   download.download = `landmark-${run.id}.json`;
   download.append(icon("download"));
   const downloads = element("div", "run-downloads");
   if (run.status === "verified") {
-    const repairedHtml = element("a", "button button-outline", "Download repaired HTML");
+    const repairedHtml = element("a", "button button-outline", "Download the fixed page");
     repairedHtml.href = `/api/runs/${encodeURIComponent(run.id)}/source`;
     repairedHtml.download = "";
     repairedHtml.append(icon("download"));
     downloads.append(repairedHtml);
+    const pullRequest = element("a", "button button-outline", "Pull request (.md)");
+    pullRequest.href = `/api/runs/${encodeURIComponent(run.id)}/pr`;
+    pullRequest.download = "";
+    pullRequest.append(icon("download"));
+    downloads.append(pullRequest);
   }
-  downloads.append(download);
-  heading.append(titleRow, downloads);
+  if (run.mode === "scan" && (run.status === "blocked" || run.status === "clean")) {
+    const report = element("a", "button button-outline", "Download the report (.md)");
+    report.href = `/api/runs/${encodeURIComponent(run.id)}/report`;
+    report.download = "";
+    report.append(icon("download"));
+    downloads.append(report);
+  }
+  heading.append(titleRow);
+  if (downloads.childElementCount) heading.append(downloads);
 
   const context = element("p", "run-meta");
-  context.append(timeElement(run.createdAt, true), element("code", "", run.id));
+  context.append(timeElement(run.createdAt, true));
   if (typeof run.elapsedMs === "number") {
-    context.append(element("span", "", `${new Intl.NumberFormat().format(run.elapsedMs)} ms`));
+    const seconds = Math.max(1, Math.round(run.elapsedMs / 1000));
+    context.append(element("span", "", `Took ${seconds} ${seconds === 1 ? "second" : "seconds"}`));
   }
   const decision = element("p", "decision", run.decision);
-  surface.append(heading, context, decision);
+  surface.append(heading, context, runStory(run, pending, busy, onApprove));
+  const technical = element("details", "tech-details");
+  technical.append(element("summary", "", "See the technical details"));
+  const parts = element("div", "tech-body");
+  technical.append(parts);
+  const realSurface = surface;
+  surface = parts;
+  const evidence = element("div", "evidence-download");
+  evidence.append(element("p", "", run.mode === "scan"
+    ? "Everything above as one file, for an auditor or an automated check: what the browser found, the exact change and approval if there was one, and every check."
+    : "Everything above as one file, for an auditor or an automated check: what the browser heard, the SIE rankings, the exact change, the approval and every check."), download);
+  surface.append(evidence, decision);
+  if (run.gate) surface.append(gatePanel(run));
   if (run.report !== item.report) {
     const report = element("details", "run-report");
     report.append(element("summary", "", "Custom report used for this run"), element("p", "", run.report));
@@ -251,13 +781,26 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
   const afterEmpty = pending?.type === "approve" ? "A fresh browser check is running."
     : run.status === "proposed" ? "Runs after reviewer approval."
       : run.status === "blocked" ? "The run stopped before applying a change." : "No after-checks were recorded.";
-  observations.append(
-    checkPanel("Before · reproduction", run.before || [], "No reproduction checks were recorded.",
-      "What Chromium found in the original HTML. A red cross is the reported bug, confirmed."),
-    checkPanel("After · verification", run.after || [], afterEmpty,
-      "Fresh Chromium checks after approval. The fix is saved only if every check passes."),
-  );
+  const scan = run.mode === "scan";
+  observations.append(scan
+    ? checkPanel("Before: what the browser found", run.before || [], "No checks were recorded.",
+      "What Chromium found in the original page. A red cross is a problem it found.")
+    : checkPanel("Before: the bug, reproduced", run.before || [], "No reproduction checks were recorded.",
+      "What Chromium found in the original HTML. A red cross is the reported bug, confirmed."));
+  if (run.status !== "clean") {
+    observations.append(checkPanel("After: checked in a fresh browser", run.after || [], afterEmpty,
+      "Fresh Chromium checks after approval. The fix is saved only if every check passes."));
+  }
+  if (run.after?.length) {
+    const passed = run.after.filter((check) => check.passed).length;
+    const score = element("p", "check-score");
+    score.dataset.passed = passed === run.after.length;
+    score.append(element("strong", "", passed === run.after.length ? "Every check passed" : "Some checks failed"),
+      passed === run.after.length ? " in a fresh browser." : `: ${passed} of ${run.after.length} passed in a fresh browser.`);
+    observations.lastElementChild.querySelector(".panel-label").after(score);
+  }
   surface.append(observations);
+  if (run.screenReader?.before) surface.append(screenReaderPanel(run));
   const witnesses = run.witness;
   if (witnesses?.before && Object.keys(witnesses.before).length) {
     const details = element("details", "run-report");
@@ -271,10 +814,13 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     diffHeader.append(element("h4", "panel-label", "HTML diff"), element("code", "file-path", item.sourcePath));
     diff.append(diffHeader, codeBlock(run.diff, "diff"));
     surface.append(diff);
-    if (run.status === "proposed") surface.append(approvalPanel(run, pending, busy, onApprove));
   }
-  surface.append(rankingsPanel(run));
-  surface.append(precedentsPanel(run));
+  if (run.upstream) surface.append(upstreamPanel(run));
+  if (run.mode !== "scan") {
+    surface.append(rankingsPanel(run));
+    surface.append(precedentsPanel(run));
+  }
   if (run.events?.length) surface.append(eventTimeline(run));
-  return surface;
+  realSurface.append(technical);
+  return realSurface;
 }
