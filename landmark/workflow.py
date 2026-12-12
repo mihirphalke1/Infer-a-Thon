@@ -11,6 +11,7 @@ import re
 from time import monotonic
 from uuid import uuid4
 
+from . import pullrequest, upstream
 from .browser import BrowserUnavailable, inspect
 from .repairs import propose_repairs
 
@@ -46,7 +47,8 @@ def load_cases(directory):
 
 class Workflow:
     def __init__(self, store, cases, *, library=None, rank_report=None,
-                 get_engine_info=None, inspect_source=inspect, find_precedents=None):
+                 get_engine_info=None, inspect_source=inspect, find_precedents=None,
+                 upstream_fixes=None):
         self.store = store
         self.cases = cases
         self.library = library
@@ -60,6 +62,7 @@ class Workflow:
         if find_precedents is None:
             from .history import find as find_precedents
         self.find_precedents = find_precedents
+        self.upstream_fixes = upstream.load() if upstream_fixes is None else upstream_fixes
 
     def workspace(self):
         return {
@@ -96,6 +99,7 @@ class Workflow:
                        "prUrl": case.get("url"), "inputSha256": _source_digest(source)},
             "verifiedSourceSha256": None,
             "witness": {"before": {}, "after": None},
+            "gate": None, "screenReader": {"before": None, "after": None}, "upstream": None,
         }
         _event(run, "Source", f"Read {len(source.encode('utf-8')):,} bytes of local HTML.")
         changes = propose_repairs(source)
@@ -110,6 +114,7 @@ class Workflow:
             reproduced = _reproduced_defects(baseline)
             run["before"] = _before_checks(baseline, reproduced)
             run["witness"]["before"] = _witness(baseline, reproduced)
+            run["screenReader"]["before"] = baseline.get("outline")
             count = len(reproduced)
             _event(run, "Chromium", f"Reproduced {count} accessibility issue{'s' if count != 1 else ''} in the local HTML.")
 
@@ -121,6 +126,7 @@ class Workflow:
         proposal = None
         if baseline is not None:
             proposal = _decide(run, case, source, changes, baseline, reproduced)
+        run["gate"] = _gate(run, changes, reproduced if baseline is not None else None)
         run["elapsedMs"] = _milliseconds(started)
         self.store.insert(run, proposal)
         return run
@@ -134,6 +140,16 @@ class Workflow:
         if source is None:
             raise WorkflowError(409, "This run has no verified source to download.")
         return source
+
+    def pull_request(self, run_id):
+        run = self._entry(run_id)[0]
+        if run["status"] != "verified":
+            raise WorkflowError(409, "Only a verified run has a pull request to download.")
+        case = self.cases.get(run["caseId"]) or next(
+            (entry for entry in self._local_cases() if entry["id"] == run["caseId"]), None)
+        if case is None:
+            raise WorkflowError(404, "Case not found.")
+        return pullrequest.render(run, case)
 
     def _entry(self, run_id):
         if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
@@ -162,6 +178,7 @@ class Workflow:
             observed = self.inspect_source(proposal["patched"])
             run["after"] = _after_checks(proposal["playbook"], proposal["baseline"], observed)
             run["witness"]["after"] = _witness(observed, [proposal["playbook"]])
+            run["screenReader"]["after"] = observed.get("outline")
             _event(run, "Chromium", "Rechecked the approved revision in a fresh, isolated browser.")
             if all(check["passed"] for check in run["after"]):
                 run["status"] = "verified"
@@ -169,6 +186,11 @@ class Workflow:
                 approved_source = proposal["patched"]
                 run["verifiedSourceSha256"] = _source_digest(approved_source)
                 _event(run, "Workspace", "Saved the verified HTML revision to the run's private workspace.")
+                run["upstream"] = upstream.audit(run["caseId"], run["diff"], self.upstream_fixes)
+                if run["upstream"]:
+                    found = run["upstream"]
+                    _event(run, "Audit", f'Compared the verified edit with Bootstrap\'s merged fix #{found["pr"]}: '
+                                         f'{found["matched"]} of {found["total"]} changed lines match.')
             else:
                 run["status"] = "failed"
                 run["decision"] = "Verification found a failed check. The local revision was discarded."
@@ -259,6 +281,30 @@ def _decide(run, case, source, changes, baseline, reproduced):
     run["decision"] = reason
     _event(run, "Guardrail", reason)
     return None
+
+
+_PLAYBOOK_NAMES = {"heading": "Level-one heading", "current": "Current-page state",
+                   "disabled": "Disabled state", "name": "Button names"}
+
+
+def _gate(run, changes, reproduced):
+    """Summarize the three independent signals that must agree before a proposal."""
+    top = run["rankings"][0] if run["rankings"] else None
+
+    def signal(found, detail):
+        return {"found": found, "labels": [_PLAYBOOK_NAMES.get(item, item) for item in found],
+                "detail": detail}
+
+    sie = [top["id"]] if top else []
+    return {
+        "sie": signal(sie, f'Top-ranked playbook, score {top["score"]:.4f}' if top else "No ranking available"),
+        "chromium": signal(reproduced or [], "Browser not available" if reproduced is None
+                           else "Defects reproduced in the rendered page" if reproduced
+                           else "No supported defect reproduced"),
+        "source": signal(sorted(changes), "Safe, bounded edits the markup allows" if changes
+                         else "No safe edit matches this markup"),
+        "agreed": run["status"] == "proposed",
+    }
 
 
 def _unified_diff(source, patched, label):

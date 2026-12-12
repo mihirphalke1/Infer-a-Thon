@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_ROOT = ROOT / "web"
 BODY_LIMIT = 16 * 1024
 IMPORT_LIMIT = 128 * 1024
-RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|proof|source))?\Z")
+RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|proof|source|pr))?\Z")
 ASSETS = {".html", ".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2"}
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -92,6 +92,11 @@ class Handler(BaseHTTPRequestHandler):
                 source = workflow.get_source(run_id)
                 self._respond(200, source.encode("utf-8"), "application/octet-stream",
                               filename=f"landmark-{run_id}.html")
+                return
+            if action == "pr":
+                markdown = workflow.pull_request(run_id)
+                self._respond(200, markdown.encode("utf-8"), "text/markdown; charset=utf-8",
+                              filename=f"landmark-{run_id}-pull-request.md")
                 return
             filename = f"landmark-{run_id}-proof.json" if action == "proof" else None
             self._json(200, workflow.get_run(run_id), filename=filename)

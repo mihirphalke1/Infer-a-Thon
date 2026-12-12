@@ -82,6 +82,7 @@ _DOM_INSPECTION = """({currentLinkSelector, disabledTabSelector}) => {
 }"""
 
 
+
 def inspect(source):
     """Inspect one source revision in a new Chromium process and offline context."""
     try:
@@ -158,4 +159,34 @@ def _read_semantics(page):
         "buttons": page.get_by_role("button").count(),
         "unnamed": page.get_by_role("button", name="", exact=True).count(),
     }
+    result["outline"] = _screen_reader_outline(page, result["current"])
     return result
+
+
+_OUTLINE_LINES = 80
+_OUTLINE_LINE_CHARS = 160
+
+
+def _screen_reader_outline(page, current):
+    """Chromium's accessibility snapshot of the page, as assistive technology reads it.
+
+    Playwright's snapshot omits aria-current, so the current-page state of the
+    inspected pagination link is added from the DOM observation above.
+    """
+    try:
+        lines = page.locator("body").aria_snapshot().splitlines()
+    except Exception:  # The outline is explanatory; its absence never changes a decision.
+        return None
+    link = current.get("link")
+    if current.get("isLink") and link and current.get("linkCurrent"):
+        target = f'- link "{link["text"]}"'
+        for index, line in enumerate(lines):
+            if line.strip().rstrip(":") == target:
+                suffix = ":" if line.endswith(":") else ""
+                lines[index] = f'{line.rstrip(":")} [current={current["linkCurrent"]}]{suffix}'
+                break
+    lines = [line for line in lines if not line.strip().startswith("- /")]
+    clipped = [line[:_OUTLINE_LINE_CHARS] for line in lines[:_OUTLINE_LINES]]
+    if len(lines) > _OUTLINE_LINES:
+        clipped.append(f"… {len(lines) - _OUTLINE_LINES} more lines")
+    return "\n".join(clipped)
