@@ -64,6 +64,33 @@ class _InertMarkup(HTMLParser):
             raise ValueError("Only the standard HTML doctype is supported.")
 
 
+MAX_PAGE_BYTES = 1024 * 1024
+_ACTIVE_TAGS = {"script", "iframe", "frame", "frameset", "object", "embed", "applet", "base", "portal"}
+_URL_ATTRIBUTES = {"href", "src", "action", "formaction", "poster", "srcset", "xlink:href"}
+
+
+class _PageMarkup(HTMLParser):
+    """A whole page to check. Styles and images are fine; anything that runs code is not."""
+
+    def __init__(self):
+        super().__init__()
+        self.tags = 0
+
+    def handle_starttag(self, tag, attrs):
+        self.tags += 1
+        if self.tags > 5000:
+            raise ValueError("The page is too large to check. Try a single page of at most 5,000 elements.")
+        if tag in _ACTIVE_TAGS:
+            raise ValueError(f"Remove the <{tag}> element. Landmark checks pages without running their code.")
+        if tag == "meta" and any(name == "http-equiv" for name, _ in attrs):
+            raise ValueError("Remove the http-equiv meta tag before checking the page.")
+        for name, value in attrs:
+            if name.startswith("on"):
+                raise ValueError(f"Remove the {name[:40]} event handler. Landmark checks pages without running their code.")
+            if name in _URL_ATTRIBUTES and re.match(r"\s*(javascript|vbscript|data):", value or "", re.IGNORECASE):
+                raise ValueError("Remove javascript: and data: links before checking the page.")
+
+
 def _required_text(payload, field, limit):
     value = payload.get(field)
     if not isinstance(value, str) or not value.strip() or len(value) > limit or _TEXT_CONTROL.search(value):
@@ -108,6 +135,39 @@ class Library:
         entry = {"id": "local-" + key[:24], "kind": "local", "title": title, "report": report,
                  "sourcePath": filename, "sourceRevision": sha256(html.encode()).hexdigest(),
                  "component": "Local HTML", "pr": None, "url": None, "html": html}
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)", (entry["id"], json.dumps(entry)))
+        return entry
+
+    def add_page(self, payload):
+        """Save a whole page to check without a bug report."""
+        if not isinstance(payload, dict) or set(payload) != {"title", "filename", "html"}:
+            raise ValueError("Supply a title, a filename and the page's HTML.")
+        title = _required_text(payload, "title", 120)
+        filename = _required_text(payload, "filename", 120)
+        if not re.fullmatch(r"[\w][\w .-]*\.html?", filename, re.IGNORECASE):
+            raise ValueError("Use an .html or .htm file with a plain filename.")
+        html = payload["html"]
+        if not isinstance(html, str) or not html.strip() or len(html.encode("utf-8")) > MAX_PAGE_BYTES:
+            raise ValueError("Paste or select a page of at most 1 MB.")
+        parser = _PageMarkup()
+        try:
+            parser.feed(html)
+            parser.close()
+        except AssertionError as exc:
+            raise ValueError("Select a well-formed HTML page.") from exc
+        if not parser.tags:
+            raise ValueError("The page must contain HTML elements.")
+        report = "Landmark checked this page on its own, without a bug report."
+        key = sha256(json.dumps(["page", title, filename, html]).encode()).hexdigest()
+        entry = {"id": "page-" + key[:24], "kind": "page", "title": title, "report": report,
+                 "sourcePath": filename, "sourceRevision": sha256(html.encode()).hexdigest(),
+                 "component": "Your page", "pr": None, "url": None, "html": html}
+        # A copy made by scripts/snapshot_page.py names the page it came from in its first comment.
+        origin = re.match(r"\s*(?:<!doctype html>\s*)?<!-- Static copy of (https?://[^\s,<>\"]+), saved (\d{4}-\d{2}-\d{2})",
+                          html[:1000], re.IGNORECASE)
+        if origin:
+            entry["savedFrom"], entry["savedOn"] = origin.group(1), origin.group(2)
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("INSERT OR IGNORE INTO cases VALUES (?, ?)", (entry["id"], json.dumps(entry)))
         return entry

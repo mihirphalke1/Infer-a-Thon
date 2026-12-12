@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_ROOT = ROOT / "web"
 BODY_LIMIT = 16 * 1024
 IMPORT_LIMIT = 128 * 1024
-RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|proof|source|pr))?\Z")
+PAGE_LIMIT = 2 * 1024 * 1024
+RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|proof|source|pr|report))?\Z")
 ASSETS = {".html", ".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2"}
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -93,6 +94,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._respond(200, source.encode("utf-8"), "application/octet-stream",
                               filename=f"landmark-{run_id}.html")
                 return
+            if action == "report":
+                markdown = workflow.report(run_id)
+                self._respond(200, markdown.encode("utf-8"), "text/markdown; charset=utf-8",
+                              filename=f"landmark-{run_id}-report.md")
+                return
             if action == "pr":
                 markdown = workflow.pull_request(run_id)
                 self._respond(200, markdown.encode("utf-8"), "text/markdown; charset=utf-8",
@@ -118,6 +124,20 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 raise WorkflowError(400, str(exc)) from exc
             self._json(201, case)
+            return
+        if path == "/api/pages":
+            body = self._body(PAGE_LIMIT)
+            try:
+                case = workflow.library.add_page(body)
+            except ValueError as exc:
+                raise WorkflowError(400, str(exc)) from exc
+            self._json(201, {"case": case, "run": workflow.scan_page(case["id"])})
+            return
+        if path == "/api/scans":
+            body = self._body(BODY_LIMIT)
+            if set(body) != {"caseId"}:
+                raise WorkflowError(400, "Provide a case ID.")
+            self._json(201, workflow.scan_page(body["caseId"]))
             return
         if path == "/api/runs":
             body = self._body(BODY_LIMIT)

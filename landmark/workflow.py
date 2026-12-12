@@ -11,7 +11,7 @@ import re
 from time import monotonic
 from uuid import uuid4
 
-from . import pullrequest, upstream
+from . import pullrequest, scan, upstream
 from .browser import BrowserUnavailable, inspect
 from .repairs import propose_repairs
 
@@ -22,6 +22,7 @@ _RUN_ID = re.compile(r"[a-f0-9]{32}\Z")
 _PLAYBOOKS = {"heading", "current", "disabled", "name"}
 MAX_REPORT_BYTES = 4000
 MAX_SOURCE_BYTES = 128_000
+MAX_PAGE_SOURCE_BYTES = 1024 * 1024  # whole pages checked without a bug report
 
 
 class WorkflowError(ValueError):
@@ -131,6 +132,59 @@ class Workflow:
         self.store.insert(run, proposal)
         return run
 
+    def scan_page(self, case_id):
+        """Check a whole page without a bug report and propose every safe fix at once."""
+        case = self._case(case_id)
+        source = case["html"]
+        if not _bounded_text(source, MAX_PAGE_SOURCE_BYTES):
+            raise WorkflowError(400, f"Provide HTML of 1 to {MAX_PAGE_SOURCE_BYTES} UTF-8 bytes.")
+        started = monotonic()
+        run = _new_run(case, case["report"], source)
+        run["mode"] = "scan"
+        _event(run, "Source", f"Read {len(source.encode('utf-8')):,} bytes of local HTML.")
+        proposal = None
+        try:
+            baseline = self.inspect_source(source)
+        except BrowserUnavailable as exc:
+            run["status"] = "failed"
+            run["decision"] = str(exc)
+            _event(run, "Chromium", str(exc))
+        else:
+            reproduced = _reproduced_defects(baseline)
+            findings, patched, details = scan.plan(source, baseline, reproduced)
+            run["findings"] = findings
+            run["before"] = scan.before_checks(findings)
+            run["screenReader"]["before"] = baseline.get("outline")
+            fixable = sum("fix" in finding for finding in findings)
+            _event(run, "Chromium", f"Checked the whole page and found {len(findings)} problem"
+                                    f"{'s' if len(findings) != 1 else ''}, {fixable} with a safe fix.")
+            if patched is not None:
+                proposal = {"playbook": "scan", "original": source, "patched": patched,
+                            "baseline": baseline, "scan": details}
+                run["status"] = "proposed"
+                run["decision"] = "Landmark wrote safe fixes for the problems it can fix. Review them before anything is applied."
+                run["diff"] = _unified_diff(source, patched, case["sourcePath"])
+                run["digest"] = _proposal_digest(run, proposal)
+                _event(run, "Diff", f"Prepared {fixable} fix{'es' if fixable != 1 else ''} and the approval digest.")
+            elif findings:
+                run["decision"] = "Every problem found needs a person's judgment. Nothing was changed."
+                _event(run, "Guardrail", run["decision"])
+            else:
+                run["status"] = "clean"
+                run["decision"] = "Landmark found none of the problems it checks for."
+        run["elapsedMs"] = _milliseconds(started)
+        self.store.insert(run, proposal)
+        return run
+
+    def _case(self, case_id):
+        if not isinstance(case_id, str) or not _ID.fullmatch(case_id):
+            raise WorkflowError(404, "Case not found.")
+        case = self.cases.get(case_id) or next(
+            (entry for entry in self._local_cases() if entry["id"] == case_id), None)
+        if case is None:
+            raise WorkflowError(404, "Case not found.")
+        return case
+
     def get_run(self, run_id):
         return self._entry(run_id)[0]
 
@@ -150,6 +204,17 @@ class Workflow:
         if case is None:
             raise WorkflowError(404, "Case not found.")
         return pullrequest.render(run, case)
+
+    def report(self, run_id):
+        """A page check that changed nothing still produces a report a person can act on."""
+        run = self._entry(run_id)[0]
+        if run.get("mode") != "scan" or run["status"] not in ("blocked", "clean"):
+            raise WorkflowError(409, "Only a page check that changed nothing has a report to download.")
+        case = self.cases.get(run["caseId"]) or next(
+            (entry for entry in self._local_cases() if entry["id"] == run["caseId"]), None)
+        if case is None:
+            raise WorkflowError(404, "Case not found.")
+        return pullrequest.render_report(run, case)
 
     def _entry(self, run_id):
         if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
@@ -176,8 +241,13 @@ class Workflow:
         approved_source = None
         try:
             observed = self.inspect_source(proposal["patched"])
-            run["after"] = _after_checks(proposal["playbook"], proposal["baseline"], observed)
-            run["witness"]["after"] = _witness(observed, [proposal["playbook"]])
+            if proposal["playbook"] == "scan":
+                remaining, _, _ = scan.plan(proposal["patched"], observed, _reproduced_defects(observed))
+                run["after"] = scan.verify(proposal, proposal["baseline"], observed, remaining, _verify_playbook)
+                run["findingsAfter"] = remaining
+            else:
+                run["after"] = _after_checks(proposal["playbook"], proposal["baseline"], observed)
+                run["witness"]["after"] = _witness(observed, [proposal["playbook"]])
             run["screenReader"]["after"] = observed.get("outline")
             _event(run, "Chromium", "Rechecked the approved revision in a fresh, isolated browser.")
             if all(check["passed"] for check in run["after"]):
@@ -204,6 +274,25 @@ class Workflow:
         if self.store.publish(run, approved_source):
             return run
         return self.get_run(run_id)
+
+
+def _new_run(case, report, source):
+    return {
+        "id": uuid4().hex, "caseId": case["id"], "report": report, "createdAt": _timestamp(),
+        "status": "blocked", "engine": "unavailable", "model": None, "rankings": [],
+        "decision": "", "diff": None, "digest": None, "before": [], "after": [],
+        "events": [], "elapsedMs": 0, "precedents": None,
+        "source": {"path": case["sourcePath"], "revision": case.get("sourceRevision"),
+                   "prUrl": case.get("url"), "inputSha256": _source_digest(source)},
+        "verifiedSourceSha256": None,
+        "witness": {"before": {}, "after": None},
+        "gate": None, "screenReader": {"before": None, "after": None}, "upstream": None,
+    }
+
+
+def _verify_playbook(playbook, before, after):
+    verify = {"heading": _verify_heading, "current": _verify_current, "disabled": _verify_disabled}[playbook]
+    return verify(before[playbook], after[playbook])
 
 
 def _bounded_text(value, limit):

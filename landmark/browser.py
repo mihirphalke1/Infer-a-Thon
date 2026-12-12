@@ -83,6 +83,119 @@ _DOM_INSPECTION = """({currentLinkSelector, disabledTabSelector}) => {
 
 
 
+# A whole-page audit for "Check my page": the common failures WebAIM finds on most homepages.
+# Each item keeps its index among all elements of its kind, so before and after compare stably.
+AUDIT = """() => {
+    const text = element => element.textContent.replace(/\\s+/g, ' ').trim();
+    const visible = element => element.getClientRects().length > 0 &&
+        getComputedStyle(element).visibility === 'visible';
+    const snippet = element => {
+        const tag = element.outerHTML;
+        const end = tag.indexOf('>');
+        return (end === -1 ? tag : tag.slice(0, end + 1)).slice(0, 160);
+    };
+    const named = element => ['aria-label', 'aria-labelledby', 'title']
+        .some(name => (element.getAttribute(name) || '').trim());
+    const fields = [...document.querySelectorAll('input, select, textarea')]
+        .map((element, index) => ({element, index}))
+        .filter(({element}) => !['hidden', 'submit', 'reset', 'button', 'image']
+            .includes((element.getAttribute('type') || 'text').toLowerCase()) && visible(element))
+        .map(({element, index}) => ({
+            index, tag: element.localName, type: element.type, id: element.id,
+            name: element.getAttribute('name'), placeholder: element.getAttribute('placeholder'),
+            label: [...(element.labels || [])].map(text).join(' ').trim(), named: named(element),
+            snippet: snippet(element),
+        }));
+    const images = [...document.querySelectorAll('img')]
+        .map((element, index) => ({element, index}))
+        .filter(({element}) => !element.hasAttribute('alt') && !named(element)
+            && element.getAttribute('role') !== 'presentation' && element.getAttribute('aria-hidden') !== 'true')
+        .map(({element, index}) => ({index, snippet: snippet(element)}));
+    const links = [...document.querySelectorAll('a[href]')]
+        .map((element, index) => ({element, index}))
+        .filter(({element}) => visible(element) && !text(element) && !named(element)
+            && ![...element.querySelectorAll('img[alt]')].some(image => image.alt.trim())
+            && ![...element.querySelectorAll('[aria-label], [title]')].some(named)
+            && ![...element.querySelectorAll('svg title')].some(title => title.textContent.trim()))
+        .map(({element, index}) => ({index, snippet: snippet(element)}));
+    const parse = value => {
+        const match = value.match(/rgba?\\(([^)]+)\\)/);
+        if (!match) return null;
+        const parts = match[1].split(/[\\s,\\/]+/).filter(Boolean).map(Number);
+        return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
+    };
+    const luminance = ({r, g, b}) => {
+        const channel = value => {
+            value /= 255;
+            return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    };
+    const backdrop = element => {
+        for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.backgroundImage !== 'none') return null;
+            const color = parse(style.backgroundColor);
+            if (color && color.a >= 1) return color;
+            if (color && color.a > 0) return null;
+        }
+        return {r: 255, g: 255, b: 255, a: 1};
+    };
+    // What is actually painted under the text: the first solid background among the elements
+    // stacked at the text's centre, skipping the text's own element and its children. This
+    // catches backgrounds drawn by a positioned layer that is not an ancestor of the text.
+    const paintedBackdrop = element => {
+        element.scrollIntoView({block: 'center', inline: 'center'});
+        const box = element.getBoundingClientRect();
+        const stack = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        for (const node of stack) {
+            if (node === element || element.contains(node)) continue;
+            const style = getComputedStyle(node);
+            if (style.backgroundImage !== 'none') return null;
+            const color = parse(style.backgroundColor);
+            if (color && color.a >= 1) return color;
+            if (color && color.a > 0) return null;
+        }
+        return stack.length ? {r: 255, g: 255, b: 255, a: 1} : null;
+    };
+    const ratioOf = (foreground, background) => {
+        const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return (light + 0.05) / (dark + 0.05);
+    };
+    const contrast = [];
+    const all = document.body ? [...document.body.querySelectorAll('*')] : [];
+    for (const [index, element] of all.entries()) {
+        if (contrast.length >= 12 || ['script', 'style', 'svg'].includes(element.localName) || !visible(element)) continue;
+        const own = [...element.childNodes].filter(node => node.nodeType === 3)
+            .map(node => node.textContent).join('').replace(/\\s+/g, ' ').trim();
+        if (!own) continue;
+        const style = getComputedStyle(element);
+        const box = element.getBoundingClientRect();
+        // Text kept only for screen readers (pushed off screen, clipped or shrunk) has no color to judge.
+        if (Math.abs(parseFloat(style.textIndent)) >= 999 || parseFloat(style.fontSize) < 2 || box.width <= 1 || box.height <= 1
+            || /inset\(50%|inset\(100%/.test(style.clipPath) || /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(style.clip)) continue;
+        const foreground = parse(style.color);
+        const background = backdrop(element);
+        if (!foreground || !background || foreground.a < 1) continue;
+        const size = parseFloat(style.fontSize);
+        const large = size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66);
+        const needed = large ? 3 : 4.5;
+        let ratio = ratioOf(foreground, background);
+        if (ratio < needed) {
+            // Confirm against what is really painted behind the text before reporting it.
+            const painted = paintedBackdrop(element);
+            if (!painted) continue;
+            ratio = ratioOf(foreground, painted);
+        }
+        if (ratio < needed) contrast.push({index, text: own.slice(0, 80), ratio: Math.floor(ratio * 100) / 100,
+                                           needed, snippet: snippet(element)});
+    }
+    window.scrollTo(0, 0);
+    return {fields, images: images.slice(0, 20), links: links.slice(0, 20), contrast,
+            lang: (document.documentElement.getAttribute('lang') || '').trim()};
+}"""
+
+
 def inspect(source):
     """Inspect one source revision in a new Chromium process and offline context."""
     try:
@@ -160,6 +273,7 @@ def _read_semantics(page):
         "unnamed": page.get_by_role("button", name="", exact=True).count(),
     }
     result["outline"] = _screen_reader_outline(page, result["current"])
+    result["audit"] = page.evaluate(AUDIT)
     return result
 
 
