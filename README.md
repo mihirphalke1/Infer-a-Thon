@@ -75,7 +75,12 @@ In any live mode, a failed SIE call results in an abstention. Landmark never sub
 | Measured number | On 67 real issues, SIE retrieval scored 68.7% Recall@1 self-hosted and 70.1% on Serverless, against 56.7% for BM25. Playbook selection scored 8/8 in both modes, against 6/8 for word overlap. |
 | Unsafe or uncertain case | Unnamed toolbar buttons with unknown intent produce an abstention with zero edits. When SIE's top-ranked playbook disagrees with what Chromium observed, Landmark withholds the patch. |
 
-**Closest existing tools.** Axe DevTools and Accessibility Insights detect defects but don't propose verified edits. GitHub Copilot Autofix proposes code edits but doesn't reproduce the defect in a browser or re-verify the edit after approval. Landmark ties a reproduced defect, an SIE-selected playbook, the upstream precedent, an approved diff and a fresh browser recheck into a single record.
+**Closest existing tools.** [Deque's Axe MCP Server](https://www.deque.com/axe/mcp-server/) lets a coding agent scan a page in a real browser, write a fix, and rescan it. [GitHub's accessibility scanner](https://github.com/github/accessibility-scanner) (beta) files issues and assigns them to Copilot, which opens fix pull requests; its README notes that it can't guarantee fully accessible suggestions. [TestParty](https://testparty.ai/) delivers source-code fixes as pull requests, written by experts with help from automation. In all three, a general-purpose agent or a person writes the change. Landmark works differently in four ways:
+
+- **It refuses unless three checks agree.** SIE's ranking, the defect Chromium observed and the source structure must all point to the same fix. If any one disagrees, no edit is proposed. A misleading report fools SIE but not the other two, so Landmark withholds the patch.
+- **Edits come from fixed playbooks, not generated code.** SIE only chooses which playbook applies. The playbook produces the exact diff, so a prompt can't steer it into an arbitrary edit.
+- **Approval is bound to the exact diff.** The reviewer approves a digest of the change; any other change needs a new approval. Over MCP, an agent can propose but not approve unless the server is started with `--allow-approve`.
+- **It is scored against known answers.** The three cases replay bugs Bootstrap's maintainers already fixed, and Landmark's verified edits match the merged fixes. Precedent search is scored against 67 real issue-to-fix links that GitHub recorded, not against labels we wrote.
 
 ## Live SIE
 
@@ -99,9 +104,9 @@ Open the workbench and check for **Live SIE**. In the recorded demo at **0:38**,
 
 SIE serves both models on CPU. To use SIE Serverless instead, skip the SIE install and run `SIE_API_KEY=<your key> make dev`. The header chip then reads **Live SIE Serverless**. SIE reranks four playbooks with `cross-encoder/ms-marco-MiniLM-L-6-v2` self-hosted, or `Qwen/Qwen3-Reranker-0.6B` on Serverless. Its top-ranked playbook must agree with one reproduced browser defect and a matching source pattern. Missing or invalid inference, a tie, conflicting evidence, or uncertain control intent stops the proposal. A configured live endpoint that fails results in an abstention for a reproduced issue. [SIE project](https://github.com/superlinked/sie) · [Runtime and model details](evidence/sie/README.md)
 
-1. Select **Missing checkout heading** and choose **Analyze case**. Inspect the failed level-one heading check, SIE ranking, and proposed HTML diff. **Upstream precedents** lists the closest upstream pull request first: #40619, the fix Bootstrap merged for this issue.
+1. Select **Missing checkout heading** and choose **Find and fix this bug**. Inspect the failed level-one heading check, SIE ranking, and proposed HTML diff. **Upstream precedents** lists the closest upstream pull request first: #40619, the fix Bootstrap merged for this issue.
 2. Choose **Approve & verify** to authorize that exact proposal. Landmark compares a digest bound to the run and runs fresh Chromium checks on the proposed HTML. A passing result makes the private copy available as **Download repaired HTML**.
-3. Choose **Export JSON** for the run record. Expand **Tool activity** for the timestamped actions. **History** reopens earlier runs.
+3. Open **See the technical details** and choose **Download the evidence (.json)** for the run record. Expand **Tool activity** for the timestamped actions. **History** reopens earlier runs.
 4. Repeat for pagination and navigation. Analyze **Unnamed icon buttons** to see an abstention with no proposal or approval control. [Demo script](submission/demo-script.md)
 
 ### Use Landmark from another agent (MCP)
@@ -124,7 +129,7 @@ After app setup, running `make dev` with `LANDMARK_SIE_URL` unset opens **Record
 
 ## Supported inputs and edits
 
-**Add case** accepts a title, a short report, and inert UTF-8 `.html` or `.htm` up to 48 KiB. Use an isolated excerpt containing one supported defect. Imports accept allowlisted elements and attributes, same-document fragment links, and limited static typography CSS. Scripts, remote resources, and full sites are outside this input format. Live SIE can rerank a new report. A recording can be used for an exact report match, with the imported HTML checked separately.
+**Check my own page** accepts a whole static page (pasted, chosen as a file, or one of the bundled samples) of up to 1 MB. Scripts, frames, event handlers and `javascript:`/`data:` links are refused. The `/api/cases` endpoint still accepts a title, a short report and an inert HTML excerpt up to 48 KiB for scripted use; the web page no longer shows an **Add case** button.
 
 Landmark can promote a form title to a level-one heading, move the current-page marker to its pagination link, or expose a disabled tab's semantic state. Unnamed controls with uncertain intent are held for human review. Landmark reads the excerpt, renders it in isolated Chromium, ranks repair playbooks, and generates a bounded HTML diff. Durable writes are scoped to its private local data directory, `.landmark` by default. Use `LANDMARK_DATA_DIR` to put a rehearsal in a separate directory. The reviewer approves a specific diff before Landmark verifies and saves the resulting HTML. Upstream files and shared branches are outside the write scope.
 
