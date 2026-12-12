@@ -1,0 +1,305 @@
+{
+ "ranAt": "2026-12-12T20:58:19Z",
+ "seconds": 36.7,
+ "chromium": "145.0.7632.6",
+ "axe": "4.10.3",
+ "finding": {
+  "cases": 120,
+  "skippedScripts": 3,
+  "landmark": {
+   "found": 41,
+   "broken": 44,
+   "falseAlarms": 0,
+   "fine": 76
+  },
+  "axe": {
+   "found": 41,
+   "broken": 44,
+   "falseAlarms": 0,
+   "fine": 76
+  },
+  "rules": [
+   {
+    "rule": "e086e5",
+    "name": "Form field has non-empty accessible name",
+    "kind": "label",
+    "landmark": {
+     "found": 7,
+     "broken": 7,
+     "falseAlarms": 0,
+     "fine": 10
+    },
+    "axe": {
+     "found": 7,
+     "broken": 7,
+     "falseAlarms": 0,
+     "fine": 10
+    }
+   },
+   {
+    "rule": "23a2a8",
+    "name": "Image has non-empty accessible name",
+    "kind": "image",
+    "landmark": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 13
+    },
+    "axe": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 13
+    }
+   },
+   {
+    "rule": "c487ae",
+    "name": "Link has non-empty accessible name",
+    "kind": "link",
+    "landmark": {
+     "found": 11,
+     "broken": 11,
+     "falseAlarms": 0,
+     "fine": 16
+    },
+    "axe": {
+     "found": 11,
+     "broken": 11,
+     "falseAlarms": 0,
+     "fine": 16
+    }
+   },
+   {
+    "rule": "97a4e1",
+    "name": "Button has non-empty accessible name",
+    "kind": "button",
+    "landmark": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 12
+    },
+    "axe": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 12
+    }
+   },
+   {
+    "rule": "b5c3f8",
+    "name": "HTML page has lang attribute",
+    "kind": "lang",
+    "landmark": {
+     "found": 4,
+     "broken": 4,
+     "falseAlarms": 0,
+     "fine": 1
+    },
+    "axe": {
+     "found": 4,
+     "broken": 4,
+     "falseAlarms": 0,
+     "fine": 1
+    }
+   },
+   {
+    "rule": "afw4f7",
+    "name": "Text has minimum contrast",
+    "kind": "contrast",
+    "landmark": {
+     "found": 4,
+     "broken": 7,
+     "falseAlarms": 0,
+     "fine": 19
+    },
+    "axe": {
+     "found": 4,
+     "broken": 7,
+     "falseAlarms": 0,
+     "fine": 19
+    }
+   },
+   {
+    "rule": "2779a5",
+    "name": "HTML page has non-empty title",
+    "kind": "title",
+    "landmark": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 5
+    },
+    "axe": {
+     "found": 5,
+     "broken": 5,
+     "falseAlarms": 0,
+     "fine": 5
+    }
+   }
+  ],
+  "misses": [
+   {
+    "ruleName": "Text has minimum contrast",
+    "title": "Failed Example 2",
+    "expected": "failed",
+    "landmark": false,
+    "axe": false,
+    "url": "https://act-rules.github.io/testcases/afw4f7/76cfbf9680b3ecc83029d8eefc6e037bd5075fab.html"
+   },
+   {
+    "ruleName": "Text has minimum contrast",
+    "title": "Failed Example 3",
+    "expected": "failed",
+    "landmark": false,
+    "axe": false,
+    "url": "https://act-rules.github.io/testcases/afw4f7/11ec274fc1fdac1792436368e7ad1b25bfa50370.html"
+   },
+   {
+    "ruleName": "Text has minimum contrast",
+    "title": "Failed Example 7",
+    "expected": "failed",
+    "landmark": false,
+    "axe": false,
+    "url": "https://act-rules.github.io/testcases/afw4f7/e1094dcd0697b11e6228556c7c4da9703786e3d2.html"
+   }
+  ]
+ },
+ "fixing": {
+  "pages": [
+   {
+    "page": "checkout",
+    "broken": 18,
+    "right": 17,
+    "wrong": 0,
+    "leftToPerson": 1,
+    "nothingElseBroke": true,
+    "axeBefore": 20,
+    "axeAfter": 6,
+    "seconds": 0.08
+   },
+   {
+    "page": "checks-radios",
+    "broken": 47,
+    "right": 47,
+    "wrong": 0,
+    "leftToPerson": 0,
+    "nothingElseBroke": true,
+    "axeBefore": 82,
+    "axeAfter": 21,
+    "seconds": 0.19
+   },
+   {
+    "page": "floating-labels",
+    "broken": 15,
+    "right": 15,
+    "wrong": 0,
+    "leftToPerson": 0,
+    "nothingElseBroke": true,
+    "axeBefore": 20,
+    "axeAfter": 17,
+    "seconds": 0.14
+   },
+   {
+    "page": "form-layout",
+    "broken": 30,
+    "right": 22,
+    "wrong": 0,
+    "leftToPerson": 8,
+    "nothingElseBroke": true,
+    "axeBefore": 32,
+    "axeAfter": 15,
+    "seconds": 0.18
+   },
+   {
+    "page": "input-group",
+    "broken": 5,
+    "right": 4,
+    "wrong": 0,
+    "leftToPerson": 1,
+    "nothingElseBroke": true,
+    "axeBefore": 21,
+    "axeAfter": 17,
+    "seconds": 0.18
+   },
+   {
+    "page": "validation",
+    "broken": 31,
+    "right": 27,
+    "wrong": 0,
+    "leftToPerson": 4,
+    "nothingElseBroke": true,
+    "axeBefore": 50,
+    "axeAfter": 24,
+    "seconds": 0.21
+   }
+  ],
+  "broken": 146,
+  "right": 132,
+  "wrong": 0,
+  "leftToPerson": 14,
+  "nothingElseBroke": 6,
+  "medianSeconds": 0.18
+ },
+ "holding": {
+  "traps": [
+   {
+    "name": "One label between two text fields",
+    "heldBack": true
+   },
+   {
+    "name": "Two labels around one field",
+    "heldBack": true
+   },
+   {
+    "name": "Two labels before one field",
+    "heldBack": true
+   },
+   {
+    "name": "Text between the label and the field",
+    "heldBack": true
+   },
+   {
+    "name": "Another element between them",
+    "heldBack": true
+   },
+   {
+    "name": "Label and field in different boxes",
+    "heldBack": true
+   },
+   {
+    "name": "Label already used by another field",
+    "heldBack": true
+   },
+   {
+    "name": "Empty label",
+    "heldBack": true
+   },
+   {
+    "name": "Radio group with a label missing in the middle",
+    "heldBack": true
+   },
+   {
+    "name": "Group title written as a label",
+    "heldBack": true
+   },
+   {
+    "name": "Only hint text",
+    "heldBack": true
+   },
+   {
+    "name": "Label before a button, not a field",
+    "heldBack": true
+   }
+  ],
+  "heldBack": 12,
+  "total": 12
+ },
+ "colors": {
+  "tried": 20,
+  "passed": 20,
+  "axeBefore": 20,
+  "axeAfter": 0
+ }
+}
