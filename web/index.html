@@ -27,6 +27,7 @@
           <a href="#problem" data-tab="problem"><span class="stop-dot" aria-hidden="true"></span>Problem</a>
           <a href="#how" data-tab="how"><span class="stop-dot" aria-hidden="true"></span>How it works</a>
           <a href="#demo" data-tab="demo"><span class="stop-dot" aria-hidden="true"></span>Try it live</a>
+          <a href="#metrics" data-tab="metrics"><span class="stop-dot" aria-hidden="true"></span>Metrics</a>
           <a href="#proof" data-tab="proof"><span class="stop-dot" aria-hidden="true"></span>Does it work?</a>
           <a href="#impact" data-tab="impact"><span class="stop-dot" aria-hidden="true"></span>Why it matters</a>
         </nav>
@@ -171,9 +172,9 @@
               <li data-tone="clay"><h3>The page has no main title</h3><p>Screen-reader users jump to the main heading to learn what a page is about. Landmark turns the visible title into that heading, without changing how it looks.</p></li>
               <li data-tone="sage"><h3>The current page isn’t announced</h3><p>In a row of page numbers, the current page is often shown only with color. Landmark marks it so it’s read out as the current page.</p></li>
               <li data-tone="forest"><h3>A disabled link sounds clickable</h3><p>A greyed-out link can still sound available. Landmark marks it as disabled, so nobody tries to use it.</p></li>
-              <li data-tone="sun"><h3>A button has no name</h3><p>An icon button can be read as just “button”. Only a person knows what it does, so Landmark asks instead of guessing.</p></li>
+              <li data-tone="sun"><h3>A button has no name</h3><p>An icon button can be read as just “button”. Only a person knows what it does, so Landmark suggests a name and you confirm it.</p></li>
               <li data-tone="sage"><h3>A form field has no name</h3><p>A label that isn’t connected to its field leaves a screen reader saying just “edit text”. Landmark connects the visible label, so the field is read with its name.</p></li>
-              <li data-tone="clay"><h3>Check a whole page, no bug report needed</h3><p>Paste a page and Landmark finds the problems itself. It fixes the safe ones and lists the rest, like missing image descriptions or hard-to-read colors, for a person.</p></li>
+              <li data-tone="clay"><h3>Check a whole page, no bug report needed</h3><p>Paste a page or a web address and Landmark finds the problems itself. It fixes the safe ones and recommends a fix for the rest, like missing image descriptions or hard-to-read colors.</p></li>
             </ul>
           </section>
 
@@ -182,12 +183,13 @@
             <p class="section-lead">Every check comes from the <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a>, written by the W3C. Laws point to the same rules: the <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" target="_blank" rel="noopener noreferrer">US Justice Department’s 2024 ADA rule</a> for public bodies and the <a href="https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/union-equality-strategy-rights-persons-disabilities-2021-2030/european-accessibility-act_en" target="_blank" rel="noopener noreferrer">European Accessibility Act</a> both rely on WCAG 2.1 Level AA, which WCAG 2.2 builds on.</p>
             <ul class="rules-list">
               <li><span class="rule-check">A form field has no name</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" target="_blank" rel="noopener noreferrer">1.3.1 Info and Relationships</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a></span><span class="rule-level">Level A</span><span class="rule-action">Fixes it when the visible label is written right next to the field</span></li>
-              <li><span class="rule-check">A field has only a placeholder</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" target="_blank" rel="noopener noreferrer">3.3.2 Labels or Instructions</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person to write a label</span></li>
-              <li><span class="rule-check">An image has no description</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" target="_blank" rel="noopener noreferrer">1.1.1 Non-text Content</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
-              <li><span class="rule-check">A link or button has no name</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html" target="_blank" rel="noopener noreferrer">2.4.4 Link Purpose (In Context)</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
-              <li><span class="rule-check">Text is hard to read</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">1.4.3 Contrast (Minimum)</a></span><span class="rule-level">Level AA</span><span class="rule-action">Asks a person to choose colors</span></li>
-              <li><span class="rule-check">The page language isn’t set</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html" target="_blank" rel="noopener noreferrer">3.1.1 Language of Page</a></span><span class="rule-level">Level A</span><span class="rule-action">Asks a person</span></li>
-              <li><span class="rule-check">The page has no main title</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" target="_blank" rel="noopener noreferrer">1.3.1 Info and Relationships</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html" target="_blank" rel="noopener noreferrer">2.4.6 Headings and Labels</a></span><span class="rule-level">Level A, AA</span><span class="rule-action">Fixes it when the visible title is the page’s only heading before its forms</span></li>
+              <li><span class="rule-check">A field has only a placeholder</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" target="_blank" rel="noopener noreferrer">3.3.2 Labels or Instructions</a></span><span class="rule-level">Level A</span><span class="rule-action">Suggests a name for you to confirm</span></li>
+              <li><span class="rule-check">An image has no description</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" target="_blank" rel="noopener noreferrer">1.1.1 Non-text Content</a></span><span class="rule-level">Level A</span><span class="rule-action">Suggests a description from the caption or file name</span></li>
+              <li><span class="rule-check">A link or button has no name</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html" target="_blank" rel="noopener noreferrer">2.4.4 Link Purpose (In Context)</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a></span><span class="rule-level">Level A</span><span class="rule-action">Suggests a name from its icon, tooltip or address</span></li>
+              <li><span class="rule-check">Text is hard to read</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">1.4.3 Contrast (Minimum)</a></span><span class="rule-level">Level AA</span><span class="rule-action">Suggests the closest color that passes</span></li>
+              <li><span class="rule-check">The page language isn’t set</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html" target="_blank" rel="noopener noreferrer">3.1.1 Language of Page</a></span><span class="rule-level">Level A</span><span class="rule-action">Suggests the language of the text</span></li>
+              <li><span class="rule-check">The page has no title</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html" target="_blank" rel="noopener noreferrer">2.4.2 Page Titled</a></span><span class="rule-level">Level A</span><span class="rule-action">Suggests the page’s own heading</span></li>
+              <li><span class="rule-check">The page has no main heading</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" target="_blank" rel="noopener noreferrer">1.3.1 Info and Relationships</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html" target="_blank" rel="noopener noreferrer">2.4.6 Headings and Labels</a></span><span class="rule-level">Good practice</span><span class="rule-action">Fixes it when the visible title is the page’s only heading before its forms</span></li>
               <li><span class="rule-check">The current page or a disabled link isn’t announced</span><span class="rule-ref"><a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" target="_blank" rel="noopener noreferrer">4.1.2 Name, Role, Value</a>, using <a href="https://www.w3.org/TR/wai-aria-1.2/" target="_blank" rel="noopener noreferrer">WAI-ARIA</a> states</span><span class="rule-level">Level A</span><span class="rule-action">Fixes it in the Bootstrap pattern it was proven on</span></li>
             </ul>
             <p class="rules-note">WCAG doesn’t name a main heading as a rule of its own; a single main title is the common way to meet 1.3.1 and 2.4.6, and it’s how screen-reader users find what a page is about. Landmark checks a focused set of rules, not all of WCAG. See the full <a href="https://www.w3.org/WAI/WCAG22/quickref/" target="_blank" rel="noopener noreferrer">WCAG 2.2 quick reference</a>.</p>
@@ -209,7 +211,7 @@
         <div class="page demo-head">
           <div>
             <h1 id="demo-title" class="demo-title" tabindex="-1">Try it live</h1>
-            <p class="demo-guide">Pick a bug and press <strong>Find and fix this bug</strong>, or choose <strong>Check my own page</strong> to let Landmark find the problems itself. It explains each step in plain words and changes nothing until you approve.</p>
+            <p class="demo-guide">Pick a bug and press <strong>Find and fix this bug</strong>, or choose <strong>Check a page or website</strong> to let Landmark find the problems itself. It explains each step in plain words and changes nothing until you approve.</p>
           </div>
           <ol class="workflow-steps" id="workflow-steps" aria-label="Progress of the selected case">
             <li><span class="step-icon" aria-hidden="true">1</span><span><strong>Find the bug</strong><small>The browser reproduces it</small></span></li>
@@ -230,6 +232,20 @@
           <div class="loading-surface"><p>Loading the case library…</p></div>
         </section>
       </div>
+      </section>
+
+      <section class="tab-panel story" data-tab="metrics" aria-labelledby="metrics-title" hidden>
+        <div class="page story-inner">
+          <h1 id="metrics-title" class="story-title" tabindex="-1">Measured against answers we didn’t write.</h1>
+          <p class="story-lead">W3C publishes test pages that say what is broken and what isn’t. Bootstrap’s pages show what each field is really called. Landmark is scored against both, next to axe, the checker most teams use.</p>
+          <div id="metrics-body"><p class="muted">Loading the results…</p></div>
+          <details class="measure metric-method">
+            <summary>How we measured this</summary>
+            <p>Finding: 120 W3C ACT Rules test cases for the seven rules Landmark covers. Three more need the page’s own scripts, which Landmark never runs, so they are left out. Our first run found 33 of 44 problems with 5 false alarms. We used those mistakes to improve the checks, so read today’s score as “passes W3C’s tests”, not as a prediction for every website. The problems it still misses are text over gradients and photos.</p>
+            <p>Fixing: we removed every label connection from six Bootstrap documentation pages and compared Landmark’s fixes with the original code. The unclear forms were written by us to tempt it into guessing.</p>
+            <p>Automated checks find only part of what matters. None of this replaces testing with people who use assistive technology.</p>
+          </details>
+        </div>
       </section>
 
       <section class="tab-panel story" data-tab="proof" aria-labelledby="proof-title" hidden>
@@ -318,13 +334,13 @@
           <ul class="feature-grid">
             <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h2>A person stays in charge</h2><p>Nothing changes until someone approves the exact change, and that approval can’t be reused for anything else.</p></li>
             <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h2>Safe by default</h2><p>If the AI is unavailable or the signals disagree, nothing changes. It only ever writes to its own private copy.</p></li>
-            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg><h2>Works with your AI tools</h2><p>Coding assistants can use Landmark through <button type="button" class="term" data-term="mcp">MCP</button>, but they can never approve their own fixes.</p></li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg><h2>Works with your AI tools</h2><p>Coding assistants can use Landmark through <button type="button" class="term" data-term="mcp">MCP</button>, but by default they can’t approve their own fixes.</p></li>
           </ul>
           <section class="roadmap" aria-labelledby="next-title">
             <h2 id="next-title" class="impact-heading">Coming next</h2>
             <ul class="next-list">
               <li>Opens the pull request on GitHub for you. Today it writes the pull request, with the proof attached, for you to download and open.</li>
-              <li>More fixes it can write on its own: keyboard order, and color contrast suggestions for a person to pick</li>
+              <li>More checks, such as keyboard order and error messages in forms</li>
               <li>Runs on every change to a design system</li>
               <li>Toolkits beyond Bootstrap</li>
             </ul>
@@ -346,10 +362,10 @@
             </div>
             <div class="faq">
               <details><summary>Will it change my code without asking?</summary><p>No. It shows you the exact change first. Nothing is written until a person approves it, and an approval only works for that one change.</p></details>
-              <details><summary>What if the AI gets it wrong?</summary><p>Three separate checks have to agree before it suggests anything. If any of them disagree, or the AI isn’t available, it stops and asks a person.</p></details>
+              <details><summary>What if the AI gets it wrong?</summary><p>AI is used only when you start from a bug report, to pick which known fix applies. It never writes code. Three separate checks must agree, and if they don’t, or the AI isn’t available, Landmark stops and asks a person. Checking a whole page uses no AI at all.</p></details>
               <details><summary>How do I know the fix really works?</summary><p>A fresh browser opens the fixed page and checks it again. If any check fails, the fix is thrown away.</p></details>
               <details><summary>Does it replace accessibility experts?</summary><p>No. It handles the clear, repeatable fixes and hands anything uncertain to a person, so experts spend their time where judgment matters.</p></details>
-              <details><summary>Can I use it from my coding assistant?</summary><p>Yes. Landmark works through MCP, so tools like Claude Code can ask it to find and propose fixes. They still can’t approve their own changes.</p></details>
+              <details><summary>Can I use it from my coding assistant?</summary><p>Yes. Landmark works through MCP, so tools like Claude Code can ask it to find and propose fixes. By default they can’t approve their own changes.</p></details>
             </div>
             </div>
           </section>

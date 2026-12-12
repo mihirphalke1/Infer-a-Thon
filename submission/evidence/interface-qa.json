@@ -1,32 +1,87 @@
 {
   "browser": "Chromium via Playwright",
-  "flow": "keyboard analysis and approval, JSON/HTML download, history, abstention, reload, local file intake and verification",
+  "flow": "pitch tabs, Seen/Heard toggle, route explorer and term notes, keyboard analysis and approval, JSON/HTML download, history, abstention, reload, whole-page check of the sample page with approval and verification, accepted suggestions, refused website address, saved metrics, live website report, live benchmark run",
   "widths": {
-    "320": {
-      "page": 320,
-      "viewport": 320
+    "case": {
+      "320": {
+        "page": 320,
+        "viewport": 320
+      },
+      "390": {
+        "page": 390,
+        "viewport": 390
+      },
+      "768": {
+        "page": 768,
+        "viewport": 768
+      },
+      "1280": {
+        "page": 1280,
+        "viewport": 1280
+      }
     },
-    "390": {
-      "page": 390,
-      "viewport": 390
+    "website report": {
+      "320": {
+        "page": 320,
+        "viewport": 320
+      },
+      "390": {
+        "page": 390,
+        "viewport": 390
+      },
+      "768": {
+        "page": 768,
+        "viewport": 768
+      },
+      "1280": {
+        "page": 1280,
+        "viewport": 1280
+      }
     },
-    "768": {
-      "page": 768,
-      "viewport": 768
-    },
-    "1280": {
-      "page": 1280,
-      "viewport": 1280
+    "metrics": {
+      "320": {
+        "page": 320,
+        "viewport": 320
+      },
+      "390": {
+        "page": 390,
+        "viewport": 390
+      },
+      "768": {
+        "page": 768,
+        "viewport": 768
+      },
+      "1280": {
+        "page": 1280,
+        "viewport": 1280
+      }
     }
   },
   "axeVersion": "4.10.3",
   "axeViolations": {
+    "pitch problem": [],
+    "pitch problem heard": [],
+    "pitch how": [],
+    "pitch how stop and term": [],
+    "pitch how last stop": [],
+    "pitch metrics": [],
+    "pitch proof": [],
+    "pitch impact": [],
     "desktop initial": [],
     "awaiting approval": [],
     "verified repair": [],
     "abstention": [],
     "mobile review": [],
-    "mobile import": []
+    "page check form": [],
+    "page check findings": [],
+    "page check verified": [],
+    "suggestions chosen": [],
+    "suggestions added to the change": [],
+    "suggestions verified": [],
+    "website refused": [],
+    "website report": [],
+    "benchmark running": [],
+    "benchmark finished": []
   },
   "pageErrors": []
 }

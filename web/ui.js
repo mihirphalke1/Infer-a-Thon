@@ -4,6 +4,7 @@ export const statusLabels = {
   blocked: "Abstained",
   failed: "Verification failed",
   clean: "No problems found",
+  reported: "Report ready",
 };
 
 export const modeLabels = {

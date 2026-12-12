@@ -1,4 +1,5 @@
 import { speakLines } from "./story.js";
+import { axePanel, suggestionPanel } from "./suggestions.js";
 import { action, element, icon, modeLabels, statusLabels, timeElement } from "./ui.js";
 import { once, prefersReducedMotion, verticalCutReveal } from "./motion.js";
 
@@ -557,63 +558,37 @@ function storyStep(list, stepState, title, ...body) {
   return step;
 }
 
-// The whole sentences every note ends with, such as the shared reason a person is needed.
-function commonEnding(texts) {
-  const split = texts.map((text) => text.split(/(?<=\.)\s+/));
-  const shared = [];
-  for (let back = 1; ; back += 1) {
-    const sentence = split[0][split[0].length - back];
-    if (sentence === undefined || !split.every((parts) => parts[parts.length - back] === sentence)) break;
-    shared.unshift(sentence);
-  }
-  return shared.join(" ");
-}
-
-// Three or more of the same problem left for a person become one item with examples, so a busy page
-// stays readable. Fixes are always listed one by one.
-function findingList(findings, key) {
+function findingList(findings) {
   const list = element("ul", "finding-list");
-  const groups = new Map();
   for (const finding of findings) {
-    const group = groups.get(finding.title) || [];
-    group.push(finding);
-    groups.set(finding.title, group);
-  }
-  for (const [title, group] of groups) {
-    if (group.length < 3 || key !== "person") {
-      for (const finding of group) {
-        const row = element("li", "finding");
-        row.dataset.kind = finding.kind;
-        row.append(element("strong", "", finding.title), element("span", "finding-note", finding[key] || finding.detail));
-        if (finding.where) row.append(element("code", "finding-where", finding.where));
-        list.append(row);
-      }
-      continue;
-    }
-    const notes = group.map((finding) => finding[key] || finding.detail);
-    const shared = commonEnding(notes);
-    const row = element("li", "finding finding-group");
-    row.dataset.kind = group[0].kind;
-    const heading = element("strong", "", title);
-    heading.append(element("span", "finding-count", `${group.length} places`));
-    row.append(heading, element("span", "finding-note", shared || notes[0]));
-    const examples = element("ul", "finding-examples");
-    for (const [index, finding] of group.slice(0, 4).entries()) {
-      const specific = shared ? notes[index].slice(0, notes[index].length - shared.length).trim() : "";
-      examples.append(element("li", "", specific || finding.where || finding.detail));
-    }
-    row.append(examples);
-    const more = group.length - 4;
-    const capped = group[0].kind === "contrast" && group.length >= 12;
-    if (more > 0 || capped) {
-      row.append(element("p", "finding-more", [more > 0 ? `And ${more} more.` : "", capped ? "Landmark lists the first 12 it finds, so there may be more." : ""].filter(Boolean).join(" ")));
-    }
+    const row = element("li", "finding");
+    row.dataset.kind = finding.kind;
+    row.append(element("strong", "", finding.title), element("span", "finding-note", finding.fix));
+    if (finding.accepted !== undefined) row.append(element("span", "finding-accepted", "You accepted this suggestion"));
+    if (finding.where) row.append(element("code", "finding-where", finding.where));
     list.append(row);
   }
   return list;
 }
 
-function scanStory(run, pending, busy, onApprove) {
+function longFindingList(findings) {
+  if (findings.length <= 6) return [findingList(findings)];
+  const more = element("details", "suggestion-more");
+  more.append(element("summary", "", `Show ${findings.length - 6} more`), findingList(findings.slice(6)));
+  return [findingList(findings.slice(0, 6)), more];
+}
+
+function axeLine(run) {
+  const before = run.axe?.before;
+  if (!before) return null;
+  const total = (result) => result.violations.reduce((sum, item) => sum + item.count, 0);
+  const text = run.axe.after
+    ? `axe, a separate checker, agrees the page improved: ${total(before)} problems before, ${total(run.axe.after)} after.`
+    : `Second opinion: axe, the checker most teams use, found ${total(before)} on the same page.`;
+  return element("p", "axe-line", run.axe.after && total(run.axe.after) >= total(before) ? `axe, a separate checker, found ${total(before)} before and ${total(run.axe.after)} after.` : text);
+}
+
+function scanStory(run, pending, busy, onApprove, onApply) {
   const list = element("ol", "run-story");
   list.setAttribute("aria-label", "What Landmark did, step by step");
   if (!prefersReducedMotion() && once(`${run.id}:${run.status}:${pending?.type || ""}:story`)) list.dataset.reveal = "true";
@@ -628,11 +603,19 @@ function scanStory(run, pending, busy, onApprove) {
   storyStep(list, "done", "It checked the whole page on its own",
     element("p", "", findings.length
       ? `It found ${plural(findings.length, "problem")}. ${fixable.length ? `It can fix ${fixable.length} safely` : "None has a safe fix"}${person.length ? `, and ${person.length} need${person.length === 1 ? "s" : ""} a person.` : "."}`
-      : "It found none of the problems it looks for. Nothing to fix. Download the report above to keep a record that the page passed."));
-  if (fixable.length) storyStep(list, "done", `It can fix ${fixable.length === 1 ? "this" : `these ${fixable.length}`}`, findingList(fixable, "fix"));
+      : "It found none of the problems it looks for. Nothing to fix. Download the report above to keep a record that the page passed."),
+    run.stylesMissing ? element("p", "story-calm", "This page keeps its colors in separate files that weren’t included, so text colors were not checked.") : null,
+    run.unsure?.contrast ? element("p", "", `${plural(run.unsure.contrast, "text")} sit${run.unsure.contrast === 1 ? "s" : ""} on a picture or gradient, where contrast can’t be measured. Check ${run.unsure.contrast === 1 ? "it" : "them"} by eye.`) : null,
+    axeLine(run));
+  if (fixable.length) storyStep(list, "done", run.reportOnly ? `${fixable.length === 1 ? "This has" : `These ${fixable.length} have`} a certain fix` : `It can fix ${fixable.length === 1 ? "this" : `these ${fixable.length}`}`, ...longFindingList(fixable));
   if (person.length) storyStep(list, "person", `${person.length === 1 ? "This needs" : `These ${person.length} need`} a person`,
-    element("p", "", "Landmark won’t guess at these. Each one needs someone who knows the page."), findingList(person, "person"),
-    !fixable.length ? element("p", "story-calm", "Nothing was changed, so there’s no pull request. Download the report above to hand these to the page’s team.") : null);
+    element("p", "", run.reportOnly || !["proposed", "blocked"].includes(run.status)
+      ? "Each one comes with a recommended fix for the page’s team to confirm."
+      : "Each one comes with a recommended fix. Use it, change it or skip it. Landmark won’t apply one unless you choose it."),
+    suggestionPanel(run, person, { busy, pending, onApply }),
+    !fixable.length ? element("p", "story-calm", "Nothing was changed. Download the report above to hand these to the page’s team.") : null);
+  if (run.reportOnly && findings.length) storyStep(list, "stop", "It stopped here, on purpose",
+    element("p", "", "This is a copy of a live page, so Landmark reports and never edits. To get a fix you can approve, the site’s team can give it the page’s own HTML."));
   if (run.diff) {
     if (run.status === "proposed") {
       storyStep(list, "wait", fixable.length === 1 ? "It wrote the fix. Approve it?" : "It wrote the fixes. Approve them?",
@@ -655,8 +638,8 @@ function scanStory(run, pending, busy, onApprove) {
   return list;
 }
 
-function runStory(run, pending, busy, onApprove) {
-  if (run.mode === "scan") return scanStory(run, pending, busy, onApprove);
+function runStory(run, pending, busy, onApprove, onApply) {
+  if (run.mode === "scan") return scanStory(run, pending, busy, onApprove, onApply);
   const list = element("ol", "run-story");
   list.setAttribute("aria-label", "What Landmark did, step by step");
   if (!prefersReducedMotion() && once(`${run.id}:${run.status}:${pending?.type || ""}:story`)) list.dataset.reveal = "true";
@@ -716,7 +699,7 @@ function runStory(run, pending, busy, onApprove) {
   return list;
 }
 
-export function runPanel(item, run, { pending, busy, onApprove }) {
+export function runPanel(item, run, { pending, busy, onApprove, onApply }) {
   let surface = element("section", "run-panel");
   const heading = element("header", "run-header");
   const titleRow = element("div", "run-title-row");
@@ -741,7 +724,7 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     pullRequest.append(icon("download"));
     downloads.append(pullRequest);
   }
-  if (run.mode === "scan" && (run.status === "blocked" || run.status === "clean")) {
+  if (run.mode === "scan" && ["blocked", "clean", "reported"].includes(run.status)) {
     const report = element("a", "button button-outline", "Download the report (.md)");
     report.href = `/api/runs/${encodeURIComponent(run.id)}/report`;
     report.download = "";
@@ -758,7 +741,7 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     context.append(element("span", "", `Took ${seconds} ${seconds === 1 ? "second" : "seconds"}`));
   }
   const decision = element("p", "decision", run.decision);
-  surface.append(heading, context, runStory(run, pending, busy, onApprove));
+  surface.append(heading, context, runStory(run, pending, busy, onApprove, onApply));
   const technical = element("details", "tech-details");
   technical.append(element("summary", "", "See the technical details"));
   const parts = element("div", "tech-body");
@@ -780,7 +763,7 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
   const observations = element("div", "check-grid");
   const afterEmpty = pending?.type === "approve" ? "A fresh browser check is running."
     : run.status === "proposed" ? "Runs after reviewer approval."
-      : run.status === "blocked" ? "The run stopped before applying a change." : "No after-checks were recorded.";
+      : ["blocked", "reported"].includes(run.status) ? "The run stopped before applying a change." : "No after-checks were recorded.";
   const scan = run.mode === "scan";
   observations.append(scan
     ? checkPanel("Before: what the browser found", run.before || [], "No checks were recorded.",
@@ -800,6 +783,8 @@ export function runPanel(item, run, { pending, busy, onApprove }) {
     observations.lastElementChild.querySelector(".panel-label").after(score);
   }
   surface.append(observations);
+  const second = axePanel(run);
+  if (second) surface.append(second);
   if (run.screenReader?.before) surface.append(screenReaderPanel(run));
   const witnesses = run.witness;
   if (witnesses?.before && Object.keys(witnesses.before).length) {

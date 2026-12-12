@@ -30,7 +30,7 @@ def clean_server():
                 server.terminate()
 
 
-def check(axe_path):
+def check(axe_path, site=None, run_benchmark=False):
     findings = {}
     failures = []
     measurements = {}
@@ -52,6 +52,17 @@ def check(axe_path):
                 }})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))""")
                 findings[label] = result
 
+        def fits(label):
+            for width in (320, 390, 768, 1280):
+                page.set_viewport_size({"width": width, "height": 844})
+                sizes = page.evaluate("({page:document.documentElement.scrollWidth,viewport:innerWidth})")
+                if sizes["page"] > width:
+                    wide = page.evaluate("""() => Array.from(document.querySelectorAll('body *'))
+                        .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('pre, .pitch-tabs, .table-scroll'))
+                        .slice(0, 6).map((node) => `${node.tagName}.${node.className} in .${node.parentElement.className}`)""")
+                    raise AssertionError((label, width, sizes, wide))
+                measurements.setdefault(label, {})[str(width)] = sizes
+
         page.goto(origin)
         expect(page.locator("#problem-title")).to_be_visible()
         audit("pitch problem")
@@ -60,9 +71,11 @@ def check(axe_path):
         audit("pitch problem heard")
         page.get_by_role("button", name="Seen").click()
         page.locator("#problem-title").focus()
-        for tab in ("how", "demo", "proof", "impact"):
+        for tab in ("how", "demo", "metrics", "proof", "impact"):
             page.locator("body").press("ArrowRight")
             expect(page.locator(f'.tab-panel[data-tab="{tab}"] h1')).to_be_visible()
+            if tab == "metrics":
+                expect(page.locator(".metric-grid")).to_be_visible()
             if tab != "demo":
                 audit(f"pitch {tab}")
             if tab == "how":
@@ -112,15 +125,7 @@ def check(axe_path):
         audit("abstention")
         page.reload()
         expect(page.locator("#case-title")).to_contain_text("Unnamed")
-        for width in (320, 390, 768, 1280):
-            page.set_viewport_size({"width": width, "height": 844})
-            sizes = page.evaluate("({page:document.documentElement.scrollWidth,viewport:innerWidth})")
-            if sizes["page"] > width:
-                wide = page.evaluate("""() => Array.from(document.querySelectorAll('body *'))
-                    .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('pre, .pitch-tabs'))
-                    .slice(0, 6).map((node) => `${node.tagName}.${node.className} in .${node.parentElement.className}`)""")
-                raise AssertionError((width, sizes, wide))
-            measurements[str(width)] = sizes
+        fits("case")
         page.set_viewport_size({"width":390,"height":844})
         audit("mobile review")
         page.set_viewport_size({"width": 1280, "height": 900})
@@ -131,7 +136,7 @@ def check(axe_path):
         audit("page check form")
         page.locator("#check-page").click()
         expect(page.locator("#approve-run")).to_be_enabled(timeout=30000)
-        expect(page.locator(".finding")).to_have_count(10)
+        expect(page.locator(".finding")).to_have_count(9)  # ten problems, two of them grouped
         audit("page check findings")
         page.locator("#approve-run").click()
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=30000)
@@ -140,18 +145,59 @@ def check(axe_path):
         fixed = Path(fixed_page.value.path()).read_text()
         assert '<label for="full-name">Full name</label>' in fixed and '<h1 class="h2">' in fixed
         audit("page check verified")
+
+        # The same page again, this time accepting Landmark's suggestions before approving.
+        page.locator("[data-check-page]").click()
+        page.locator("#load-sample").click()
+        expect(page.locator("#check-html")).not_to_have_value("")
+        page.locator("#check-page").click()
+        expect(page.locator("#apply-suggestions")).to_be_disabled(timeout=30000)
+        page.get_by_role("button", name="Choose every ready suggestion").click()
+        expect(page.locator("#apply-suggestions")).to_be_enabled()
+        audit("suggestions chosen")
+        page.locator("#apply-suggestions").click()
+        expect(page.locator(".finding-accepted").first).to_be_visible(timeout=60000)
+        audit("suggestions added to the change")
+        page.locator("#approve-run").click()
+        expect(page.locator(".result-badge")).to_have_text("Verified", timeout=60000)
+        audit("suggestions verified")
+
+        page.locator("[data-check-page]").click()
+        page.locator("#site-url").fill("localhost")
+        page.locator("#check-site").click()
+        expect(page.locator("#site-error")).to_contain_text("public website")
+        audit("website refused")
+        if site:
+            page.locator("#site-url").fill(site)
+            page.locator("#check-site").click()
+            expect(page.locator(".result-badge")).to_have_text("Report ready", timeout=90000)
+            assert page.locator("#approve-run").count() == 0
+            audit("website report")
+            fits("website report")
+        page.goto(f"{origin}/#metrics")
+        expect(page.locator(".metric-grid")).to_be_visible()
+        fits("metrics")
+        if run_benchmark:
+            page.locator("#run-benchmark").click()
+            expect(page.locator(".metric-stage")).to_be_visible()
+            audit("benchmark running")
+            expect(page.locator(".metric-when")).to_contain_text("Run just now", timeout=240000)
+            audit("benchmark finished")
         browser.close()
-    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, keyboard analysis and approval, JSON/HTML download, history, abstention, reload, whole-page check of the sample page with approval and verification",
+    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, keyboard analysis and approval, JSON/HTML download, history, abstention, reload, whole-page check of the sample page with approval and verification, accepted suggestions, refused website address, saved metrics"
+            + (", live website report" if site else "") + (", live benchmark run" if run_benchmark else ""),
             "widths": measurements, "axeVersion":"4.10.3" if axe_path else None, "axeViolations": findings,
             "pageErrors":failures}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--axe", type=Path, help="Path to axe-core 4.10.3 axe.min.js for optional WCAG A/AA checks")
+    parser.add_argument("--axe", type=Path, default=ROOT / "landmark/vendor/axe.min.js", help="Path to axe.min.js (the bundled axe-core 4.10.3 by default)")
+    parser.add_argument("--site", help="Also check this public website, which needs the internet")
+    parser.add_argument("--benchmark", action="store_true", help="Also run the benchmark from the Metrics tab")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = check(args.axe)
+    report = check(args.axe, args.site, args.benchmark)
     content = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(content)

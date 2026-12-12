@@ -10,17 +10,19 @@ from pathlib import Path, PurePosixPath
 import re
 from urllib.parse import unquote, urlsplit
 
+from . import paths
+from .benchmark import Live
 from .library import Library
 from .storage import RunStore
-from .workflow import Workflow, WorkflowError, load_cases
+from .workflow import Workflow, WorkflowError, for_display, load_cases
 
 
-ROOT = Path(__file__).resolve().parents[1]
-WEB_ROOT = ROOT / "web"
+WEB_ROOT = paths.ROOT / "web"
 BODY_LIMIT = 16 * 1024
+SUGGESTION_LIMIT = 256 * 1024
 IMPORT_LIMIT = 128 * 1024
-PAGE_LIMIT = 2 * 1024 * 1024
-RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|proof|source|pr|report))?\Z")
+PAGE_LIMIT = 12 * 1024 * 1024  # a 5 MB page, escaped as JSON
+RUN_ROUTE = re.compile(r"/api/runs/([^/]+)(?:/(approve|suggestions|proof|source|pr|report))?\Z")
 ASSETS = {".html", ".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2"}
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -32,6 +34,7 @@ CSP = (
 class LocalServer(ThreadingHTTPServer):
     def __init__(self, port, workflow):
         self.workflow = workflow
+        self.benchmark = Live()
         super().__init__(("127.0.0.1", port), Handler)
 
 
@@ -85,10 +88,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/workspace":
             self._json(200, workflow.workspace())
             return
+        if path == "/api/benchmark":
+            self._json(200, self.server.benchmark.status())
+            return
         if match := RUN_ROUTE.fullmatch(path):
             run_id, action = match.groups()
-            if action == "approve":
-                raise WorkflowError(405, "Use POST to approve a run.")
+            if action in ("approve", "suggestions"):
+                raise WorkflowError(405, "Use POST to change a run.")
             if action == "source":
                 source = workflow.get_source(run_id)
                 self._respond(200, source.encode("utf-8"), "application/octet-stream",
@@ -126,12 +132,20 @@ class Handler(BaseHTTPRequestHandler):
             self._json(201, case)
             return
         if path == "/api/pages":
-            body = self._body(PAGE_LIMIT)
-            try:
-                case = workflow.library.add_page(body)
-            except ValueError as exc:
-                raise WorkflowError(400, str(exc)) from exc
-            self._json(201, {"case": case, "run": workflow.scan_page(case["id"])})
+            case, run = workflow.check_page(self._body(PAGE_LIMIT))
+            self._json(201, {"case": for_display(case), "run": run})
+            return
+        if path == "/api/sites":
+            body = self._body(BODY_LIMIT)
+            if set(body) != {"url"}:
+                raise WorkflowError(400, "Provide a web address.")
+            case, run = workflow.check_url(body["url"])
+            self._json(201, {"case": for_display(case), "run": run})
+            return
+        if path == "/api/benchmark":
+            if self._body(BODY_LIMIT):
+                raise WorkflowError(400, "The benchmark takes no options.")
+            self._json(202, self.server.benchmark.start())
             return
         if path == "/api/scans":
             body = self._body(BODY_LIMIT)
@@ -145,6 +159,12 @@ class Handler(BaseHTTPRequestHandler):
                     or ("report" in body and not isinstance(body["report"], str))):
                 raise WorkflowError(400, "Provide a case ID and, optionally, a report.")
             self._json(201, workflow.analyze(body["caseId"], body.get("report")))
+            return
+        if (match := RUN_ROUTE.fullmatch(path)) and match[2] == "suggestions":
+            body = self._body(SUGGESTION_LIMIT)
+            if set(body) != {"choices"}:
+                raise WorkflowError(400, "Provide the accepted suggestions only.")
+            self._json(201, workflow.apply_suggestions(match[1], body["choices"]))
             return
         if (match := RUN_ROUTE.fullmatch(path)) and match[2] == "approve":
             body = self._body(BODY_LIMIT)
@@ -222,8 +242,8 @@ def main():
     arguments = parser.parse_args()
     if not 0 <= arguments.port <= 65535:
         parser.error("--port must be between 0 and 65535")
-    data_directory = Path(os.environ.get("LANDMARK_DATA_DIR", ROOT / ".landmark"))
-    workflow = Workflow(RunStore(data_directory), load_cases(ROOT / "cases"), library=Library(data_directory))
+    data_directory = paths.data_directory(os.environ)
+    workflow = Workflow(RunStore(data_directory), load_cases(paths.ROOT / "cases"), library=Library(data_directory))
     with LocalServer(arguments.port, workflow) as server:
         print(f"Landmark is running at http://127.0.0.1:{server.server_address[1]}", flush=True)
         try:
