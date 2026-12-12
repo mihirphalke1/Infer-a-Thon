@@ -88,6 +88,13 @@ class PageImportTests(unittest.TestCase):
         self.assertEqual((entry["kind"], entry["component"]), ("page", "Your page"))
         self.assertNotIn("savedFrom", entry)
 
+    def test_remembers_where_a_saved_real_site_came_from(self):
+        sample = Path(__file__).resolve().parents[1] / "web" / "samples" / "gov-uk.html"
+        with TemporaryDirectory() as directory:
+            entry = Library(directory).add_page({"title": "GOV.UK", "filename": "gov-uk.html",
+                                                 "html": sample.read_text(encoding="utf-8")})
+        self.assertEqual((entry["savedFrom"], entry["savedOn"]), ("https://www.gov.uk/", "2026-12-12"))
+
     def test_refuses_anything_that_runs_code(self):
         pages = ['<script>alert(1)</script>', '<button onclick="go()">Go</button>',
                  '<a href="javascript:go()">Go</a>', '<iframe src="https://example.com"></iframe>']
@@ -141,6 +148,26 @@ class ChromiumPageCheckTests(unittest.TestCase):
                 '<button class="sr" type="submit">Search</button></main></body></html>')
         _, run = self.check(html)
         self.assertEqual(run["status"], "clean", run["findings"])
+
+    def test_real_site_copies_are_accepted_and_checked(self):
+        for name, expected in [("gov-uk.html", "clean"),
+                               ("aakanksha-portfolio.html", "clean")]:
+            with self.subTest(name=name):
+                workflow, run = self.check((ROOT / "web/samples" / name).read_text(encoding="utf-8"))
+                self.assertEqual(run["status"], expected, [f["title"] for f in run.get("findings", [])])
+                report = workflow.report(run["id"])
+                self.assertIn("# Accessibility report:", report)
+                self.assertIn("## Needs a person" if expected == "blocked" else "**No problems found.**", report)
+
+    def test_real_sites_with_safe_fixes_go_all_the_way_to_a_pull_request(self):
+        for name, fixes in [("bootstrap-checkout.html", 1), ("semantic-ui-forms.html", 61)]:
+            with self.subTest(name=name):
+                workflow, run = self.check((ROOT / "web/samples" / name).read_text(encoding="utf-8"))
+                self.assertEqual(run["status"], "proposed")
+                self.assertEqual(sum("fix" in finding for finding in run["findings"]), fixes)
+                verified = workflow.approve(run["id"], run["digest"])
+                self.assertEqual(verified["status"], "verified", [c for c in verified["after"] if not c["passed"]])
+                self.assertIn("## Still needs a person", workflow.pull_request(run["id"]))
 
     def test_a_label_is_only_connected_to_the_field_written_right_after_it(self):
         html = ('<!doctype html><html lang="en"><head><title>Form</title></head><body><main><h1>Form</h1>'
