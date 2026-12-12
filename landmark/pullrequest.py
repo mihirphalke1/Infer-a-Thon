@@ -60,6 +60,11 @@ def render(run, case):
     if gate.get("agreed"):
         lines.append("- Agreement gate passed: SIE's top playbook, the defect Chromium reproduced "
                      "and the source pattern all named the same repair.")
+    if _axe_line(run):
+        lines.append(_axe_line(run))
+    accepted = sum("accepted" in finding for finding in findings)
+    if accepted:
+        lines.append(f"- {accepted} of the fixes {'is a suggestion' if accepted == 1 else 'are suggestions'} the reviewer accepted or wrote.")
     precedents = (run.get("precedents") or {}).get("results") or []
     if precedents:
         lines.append("- Closest upstream precedents found by SIE: " + ", ".join(
@@ -72,8 +77,8 @@ def render(run, case):
     person = [finding for finding in findings if "person" in finding]
     if person:
         lines += ["", "## Still needs a person", "",
-                  "Landmark did not change these, because each one needs human judgment:", "",
-                  *(f'- **{finding["title"]}**: {finding["person"]}' for finding in person)]
+                  "Landmark did not change these, because each one needs human judgment. Recommendations are drafts to confirm.", "",
+                  *_grouped(person)]
     lines += [
         "",
         "## Review record",
@@ -87,37 +92,78 @@ def render(run, case):
 
 
 _CHECKED = ["Form fields with no name", "Images with no description", "Links and buttons with no name",
-            "Text that is hard to read (WCAG contrast)", "A missing page language", "A missing main title"]
+            "Text that is hard to read (contrast)", "A missing page title or language", "A missing main heading"]
+
+
+def _rule(finding):
+    rule = finding.get("rule")
+    if not rule:
+        return ""
+    if rule["level"] == "Good practice":
+        return f'Good practice, [W3C technique {rule["technique"]}]({rule["techniqueUrl"]})'
+    return f'[WCAG {rule["criterion"]} {rule["name"]}]({rule["url"]}), Level {rule["level"]}'
+
+
+def _advice(finding):
+    suggestion = finding.get("suggestion")
+    if "fix" in finding:
+        return f' Fix: {finding["fix"]}'
+    return f' Recommended: {suggestion["summary"]}' if suggestion else ""
+
+
+def _grouped(findings):
+    """Findings under one heading per problem, with each recommendation beside its place in the code."""
+    groups, lines = {}, []
+    for finding in findings:
+        groups.setdefault(finding["title"], []).append(finding)
+    for title, group in groups.items():
+        lines += [f'### {title}' + (f" ({len(group)} places)" if len(group) > 1 else ""), ""]
+        if _rule(group[0]):
+            lines += [_rule(group[0]), ""]
+        for finding in group:
+            where = f' `{finding["where"]}`' if finding.get("where") else ""
+            lines.append(f'- {finding["detail"]}{where}{_advice(finding)}')
+        lines.append("")
+    return lines
+
+
+def _axe_line(run):
+    before, after = ((run.get("axe") or {}).get(name) for name in ("before", "after"))
+    if not before:
+        return None
+    total = lambda result: sum(item["count"] for item in result["violations"])
+    if after:
+        return f'- Second opinion: axe-core {before["version"]} counted {total(before)} problems before and {total(after)} after.'
+    rules = ", ".join(f'{item["id"]} ({item["count"]})' for item in before["violations"]) or "none"
+    return f'axe-core {before["version"]} checked the same page on its own and found {total(before)} problems: {rules}.'
 
 
 def render_report(run, case):
-    """Return Markdown for a page check that changed nothing: what was found, and what a person should decide."""
+    """Return Markdown for a page check that changed nothing: what was found and what is recommended."""
     findings = run.get("findings") or []
     when = run.get("createdAt", "")[:10]
+    address = case.get("savedFrom")
+    source = f"a copy of {address}" if address else f'`{case["sourcePath"]}`'
     lines = [f'# Accessibility report: {case["title"]}', "",
-             f'Landmark checked `{case["sourcePath"]}` in a real browser (Chromium, with the page\'s scripts off)'
+             f"Landmark checked {source} in a real browser (Chromium, with the page's scripts off)"
              + (f" on {when}." if when else "."), ""]
     if not findings:
         lines += ["**No problems found.** The page passed every check below, so nothing needed changing.", ""]
     else:
-        lines += [f'**{len(findings)} problem{"s" if len(findings) != 1 else ""} found. None has a safe automatic fix,** '
-                  "so Landmark changed nothing. Each one needs a decision from someone who knows the page.", "",
-                  "## Needs a person", ""]
-        groups = {}
-        for finding in findings:
-            groups.setdefault(finding["title"], []).append(finding)
-        for title, group in groups.items():
-            lines += [f'### {title}' + (f" ({len(group)} places)" if len(group) > 1 else ""), ""]
-            for finding in group:
-                where = f' `{finding["where"]}`' if finding.get("where") else ""
-                lines.append(f'- {finding["detail"]}{where}')
-            if group[0].get("person"):
-                reason = group[0]["person"].split(". ")[-1] if group[0]["kind"] == "contrast" else group[0]["person"]
-                lines += ["", f"Why a person: {reason}"]
-            if group[0]["kind"] == "contrast" and len(group) >= 12:
-                lines += ["", "Landmark lists the first 12 low-contrast texts it finds, so there may be more."]
-            lines.append("")
+        certain = sum("fix" in finding for finding in findings)
+        lines += [f'**{len(findings)} problem{"s" if len(findings) != 1 else ""} found.** Landmark changed nothing. '
+                  + (f"{certain} {'has' if certain == 1 else 'have'} a certain fix. " if certain else "")
+                  + "Recommendations are drafts for someone who knows the page to confirm.", "",
+                  "## What to fix", "", *_grouped(findings)]
+    if run.get("stylesMissing"):
+        lines += ["The page's styles were in separate files that were not supplied, so text colors were not checked.", ""]
+    unsure = (run.get("unsure") or {}).get("contrast")
+    if unsure:
+        lines += [f"{unsure} text{'s sit' if unsure != 1 else ' sits'} on a picture or gradient, where contrast can't be measured. Check by eye.", ""]
+    if _axe_line(run):
+        lines += ["## Second opinion", "", _axe_line(run), ""]
     lines += ["## What was checked", "", *(f"- {item}" for item in _CHECKED), "",
-              "## Before", "", _checks(run.get("before") or []), "",
+              "Automated checks find only part of what matters. This report is not a certificate of WCAG conformance, "
+              "and it doesn't replace testing with people who use assistive technology.", "",
               "---", f'Run `{run["id"]}`. Landmark makes no change without a person\'s approval.', ""]
     return "\n".join(lines)

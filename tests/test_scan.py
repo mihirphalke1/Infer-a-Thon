@@ -6,7 +6,7 @@ import unittest
 from landmark import scan
 from landmark.library import Library
 from landmark.storage import RunStore
-from landmark.workflow import Workflow, load_cases
+from landmark.workflow import Workflow, WorkflowError, load_cases
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +37,18 @@ class LabelPlanTests(unittest.TestCase):
         _, patched, _ = scan.plan(source, state([field(0), field(1)]), [])
         self.assertEqual(patched, '<form><label for="email">Email</label><input type="email" id="email" />'
                                   '<label for="phone">Phone</label><input type="tel" id="phone" /></form>')
+
+    def test_connects_labels_written_after_their_choices(self):
+        source = '<p><input type="radio"><label>Yes</label><input type="radio"><label>No</label></p>'
+        _, patched, details = scan.plan(source, state([field(0), field(1)]), [])
+        self.assertEqual(details["labels"], {"0": "Yes", "1": "No"})
+        self.assertIn('<input type="radio" id="yes"><label for="yes">', patched)
+
+    def test_a_label_between_two_fields_is_never_guessed(self):
+        source = '<p><input type="text"><label>Name</label><input type="text"></p>'
+        findings, patched, _ = scan.plan(source, state([field(0), field(1)]), [])
+        self.assertIsNone(patched)
+        self.assertIn("could belong to another field", findings[0]["person"])
 
     def test_new_ids_never_collide_with_existing_ones(self):
         source = '<div id="name"></div><form><label>Name</label><input type="text"></form>'
@@ -119,7 +131,7 @@ class ChromiumPageCheckTests(unittest.TestCase):
         workflow, run = self.check(SAMPLE)
         self.assertEqual(run["status"], "proposed")
         kinds = sorted(finding["kind"] for finding in run["findings"])
-        self.assertEqual(kinds, ["contrast", "contrast", "heading", "image", "label", "label", "label", "label", "lang", "link"])
+        self.assertEqual(kinds, ["contrast", "contrast", "heading", "image", "label", "label", "label", "lang", "link", "placeholder"])
         self.assertEqual(sum("fix" in finding for finding in run["findings"]), 4)
         verified = workflow.approve(run["id"], run["digest"])
         self.assertEqual(verified["status"], "verified", verified["after"])
@@ -150,17 +162,16 @@ class ChromiumPageCheckTests(unittest.TestCase):
         self.assertEqual(run["status"], "clean", run["findings"])
 
     def test_real_site_copies_are_accepted_and_checked(self):
-        for name, expected in [("hacker-news.html", "blocked"), ("gov-uk.html", "clean"),
-                               ("aakanksha-portfolio.html", "clean")]:
+        for name, expected in [("gov-uk.html", "clean"), ("aakanksha-portfolio.html", "blocked")]:
             with self.subTest(name=name):
                 workflow, run = self.check((ROOT / "web/samples" / name).read_text(encoding="utf-8"))
                 self.assertEqual(run["status"], expected, [f["title"] for f in run.get("findings", [])])
                 report = workflow.report(run["id"])
                 self.assertIn("# Accessibility report:", report)
-                self.assertIn("## Needs a person" if expected == "blocked" else "**No problems found.**", report)
+                self.assertIn("## What to fix" if expected == "blocked" else "**No problems found.**", report)
 
     def test_real_sites_with_safe_fixes_go_all_the_way_to_a_pull_request(self):
-        for name, fixes in [("bootstrap-checkout.html", 1), ("semantic-ui-forms.html", 61)]:
+        for name, fixes in [("bootstrap-checkout.html", 1), ("semantic-ui-forms.html", 85)]:
             with self.subTest(name=name):
                 workflow, run = self.check((ROOT / "web/samples" / name).read_text(encoding="utf-8"))
                 self.assertEqual(run["status"], "proposed")
@@ -168,6 +179,65 @@ class ChromiumPageCheckTests(unittest.TestCase):
                 verified = workflow.approve(run["id"], run["digest"])
                 self.assertEqual(verified["status"], "verified", [c for c in verified["after"] if not c["passed"]])
                 self.assertIn("## Still needs a person", workflow.pull_request(run["id"]))
+
+    def test_accepted_suggestions_are_tried_approved_and_proven(self):
+        workflow, run = self.check(SAMPLE)
+        choices = {finding["key"]: finding["suggestion"]["value"] for finding in run["findings"]
+                   if finding.get("suggestion", {}).get("value")}
+        self.assertGreaterEqual(len(choices), 4)
+        choices[next(finding["key"] for finding in run["findings"] if finding["kind"] == "image")] = "Riverside Library"
+        proposed = workflow.apply_suggestions(run["id"], choices)
+        self.assertEqual((proposed["status"], proposed["basedOn"]), ("proposed", run["id"]))
+        self.assertIsNone(workflow.store.source(proposed["id"]))
+        verified = workflow.approve(proposed["id"], proposed["digest"])
+        self.assertEqual(verified["status"], "verified", [check for check in verified["after"] if not check["passed"]])
+        self.assertIn('alt="Riverside Library"', workflow.get_source(proposed["id"]))
+        self.assertEqual(verified["findingsAfter"], [])
+        self.assertEqual(verified["axe"]["after"]["violations"], [])
+
+    def test_values_that_were_never_offered_or_are_not_safe_are_refused(self):
+        workflow, run = self.check(SAMPLE)
+        lang = next(finding["key"] for finding in run["findings"] if finding["kind"] == "lang")
+        for choices in ({}, {"made-up": "x"}, {lang: "not a language!"}, {lang: 3}):
+            with self.subTest(choices=choices), self.assertRaises(WorkflowError):
+                workflow.apply_suggestions(run["id"], choices)
+
+    def test_a_color_the_stylesheet_insists_on_is_still_changed(self):
+        html = ('<!doctype html><html lang="en"><head><title>T</title><style>p { color: #aaa !important }</style></head>'
+                '<body><h1>T</h1><p>Faint words</p></body></html>')
+        workflow, run = self.check(html)
+        proposed = workflow.apply_suggestions(run["id"], {run["findings"][0]["key"]: "#555555"})
+        self.assertEqual(workflow.approve(proposed["id"], proposed["digest"])["status"], "verified")
+
+    def test_a_chosen_value_that_does_not_work_is_left_out(self):
+        html = '<!doctype html><html lang="en"><head><title>T</title></head><body><h1>T</h1><p style="color:#aaa">Faint</p></body></html>'
+        workflow, run = self.check(html)
+        tried = workflow.apply_suggestions(run["id"], {run["findings"][0]["key"]: "#bbbbbb"})
+        self.assertEqual(tried["status"], "blocked")
+        self.assertIn("Landmark tried", tried["findings"][0]["person"])
+
+    def test_pages_with_code_and_websites_are_reported_on_and_never_edited(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        site = {"url": "https://shop.example/", "title": "Shop", "html": SAMPLE}
+        workflow = Workflow(RunStore(directory.name), load_cases(ROOT / "cases"), library=Library(directory.name),
+                            fetch_page=lambda address: site)
+        _, copied = workflow.check_page({"title": "Mine", "filename": "a.html", "html": SAMPLE + "<script>x()</script>"})
+        case, fetched = workflow.check_url("https://shop.example/")
+        self.assertEqual(case["savedFrom"], "https://shop.example/")
+        for run in (copied, fetched):
+            self.assertEqual((run["status"], run["diff"], run["digest"]), ("reported", None, None))
+            self.assertIn("Recommended:", workflow.report(run["id"]))
+            with self.assertRaises(WorkflowError):
+                workflow.apply_suggestions(run["id"], {"lang": "en"})
+            with self.assertRaises(WorkflowError):
+                workflow.approve(run["id"], "a" * 64)
+
+    def test_colors_are_not_judged_without_the_page_s_stylesheets(self):
+        html = ('<!doctype html><html lang="en"><head><title>T</title><link rel="stylesheet" href="a.css"></head>'
+                '<body><h1>T</h1><p style="color:#aaa">Faint</p></body></html>')
+        _, run = self.check(html)
+        self.assertEqual((run["status"], run["stylesMissing"]), ("clean", True))
 
     def test_a_label_is_only_connected_to_the_field_written_right_after_it(self):
         html = ('<!doctype html><html lang="en"><head><title>Form</title></head><body><main><h1>Form</h1>'

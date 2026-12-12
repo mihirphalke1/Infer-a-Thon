@@ -11,8 +11,9 @@ import re
 from time import monotonic
 from uuid import uuid4
 
-from . import pullrequest, scan, upstream
+from . import axe, pullrequest, sandbox, scan, suggest, upstream
 from .browser import BrowserUnavailable, inspect
+from .library import ActiveContent
 from .repairs import propose_repairs
 
 
@@ -22,7 +23,7 @@ _RUN_ID = re.compile(r"[a-f0-9]{32}\Z")
 _PLAYBOOKS = {"heading", "current", "disabled", "name"}
 MAX_REPORT_BYTES = 4000
 MAX_SOURCE_BYTES = 128_000
-MAX_PAGE_SOURCE_BYTES = 1024 * 1024  # whole pages checked without a bug report
+MAX_PAGE_SOURCE_BYTES = 5 * 1024 * 1024  # whole pages checked without a bug report
 
 
 class WorkflowError(ValueError):
@@ -49,7 +50,7 @@ def load_cases(directory):
 class Workflow:
     def __init__(self, store, cases, *, library=None, rank_report=None,
                  get_engine_info=None, inspect_source=inspect, find_precedents=None,
-                 upstream_fixes=None):
+                 upstream_fixes=None, second_opinion=axe.check, fetch_page=sandbox.fetch):
         self.store = store
         self.cases = cases
         self.library = library
@@ -60,6 +61,8 @@ class Workflow:
         self.rank_report = rank_report
         self.get_engine_info = get_engine_info
         self.inspect_source = inspect_source
+        self.second_opinion = second_opinion
+        self.fetch_page = fetch_page
         if find_precedents is None:
             from .history import find as find_precedents
         self.find_precedents = find_precedents
@@ -67,7 +70,7 @@ class Workflow:
 
     def workspace(self):
         return {
-            "cases": [*self.cases.values(), *self._local_cases()],
+            "cases": [*self.cases.values(), *(for_display(case) for case in self._local_cases())],
             "runs": self.store.list_runs(),
             "engine": self.get_engine_info(),
         }
@@ -132,16 +135,61 @@ class Workflow:
         self.store.insert(run, proposal)
         return run
 
+    def check_url(self, address):
+        """Fetch one public page in the sandbox and report on it. Sites are never edited."""
+        if not isinstance(address, str):
+            raise WorkflowError(400, "Enter a web address, such as https://example.com.")
+        try:
+            fetched = self.fetch_page(address)
+        except sandbox.FetchError as exc:
+            raise WorkflowError(422, str(exc)) from exc
+        try:
+            case = self.library.add_site(fetched["html"], url=fetched["url"], title=fetched["title"])
+        except (ValueError, AssertionError) as exc:
+            raise WorkflowError(422, str(exc) or "The page could not be read.") from exc
+        return case, self.scan_page(case["id"])
+
+    def check_page(self, payload):
+        """Check HTML a person supplied. A page that contains code is reported on as a cleaned copy."""
+        try:
+            try:
+                case = self.library.add_page(payload)
+            except ActiveContent:
+                case = self.library.add_copy(payload)
+        except (ValueError, AssertionError) as exc:
+            raise WorkflowError(400, str(exc)) from exc
+        return case, self.scan_page(case["id"])
+
     def scan_page(self, case_id):
         """Check a whole page without a bug report and propose every safe fix at once."""
-        case = self._case(case_id)
+        return self._scan(self._case(case_id), {})
+
+    def apply_suggestions(self, run_id, choices):
+        """Turn the suggestions a person accepted, plus the safe fixes, into a new proposal to approve."""
+        previous = self._entry(run_id)[0]
+        if previous.get("mode") != "scan" or previous["status"] not in ("proposed", "blocked") or previous.get("reportOnly"):
+            raise WorkflowError(409, "Suggestions can only be applied to a page check that is still open.")
+        if (not isinstance(choices, dict) or not choices or len(choices) > 1000
+                or not all(isinstance(key, str) and isinstance(value, str) for key, value in choices.items())):
+            raise WorkflowError(400, "Choose at least one suggestion to apply.")
+        offered = {finding["key"]: finding.get("suggestion") for finding in previous.get("findings") or []}
+        cleaned = {}
+        for key, value in choices.items():
+            cleaned[key] = suggest.clean_choice(offered.get(key), value)
+            if cleaned[key] is None:
+                raise WorkflowError(400, "One of the suggestions has a value that can’t be used. Check it and try again.")
+        return self._scan(self._case(previous["caseId"]), cleaned, previous)
+
+    def _scan(self, case, accepted, previous=None):
         source = case["html"]
         if not _bounded_text(source, MAX_PAGE_SOURCE_BYTES):
-            raise WorkflowError(400, f"Provide HTML of 1 to {MAX_PAGE_SOURCE_BYTES} UTF-8 bytes.")
+            raise WorkflowError(400, "Provide a page of at most 5 MB.")
         started = monotonic()
         run = _new_run(case, case["report"], source)
         run["mode"] = "scan"
-        _event(run, "Source", f"Read {len(source.encode('utf-8')):,} bytes of local HTML.")
+        run["reportOnly"] = bool(case.get("reportOnly"))
+        _event(run, "Source", f"Read {len(source.encode('utf-8')):,} bytes of " + (
+            f"HTML copied from {case['savedFrom']}." if case.get("kind") == "site" and case.get("savedFrom") else "local HTML."))
         proposal = None
         try:
             baseline = self.inspect_source(source)
@@ -151,16 +199,33 @@ class Workflow:
             _event(run, "Chromium", str(exc))
         else:
             reproduced = _reproduced_defects(baseline)
-            findings, patched, details = scan.plan(source, baseline, reproduced)
+            if scan.SEPARATE_STYLES.search(source):
+                run["stylesMissing"] = True
+                _event(run, "Chromium", "The page keeps its styles in separate files that weren’t supplied, so colors were not checked.")
+            findings, patched, details = scan.plan(source, baseline, reproduced, accepted)
+            if accepted:
+                findings, patched, details, refused = self._rehearse(source, baseline, reproduced, accepted)
+                run["basedOn"] = previous["id"]
+                count = len((details or {}).get("applied", []))
+                _event(run, "Suggestions", f"A person accepted {len(accepted)} suggestion{'s' if len(accepted) != 1 else ''}. "
+                                           f"A trial run in Chromium kept {count}." if refused else
+                       f"A person accepted {count} suggestion{'s' if count != 1 else ''}, and a trial run in Chromium confirmed them.")
             run["findings"] = findings
+            run["unsure"] = {"contrast": (baseline.get("audit") or {}).get("contrastUnsure", 0)}
             run["before"] = scan.before_checks(findings)
             run["screenReader"]["before"] = baseline.get("outline")
             fixable = sum("fix" in finding for finding in findings)
             _event(run, "Chromium", f"Checked the whole page and found {len(findings)} problem"
                                     f"{'s' if len(findings) != 1 else ''}, {fixable} with a safe fix.")
-            if patched is not None:
+            run["axe"] = {"before": self._axe(run, source), "after": None}
+            if run["reportOnly"]:
+                run["status"] = "reported" if findings else "clean"
+                run["decision"] = ("This is a report only. Landmark found these problems and changed nothing." if findings
+                                   else "Landmark found none of the problems it checks for.")
+                _event(run, "Guardrail", "Report only. Landmark edits only plain HTML that someone gave it to fix.")
+            elif patched is not None:
                 proposal = {"playbook": "scan", "original": source, "patched": patched,
-                            "baseline": baseline, "scan": details}
+                            "baseline": baseline, "scan": details, "axe": run["axe"]["before"]}
                 run["status"] = "proposed"
                 run["decision"] = "Landmark wrote safe fixes for the problems it can fix. Review them before anything is applied."
                 run["diff"] = _unified_diff(source, patched, case["sourcePath"])
@@ -175,6 +240,45 @@ class Workflow:
         run["elapsedMs"] = _milliseconds(started)
         self.store.insert(run, proposal)
         return run
+
+    def _rehearse(self, source, baseline, reproduced, accepted):
+        """Try the accepted suggestions in Chromium first, so one that has no effect can't sink the rest."""
+        accepted, important, refused = dict(accepted), set(), []
+        for _ in range(3):
+            findings, patched, details = scan.plan(source, baseline, reproduced, accepted, important)
+            applied = (details or {}).get("applied", [])
+            if not applied:
+                break
+            try:
+                observed = self.inspect_source(patched)
+            except BrowserUnavailable as exc:
+                raise WorkflowError(503, str(exc)) from exc
+            left = {item["key"] for item in scan.plan(patched, observed, _reproduced_defects(observed))[0]}
+            stuck = [key for key in applied if key in left]
+            if not stuck:
+                break
+            for key in stuck:
+                if key.startswith("contrast:") and key not in important:
+                    important.add(key)
+                else:
+                    refused.append(key)
+                    del accepted[key]
+        for finding in findings:
+            if finding["key"] in refused:
+                finding["person"] += " Landmark tried the value you chose, and the browser still reported the problem."
+        return findings, patched, details, refused
+
+    def _axe(self, run, source):
+        if self.second_opinion is None:
+            return None
+        result = self.second_opinion(source)
+        if result is None:
+            _event(run, "axe", "The axe second opinion was not available.")
+        else:
+            total = sum(item["count"] for item in result["violations"])
+            _event(run, "axe", f"axe-core {result['version']} found {total} problem{'s' if total != 1 else ''} "
+                               f"on the same page, as a second opinion.")
+        return result
 
     def _case(self, case_id):
         if not isinstance(case_id, str) or not _ID.fullmatch(case_id):
@@ -208,7 +312,7 @@ class Workflow:
     def report(self, run_id):
         """A page check that changed nothing still produces a report a person can act on."""
         run = self._entry(run_id)[0]
-        if run.get("mode") != "scan" or run["status"] not in ("blocked", "clean"):
+        if run.get("mode") != "scan" or run["status"] not in ("blocked", "clean", "reported"):
             raise WorkflowError(409, "Only a page check that changed nothing has a report to download.")
         case = self.cases.get(run["caseId"]) or next(
             (entry for entry in self._local_cases() if entry["id"] == run["caseId"]), None)
@@ -245,6 +349,9 @@ class Workflow:
                 remaining, _, _ = scan.plan(proposal["patched"], observed, _reproduced_defects(observed))
                 run["after"] = scan.verify(proposal, proposal["baseline"], observed, remaining, _verify_playbook)
                 run["findingsAfter"] = remaining
+                if proposal.get("axe") is not None:
+                    run["axe"]["after"] = self._axe(run, proposal["patched"])
+                    run["after"].append(axe.compare(proposal["axe"], run["axe"]["after"]))
             else:
                 run["after"] = _after_checks(proposal["playbook"], proposal["baseline"], observed)
                 run["witness"]["after"] = _witness(observed, [proposal["playbook"]])
@@ -274,6 +381,12 @@ class Workflow:
         if self.store.publish(run, approved_source):
             return run
         return self.get_run(run_id)
+
+
+def for_display(case):
+    """The workbench shows source as text, so it never needs megabytes of a saved site."""
+    html = case["html"]
+    return {**case, "html": html[:200_000], "htmlClipped": len(html)} if len(html) > 200_000 else case
 
 
 def _new_run(case, report, source):

@@ -8,8 +8,9 @@ confirm the agent's work but cannot shape it.
 import json
 from pathlib import Path
 
+from .paths import ROOT
 
-UPSTREAM = Path(__file__).resolve().parents[1] / "cases" / "upstream.json"
+UPSTREAM = ROOT / "cases" / "upstream.json"
 
 
 def load(path=UPSTREAM):
