@@ -10,3 +10,5 @@ handlers removed, stylesheets copied in, nothing else changed. Each file starts 
 - `gov-uk.html`: https://www.gov.uk/. Contains public sector information licensed under the Open Government Licence v3.0.
 - `aakanksha-portfolio.html`: https://www.aakankshasingh.tech/, the author's own site, rendered in Chromium first
   because it builds its HTML with JavaScript.
+- `hacker-news.html`: https://news.ycombinator.com/. © Y Combinator; no open licence. Kept as a local copy for an
+  accessibility demonstration only; remove it before publishing this repository.

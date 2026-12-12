@@ -330,6 +330,7 @@ function checkPageView() {
   for (const [filename, pageTitle, note, url, host] of [
     ["bootstrap-checkout.html", "Bootstrap checkout example", "Bootstrap’s official v5.2 checkout page",
       "https://getbootstrap.com/docs/5.2/examples/checkout/", "getbootstrap.com"],
+    ["hacker-news.html", "Hacker News front page", "The famous tech news site", "https://news.ycombinator.com/", "news.ycombinator.com"],
     ["gov-uk.html", "GOV.UK home page", "The UK government’s main website", "https://www.gov.uk/", "www.gov.uk"],
     ["aakanksha-portfolio.html", "Aakanksha’s portfolio", "A personal site built with React", "https://www.aakankshasingh.tech/", "aakankshasingh.tech"],
   ]) {

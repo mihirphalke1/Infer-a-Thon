@@ -150,7 +150,7 @@ class ChromiumPageCheckTests(unittest.TestCase):
         self.assertEqual(run["status"], "clean", run["findings"])
 
     def test_real_site_copies_are_accepted_and_checked(self):
-        for name, expected in [("gov-uk.html", "clean"),
+        for name, expected in [("hacker-news.html", "blocked"), ("gov-uk.html", "clean"),
                                ("aakanksha-portfolio.html", "clean")]:
             with self.subTest(name=name):
                 workflow, run = self.check((ROOT / "web/samples" / name).read_text(encoding="utf-8"))
