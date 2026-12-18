@@ -94,6 +94,46 @@ def comments_for(edits, results, changed):
     return comments, left
 
 
+def _example(finding):
+    """The element's opening tag with the attribute a person has to fill in, when Landmark knows which one."""
+    suggestion = finding.get("suggestion") or {}
+    tag = (finding.get("where") or "").strip()
+    if not (suggestion.get("needsInput") and suggestion.get("attribute") and tag.startswith("<") and tag.endswith(">")):
+        return None
+    end = -2 if tag.endswith("/>") else -1
+    return f'{tag[:end].rstrip()} {suggestion["attribute"]}="WHAT IT DOES"{tag[end:]}'
+
+
+def person_comments(results, changed):
+    """One comment on each changed line with problems only a person can fix: why, and what to write."""
+    lines = {}
+    for item in results:
+        if item.get("fixed") or not item.get("file") or not item.get("line"):
+            continue
+        path = os.path.relpath(item["file"])
+        if item["line"] in changed.get(path, set()):
+            lines.setdefault((path, item["line"]), []).append(item["finding"])
+    comments = []
+    for (path, line), findings in lines.items():
+        parts, seen = [], set()
+        for finding in findings:
+            if finding["key"] in seen:
+                continue
+            seen.add(finding["key"])
+            example = _example(finding)
+            # With an example the person edits the line; the app's "type it here" advice doesn't apply on GitHub.
+            summary = None if example else (finding.get("suggestion") or {}).get("summary")
+            advice = " ".join(part for part in (finding.get("person"), summary) if part)
+            part = f"- **{finding['title']}** ([WCAG {finding['rule']['criterion']}]({finding['rule']['url']})). {advice}"
+            if example:
+                part += f" Change the line like this, putting in what it does, then commit:\n\n  ```html\n  {example}\n  ```\n"
+            parts.append(part)
+        comments.append({"path": path, "line": line, "side": "RIGHT", "body":
+                         "**Landmark** can't fix this without guessing, so it needs you:\n\n" + "\n".join(parts)
+                         + "\n\nWhen you push, Landmark checks it again."})
+    return comments
+
+
 def review(markdown, edits, results, *, token=None, event_path=None):
     """Post one review on the current pull request. Returns the number of suggestion comments."""
     found = pull_request_from_event(event_path)
@@ -103,10 +143,12 @@ def review(markdown, edits, results, *, token=None, event_path=None):
     files = _request("GET", f"/repos/{repository}/pulls/{number}/files?per_page=100", token=token) or []
     changed = {item["filename"]: diff_lines(item.get("patch")) for item in files}
     comments, left = comments_for(edits, results, changed)
+    suggested = len(comments)
+    comments += person_comments(results, changed)
     body = markdown
     if left:
         body += (f"\n{len(left)} more proven fix{'es are' if len(left) != 1 else ' is'} on lines this pull request "
                  "didn't change. Run `landmark check --suggestions` locally to apply them.\n")
     _request("POST", f"/repos/{repository}/pulls/{number}/reviews", {
         "commit_id": head, "event": "COMMENT", "body": body, "comments": comments[:50]}, token=token)
-    return len(comments[:50])
+    return min(suggested, 50)

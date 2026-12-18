@@ -94,6 +94,25 @@ class CiTests(unittest.TestCase):
         self.assertIn("```suggestion\nfixed\n```", comments[0]["body"])
         self.assertEqual(left, [far])
 
+    def test_problems_that_need_a_person_get_a_comment_on_their_line(self):
+        unnamed = {**finding("button", "b", '<button class="pay" type="submit">'), "person": "Only a person knows what the button does.",
+                   "suggestion": {"summary": "Type what the button does.", "attribute": "aria-label", "needsInput": True}}
+        focus = {**finding("focus", "f", '<button class="pay" type="submit">'), "person": "A person should give it a visible focus style.",
+                 "suggestion": {"summary": "Add a :focus-visible style."}}
+        done = {**finding("button", "d", "<button>"), "person": "Only a person knows what the button does."}
+        results = [{"file": "index.html", "line": 2, "fixed": False, "finding": unnamed},
+                   {"file": "index.html", "line": 2, "fixed": False, "finding": focus},
+                   {"file": "index.html", "line": 3, "fixed": True, "finding": done},
+                   {"file": "index.html", "line": 40, "fixed": False, "finding": unnamed}]
+        comments = github.person_comments(results, {"index.html": {1, 2, 3}})
+        self.assertEqual(len(comments), 1)  # one per line, only on changed lines, never for a fixed problem
+        self.assertEqual((comments[0]["path"], comments[0]["line"], comments[0]["side"]), ("index.html", 2, "RIGHT"))
+        body = comments[0]["body"]
+        self.assertNotIn("```suggestion", body)
+        self.assertIn("Only a person knows what the button does.", body)
+        self.assertIn('<button class="pay" type="submit" aria-label="WHAT IT DOES">', body)
+        self.assertIn("Add a :focus-visible style.", body)
+
     def test_the_comment_says_which_problems_need_a_person_and_why(self):
         from types import SimpleNamespace
         fixed = {**finding("button", "b1", "<button>"), "person": "Only a person knows what the button does.",
