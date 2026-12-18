@@ -1,0 +1,2689 @@
+{
+ "checkedOn": "2026-12-18",
+ "sie": false,
+ "how": "These 25 popular home pages were checked once, with Landmark’s rules frozen, after tuning on a different set of 24 sites. Each kind of flag on each site was checked by a person on the live site; copies of one component share one verdict. Only the flags are saved, never copies of the sites.",
+ "tuning": {
+  "sites": [
+   "https://www.apple.com",
+   "https://www.microsoft.com",
+   "https://www.nytimes.com",
+   "https://www.theguardian.com",
+   "https://www.airbnb.com",
+   "https://www.booking.com",
+   "https://open.spotify.com",
+   "https://www.netflix.com",
+   "https://www.shopify.com",
+   "https://www.notion.so",
+   "https://www.figma.com",
+   "https://www.mozilla.org",
+   "https://www.python.org",
+   "https://www.nasa.gov",
+   "https://www.who.int",
+   "https://www.ikea.com",
+   "https://www.etsy.com",
+   "https://www.reddit.com",
+   "https://medium.com",
+   "https://edition.cnn.com",
+   "https://www.zomato.com",
+   "https://www.flipkart.com",
+   "https://vercel.com",
+   "https://linear.app"
+  ],
+  "fixed": [
+   "tabs that use the arrow keys (roving tabindex) across a whole tab list",
+   "cards covered by a see-through link",
+   "focus checks on controls hidden behind a cookie dialog",
+   "focus rings drawn with outline or shadow styles",
+   "1-pixel links hidden for screen readers",
+   "short footer links that fail only on height",
+   "<blink>, which no browser animates",
+   "full-screen sign-in layers taken for sticky bars",
+   "text the author shortens with “…”",
+   "two clear links with the same words",
+   "a logo’s <style> read as visible words",
+   "one moving carousel counted as many problems"
+  ]
+ },
+ "sites": [
+  {
+   "url": "https://www.adobe.com",
+   "status": "blocked",
+   "reason": "Refused automated browsers (error 403).",
+   "flags": []
+  },
+  {
+   "url": "https://www.dropbox.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "motion",
+     "title": "Something moves for ever, with no way to pause it",
+     "where": "<span class=\"cf-amb__blob cf-amb__blob--a\">",
+     "verdict": "real",
+     "why": "It keeps moving and there is no way to pause it."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<div class=\"_animationStandard_90hav_27 _animationRunning_90hav_35 dwg-box dwg-display--flex dwg-width--fit-content dwg-flex-direction--row dwg-justify-content-",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://slack.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "samelink",
+     "title": "Links with the same words go to different places",
+     "where": "<a href=\"https://slack.com/get-started?entry_point=nav_menu\" class=\"c-button v--primary v--left\" data-gtm-click=\"SignUp\" data-clog-click=\"\" data-clog-ui-element",
+     "verdict": "false alarm",
+     "why": "All three “Get started” links open the same sign-up page; only a tracking value and the country differ."
+    },
+    {
+     "kind": "samelink",
+     "title": "Links with the same words go to different places",
+     "where": "<a href=\"https://slack.com/intl/en-in/get-started?entry_point=home_page\" class=\"c-button v--primary\" data-gtm-click=\"SignUp\" data-clog-ui-element=\"cta_get_start",
+     "verdict": "false alarm",
+     "why": "All three “Get started” links open the same sign-up page; only a tracking value and the country differ."
+    },
+    {
+     "kind": "motion",
+     "title": "A video plays by itself and can’t be paused",
+     "where": "<video title=\"A user runs a deep research prompt with Slackbot to see where their pipeline is at risk\" class=\"c-billboard__video asset-text-carousel__asset acti",
+     "verdict": "false alarm",
+     "why": "The page has its own “Pause animation” buttons. Landmark only looked for the video’s built-in controls."
+    },
+    {
+     "kind": "motion",
+     "title": "A video plays by itself and can’t be paused",
+     "where": "<video class=\"c-billboard__carousel-video visible pause-on-scroll c-homepage-ai-switcher-v2 switch_timing--8\" autoplay=\"\" loop=\"\" tabindex=\"-1\" muted=\"\" playsin",
+     "verdict": "false alarm",
+     "why": "The page has its own “Pause animation” buttons. Landmark only looked for the video’s built-in controls."
+    }
+   ]
+  },
+  {
+   "url": "https://wordpress.org",
+   "status": "reported",
+   "reason": "",
+   "flags": []
+  },
+  {
+   "url": "https://www.cloudflare.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"absolute top-0 left-0 whitespace-nowrap\" aria-hidden=\"false\" style=\"opacity: 1; filter: blur(0px);\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"absolute top-0 left-0 whitespace-nowrap\" aria-hidden=\"false\" style=\"opacity: 1; filter: blur(0px);\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<small class=\"text-accent-100\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium whitespace-nowrap\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"font-medium\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h3 class=\"heading-visual-h6 text-inherit\" data-cms-path=\"pages.home.homeTailored.accentTitle\" data-cms-type=\"text\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"text-light-foreground\" data-cms-path=\"pages.home.homeTailored.accentDescription\" data-cms-type=\"text\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"text-foreground-100 font-mono whitespace-nowrap text-[12px] leading-[1.2] tracking-[-0.02em]\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span data-cms-path=\"build-sections.default.secondaryCtaText\" data-cms-type=\"text\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<div data-waveform-scroll=\"true\" class=\"flex h-full max-h-full items-center\" style=\"animation:waveform-scroll 20s linear infinite\">",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://www.ted.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "trap",
+     "title": "Keyboard focus gets stuck",
+     "where": "<iframe id=\"google_ads_iframe_/5641/ted3/web/home/atf_0\" name=\"google_ads_iframe_/5641/ted3/web/home/atf_0\" title=\"3rd party ad content\" width=\"728\" height=\"90\"",
+     "verdict": "false alarm",
+     "why": "Focus went into an advertisement frame, which Landmark can’t see inside. There is no evidence of a trap."
+    },
+    {
+     "kind": "reflow",
+     "title": "Zoomed in, the page scrolls sideways",
+     "where": "<div id=\"google_ads_iframe_/5641/ted3/web/home_0__container__\" style=\"border: 0pt none; width: 970px; height: 0px;\">",
+     "verdict": "real",
+     "why": "The page scrolls sideways at 320 pixels wide."
+    },
+    {
+     "kind": "spacing",
+     "title": "Text is cut off when spacing is wider",
+     "where": "<p class=\"line-clamp-3 line-clamp-5 text-text-secondary-on-light font-normal body2 text-tui-sm leading-tui-sm tracking-tui-compact-title\" dir=\"ltr\">",
+     "verdict": "false alarm",
+     "why": "The site already shortens this text to a few lines on purpose."
+    }
+   ]
+  },
+  {
+   "url": "https://www.npr.org",
+   "status": "not checked",
+   "reason": "The page didn’t finish loading in that run, so it isn’t counted.",
+   "flags": []
+  },
+  {
+   "url": "https://www.un.org",
+   "status": "blocked",
+   "reason": "Refused automated browsers (error 403).",
+   "flags": []
+  },
+  {
+   "url": "https://www.harvard.edu",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a id=\"v-6b24af93d1c50-link\" href=\"https://www.youtube.com/watch?v=8qOCU-dJsNc\" class=\"c-video__trigger\" data-js=\"c-video-trigger\" target=\"_blank\" rel=\"noopener",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a id=\"v-6b24af93d3f9c-link\" href=\"https://www.youtube.com/watch?v=QFT4uhm8i50\" class=\"c-video__trigger\" data-js=\"c-video-trigger\" target=\"_blank\" rel=\"noopener",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a class=\"c-card__wrapper-link\" id=\"p-6b24af93d56a9-link\" aria-labelledby=\"p-6b24af93d56a9-title\" aria-describedby=\"p-6b24af93d56a9-link\" data-js=\"target-link\"",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a class=\"c-card__wrapper-link\" id=\"p-6b24af93d572b-link\" aria-labelledby=\"p-6b24af93d572b-title\" aria-describedby=\"p-6b24af93d572b-link\" data-js=\"target-link\"",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a class=\"c-card__wrapper-link\" id=\"p-6b24af93d574f-link\" aria-labelledby=\"p-6b24af93d574f-title\" aria-describedby=\"p-6b24af93d574f-link\" data-js=\"target-link\"",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a id=\"v-6b24af93decbe-link\" href=\"https://www.youtube.com/watch?v=zNKsMrz0o6Q\" class=\"c-video__trigger\" data-js=\"c-video-trigger\" target=\"_blank\" rel=\"noopener",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a id=\"v-6b24af93dfc5d-link\" href=\"https://www.youtube.com/watch?v=lAYKOhlz-aM\" class=\"c-video__trigger\" data-js=\"c-video-trigger\" target=\"_blank\" rel=\"noopener",
+     "verdict": "false alarm",
+     "why": "The “visible” text is set to font-size 0, so nobody sees it. The link’s name is fine."
+    }
+   ]
+  },
+  {
+   "url": "https://www.mit.edu",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<a href=\"https://twitter.com/share?url=http://web.mit.edu/spotlight/waste-walls\" target=\"_blank\" class=\"spotlight__share-link js-share-link\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<a href=\"https://www.facebook.com/sharer/sharer.php?u=http://web.mit.edu/spotlight/waste-walls\" target=\"_blank\" class=\"spotlight__share-link js-share-link\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<a href=\"https://twitter.com/mit\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<a href=\"https://www.facebook.com/MITnews\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    }
+   ]
+  },
+  {
+   "url": "https://www.coursera.org",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"cds-149 cds-button-disableElevation cds-button-ghost css-coip2y\" tabindex=\"0\" type=\"button\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"cds-149 cds-button-disableElevation cds-button-ghost css-1p9f8pf\" tabindex=\"-1\" type=\"button\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"cds-149 cds-button-disableElevation cds-button-ghost css-1p9f8pf\" tabindex=\"-1\" type=\"button\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "reflow",
+     "title": "Zoomed in, the page scrolls sideways",
+     "where": "<span class=\"cds-Skeleton-root cds-ProductCard-gridSkeletonPreview cds-Skeleton-rect css-k5mpyx\" aria-hidden=\"true\">",
+     "verdict": "unsure",
+     "why": "The page was still showing loading placeholders when it was measured."
+    }
+   ]
+  },
+  {
+   "url": "https://www.khanacademy.org",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "heading",
+     "title": "The page has no main title",
+     "where": "",
+     "verdict": "false alarm",
+     "why": "The page has a main title; it appeared after Landmark had read the page."
+    }
+   ]
+  },
+  {
+   "url": "https://www.duolingo.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/bbe17e16aa4a106032d8e3521eaed13e.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/c8bad7c09aaf7bc29ddddc50808adb54.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/395c8a6ee9783610b578b02fda405e85.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/59a90a2cedd48b751a8fd22014768fd7.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/482fda142ee4abd728ebf4ccce5d3307.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/c71db846ffab7e0a74bc6971e34ad82e.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/635a09df9323279d39934a991edd4510.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/27d253ae1272917fc9f4a79459aacd53.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/de945d789e249dcd74333a6996472ef8.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/edea4fa18ff3e7d8c0282de3f102aaed.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/9ab6930a263c981b57f9d578ac97cae7.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/828bf0fea457d3beaaab3d6c0bfcc975.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/f773f1b240623072e48843ecdf90d756.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/6af84a7cb8e99ea8a567c2b9c55b9926.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/8db373482261397a3159d3f370eed2f3.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/6de7e4731b2a82a6458268e1a3d67ce4.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/b4d0e4f6451f504e1441eb93efdbea5e.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/ef0bfb96037b127473bd7bcbfde1a6ed.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/09eba3135efe8fe93a4662dba813b921.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/f818f545a703ddaa046ca8786e781742.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/73837fa39dbf1bcc4c95a17a58ed0ffb.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/8cb302b44c183c1a8ec3b90caf90d922.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/2ed8d0a73eab3c9cba0290e2b459684a.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/2880099b038848abbfd11104097953ad.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/312e21f793c555787d01a45e20ee8191.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/339c0413e542f19b234971d7740447e7.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/ec5835ac9f465ff3dad4b1b8725d4314.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/f7cee6cc09270371b097129faf792c2a.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/90b37d97edc66e830dc2286279548f67.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/bbc8ad0cfe2596d5193376ebdc3e969c.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/f095084e6ec400e631d62c3d95fefaa2.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/357e13bb10cf86fc06552d563957e2e6.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/eadd7804652170c33814a89482f1f353.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/f578430c9b7ab617c107893afbb501c0.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/335311988405b4354e1b6ae9037c02db.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/76d654213a8282b0ebc25b4f535ee003.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/bc80a9518cd6d5af6ae14e8b22b8a1f4.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/7c6e12bc57527843082f7f5bb77c9862.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/2b077d42185bc45d4896ed55f15c4fea.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/55bad151fa6a8d9e2376fc9697c671c8.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/9905aa3a86fcb9e351b0b3bfaf04d8b9.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://d35aaqx5ub95lt.cloudfront.net/vendor/112e1531d0ac198a9424bd1b0a7166e6.svg\" class=\"_1RsYI\" style=\"height: 27.7714px; width: 36px;\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span class=\"_2qfTm\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h2 class=\"_3X-2C\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"_1F7oE\" href=\"/efficacy\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h2 class=\"_3X-2C\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"KsAV5\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h2 class=\"_3X-2C\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"KsAV5\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h2 class=\"_3X-2C\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"KsAV5\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"KsAV5\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h1 class=\"_1FmL9\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a data-test=\"courses-link\" href=\"/courses\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://about.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://about.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/efficacy\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://duolingo.com/handbook\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://research.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://careers.duolingo.com/#careers\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://store.duolingo.com/\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://press.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://investors.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://about.duolingo.com#contact\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"\" href=\"/\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://schools.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://englishtest.duolingo.com/en\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://podcast.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/business\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/super\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/gift\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://blog.duolingo.com/duolingo-max/\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"//play.google.com/store/apps/details?hl=en&amp;id=com.duolingo&amp;referrer=utm_source%3Dduolingo.com%26utm_medium%3Dduolingo_web%26utm_content%3Ddownl",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"//itunes.apple.com/app/duolingo-learn-spanish-french/id570060128?mt=8\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a data-test=\"faq-link\" href=\"/help\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://duolingoschools.zendesk.com/hc/en-us\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://englishtest.duolingo.com/faq\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://status.duolingo.com/\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/guidelines\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/terms\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"/privacy\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://about.duolingo.com?dnsspi#dnsspi\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_30Vi6\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://blog.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://www.instagram.com/duolingo\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://www.tiktok.com/@duolingo\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://twitter.com/duolingo\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://www.youtube.com/user/duolingo\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a href=\"https://www.linkedin.com/company/duolingo\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<div class=\"_1LLyK\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ar.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//bn.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//cs.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//de.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//el.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//en.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//es.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//fr.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//hi.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//hu.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//id.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//it.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ja.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//kn.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ko.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//mr.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//dn.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//pa.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//pl.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//pt.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ro.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ru.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//sv.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ta.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//te.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//th.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//tl.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//tr.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//uk.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//ur.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//vi.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a aria-current=\"page\" class=\"FXHbm\" href=\"//zs.duolingo.com\">",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a data-test=\"get-started-top\" class=\"_1rcV8 _1VYyp _1ursp _7jW2t _2skPy _3u1lX\" href=\"/register\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<button class=\"_2V6ug _1ursp _7jW2t -TeUZ _2Ccfj\" data-test=\"have-account\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/en/en/Learn-English\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/chess\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/math\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/es/en/Learn-Spanish\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/fr/en/Learn-French\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/de/en/Learn-German\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/it/en/Learn-Italian\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/pt/en/Learn-Portuguese\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/nl-NL/en/Learn-Dutch\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/ja/en/Learn-Japanese\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/ar/en/Learn-Arabic\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/cs/en/Learn-Czech\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/cy/en/Learn-Welsh\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/da/en/Learn-Danish\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/el/en/Learn-Greek\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/eo/en/Learn-Esperanto\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/fi/en/Learn-Finnish\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/ga/en/Learn-Irish\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/gd/en/Learn-Scottish%20Gaelic\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/he/en/Learn-Hebrew\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/hi/en/Learn-Hindi\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/ht/en/Learn-Haitian%20Creole\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/hu/en/Learn-Hungarian\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/hv/en/Learn-High%20Valyrian\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/hw/en/Learn-Hawaiian\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/id/en/Learn-Indonesian\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/ko/en/Learn-Korean\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "focus",
+     "title": "You can’t see where the keyboard is",
+     "where": "<a class=\"_1nZQi\" href=\"/course/la/en/Learn-Latin\">",
+     "verdict": "real",
+     "why": "Checked on the live site: focusing it changes nothing on screen."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"fs-unmask\" id=\"overlays\" onclick=\"\">",
+     "verdict": "false alarm",
+     "why": "An empty click handler on a page-wide container, not a control."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<svg class=\"yg19_ _219j-\" fill=\"none\" viewBox=\"0 0 16 16\">",
+     "verdict": "unsure",
+     "why": "We couldn’t tell what the icon does."
+    }
+   ]
+  },
+  {
+   "url": "https://www.paypal.com",
+   "status": "blocked",
+   "reason": "Refused automated browsers (error 403).",
+   "flags": []
+  },
+  {
+   "url": "https://www.atlassian.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<h2 class=\"_1pfhidpf _6rthidpf hover-heading\">",
+     "verdict": "false alarm",
+     "why": "On screen the text is white on dark grey. The page paints the text in a way Landmark doesn’t read yet."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p class=\"body-lg\" style=\"margin-block-start:var(--ds-space-100, 8px);margin-block-end:var(--ds-space-400, 32px)\">",
+     "verdict": "false alarm",
+     "why": "On screen the text is white on dark grey. The page paints the text in a way Landmark doesn’t read yet."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<ul class=\"_1bsb1ns9 _o5721q9c _qtt8glyw _ca0qidpf _u5f3idpf _n3tdidpf _19bvidpf _19pkidpf _2hwxidpf _otyridpf _18u0idpf _1e0c1txw _gy1pxncg _4t3izwfg _99s6xncg",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://www.hubspot.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "placeholder",
+     "title": "A form field has only a placeholder",
+     "where": "<input class=\"global-nav-site-search-input cl-input-input\" name=\"q\" type=\"search\" data-global-nav-search-results-page=\"\" placeholder=\"Search HubSpot\" value=\"\" a",
+     "verdict": "real",
+     "why": "The field’s label is empty, so the hint text is its only name."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -primary -small -light ga_nav_link homepage-hp-nav \" href=\"https://offers.hubspot.com/crm-platform-demo?hubs_signup-url=www.hubspot.com/&amp",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -secondary -small -light ga_nav_link homepage-hp-nav2 \" href=\"https://app.hubspot.com/signup-hubspot/crm?hubs_signup-url=www.hubspot.com%2F&",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -primary -large wf-page-header_content-ctas-cta homepage-hero \" data-cl-theme=\"light\" href=\"https://offers.hubspot.com/crm-platform-demo?hub",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -secondary -large wf-page-header_content-ctas-cta homepage-hero2 \" data-cl-theme=\"light\" href=\"https://app.hubspot.com/signup-hubspot/crm?hu",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -primary -medium wf-flexible-section-header_content-cta homepage-products\" href=\"https://offers.hubspot.com/crm-platform-demo?hubs_signup-ur",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -secondary -medium wf-flexible-section-header_content-cta homepage-products2\" href=\"https://app.hubspot.com/signup-hubspot/crm?hubs_signup-u",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<a class=\"cl-button -primary -medium homepage-bottom\" data-cl-theme=\"dark\" href=\"https://offers.hubspot.com/crm-platform-demo?hubs_signup-url=www.hubspot.com/&a",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<span class=\"global-nav-utility-link cl-navLink-link\" data-global-nav-language-element=\"\" data-cy=\"global-nav-current-language\">",
+     "verdict": "false alarm",
+     "why": "The words sit next to a real menu button that a keyboard reaches."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<span class=\"global-nav-utility-link cl-navLink-link\" data-cy=\"global-nav-current-language\">",
+     "verdict": "false alarm",
+     "why": "The words sit next to a real menu button that a keyboard reaches."
+    }
+   ]
+  },
+  {
+   "url": "https://www.zoom.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://st1.zoom.us/homepage/20261215-1312/primary/dist/assets/images/privacyoptions.png\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "image",
+     "title": "An image has no description",
+     "where": "<img src=\"https://trkn.us/pixel/conv/ppt=27269;g=homepage;gid=72169;ord=9454277848577.332;v=120\" width=\"1\" height=\"1\">",
+     "verdict": "real",
+     "why": "The picture has no alt attribute at all."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<p>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot custom-swiper-slider__dot--active\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"custom-swiper-slider__dot\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    }
+   ]
+  },
+  {
+   "url": "https://www.samsung.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/smartphones/galaxy-z-fold8/buy/\" class=\"co73-feature-cards__link\" aria-label=\"buy\" target=\"_self\" an-tr=\"co73_feature cards-home-banner-homecontent",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/smartphones/galaxy-z-flip8/buy/\" class=\"co73-feature-cards__link\" aria-label=\"buy\" target=\"_self\" an-tr=\"co73_feature cards-home-banner-homecontent",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/tablets/galaxy-tab-s12/buy/\" class=\"co73-feature-cards__link\" aria-label=\"Buy\" target=\"_self\" an-tr=\"co73_feature cards-home-banner-homecontent_cli",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/lifestyle-tvs/the-frame/ls03he-65-inch-the-frame-smart-tv-qa65ls03heulxl/\" class=\"co73-feature-cards__link\" aria-label=\"buy\" target=\"_self\" an-tr=\"",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/monitors/gaming/odyssey-oled-g8-g80sh-27-inch-4k-uhd-240hz-ls27hg800swxxl/\" class=\"co73-feature-cards__link\" aria-label=\"Buy\" target=\"_self\" an-tr=",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/refrigerators/double-door/\" class=\"co73-feature-cards__link\" aria-label=\"Buy\" target=\"_self\" an-tr=\"co73_feature cards-home-banner-homecontent_clic",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a href=\"/in/air-conditioners/all-air-conditioners/?bespoke-ai-windfree-ac/\" class=\"co73-feature-cards__link\" aria-label=\"Buy\" target=\"_self\" an-tr=\"co73_featur",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<button class=\"co75-explore-carousel__name-wrap co75-explore-carousel__cta--video\" data-video-embed=\"false\" data-video-type=\"youtube\" aria-label=\"Livestream You",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    },
+    {
+     "kind": "labelname",
+     "title": "Its spoken name doesn’t match the words on screen",
+     "where": "<a class=\"footer-language__anchor\" href=\"/in/function/ipredirection/ipredirectionLocalList/\" aria-label=\"Choose your location or language\" an-tr=\"nv02_footer bo",
+     "verdict": "real",
+     "why": "The spoken name leaves out the words on screen."
+    }
+   ]
+  },
+  {
+   "url": "https://www.uber.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "obscured",
+     "title": "Something covers the control in focus",
+     "where": "<a data-baseweb=\"link\" aria-label=\"\" data-testid=\"link-logo\" href=\"https://help.uber.com/\" target=\"_self\" data-tracking-name=\"_eec9ad33-2623-400f-8403-f7e01c3c1",
+     "verdict": "unsure",
+     "why": "The sticky bar didn’t appear when we looked again."
+    },
+    {
+     "kind": "motion",
+     "title": "A video plays by itself and can’t be paused",
+     "where": "<video autoplay=\"\" height=\"100%\" loop=\"\" muted=\"\" playsinline=\"\" width=\"100%\">",
+     "verdict": "real",
+     "why": "It keeps moving and there is no way to pause it."
+    }
+   ]
+  },
+  {
+   "url": "https://www.india.gov.in",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "heading",
+     "title": "The page has no main title",
+     "where": "",
+     "verdict": "real",
+     "why": "Checked on the live site: there is no main heading a screen reader can reach."
+    }
+   ]
+  },
+  {
+   "url": "https://about.gitlab.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "motion",
+     "title": "Something moves for ever, with no way to pause it",
+     "where": "<ul class=\"marquee__content\" data-v-91580741=\"\">",
+     "verdict": "real",
+     "why": "It keeps moving and there is no way to pause it."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<ul class=\"marquee__content\" data-v-91580741=\"\">",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://www.docker.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"pager__dot\" type=\"button\" aria-label=\"Go to post 2\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"pager__dot\" type=\"button\" aria-label=\"Go to post 3\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"pager__dot\" type=\"button\" aria-label=\"Go to post 4\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "target",
+     "title": "A target is too small to tap",
+     "where": "<button class=\"pager__dot\" type=\"button\" aria-label=\"Go to post 5\">",
+     "verdict": "real",
+     "why": "A small control, close to others."
+    },
+    {
+     "kind": "motion",
+     "title": "Something moves for ever, with no way to pause it",
+     "where": "<span class=\"hw-dhi-stack__label\">",
+     "verdict": "real",
+     "why": "It keeps moving and there is no way to pause it."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<span class=\"hw-dhi-stack__label\">",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://www.nationalgeographic.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "label",
+     "title": "A custom form field has no name",
+     "where": "<div class=\"Carousel__Outer relative flex overflow-hidden\" role=\"listbox\">",
+     "verdict": "real",
+     "why": "The custom list has no name."
+    },
+    {
+     "kind": "label",
+     "title": "A custom form field has no name",
+     "where": "<div class=\"Carousel__Outer relative flex overflow-hidden\" role=\"listbox\">",
+     "verdict": "real",
+     "why": "The custom list has no name."
+    },
+    {
+     "kind": "label",
+     "title": "A custom form field has no name",
+     "where": "<div class=\"Carousel__Outer relative flex overflow-hidden\" role=\"listbox\">",
+     "verdict": "real",
+     "why": "The custom list has no name."
+    },
+    {
+     "kind": "label",
+     "title": "A custom form field has no name",
+     "where": "<div class=\"Carousel__Outer relative flex overflow-hidden\" role=\"listbox\">",
+     "verdict": "real",
+     "why": "The custom list has no name."
+    },
+    {
+     "kind": "heading",
+     "title": "The page has no main title",
+     "where": "",
+     "verdict": "real",
+     "why": "Checked on the live site: there is no main heading a screen reader can reach."
+    },
+    {
+     "kind": "button",
+     "title": "A button has no name",
+     "where": "<button aria-hidden=\"false\" tabindex=\"0\" type=\"button\" class=\"CarouselArrow CarouselArrow--dark CarouselArrow--right\">",
+     "verdict": "real",
+     "why": "The button’s only name is inside a part hidden from screen readers."
+    },
+    {
+     "kind": "button",
+     "title": "A button has no name",
+     "where": "<button aria-hidden=\"false\" tabindex=\"0\" type=\"button\" class=\"CarouselArrow CarouselArrow--dark CarouselArrow--right\">",
+     "verdict": "real",
+     "why": "The button’s only name is inside a part hidden from screen readers."
+    },
+    {
+     "kind": "button",
+     "title": "A button has no name",
+     "where": "<button aria-hidden=\"false\" tabindex=\"0\" type=\"button\" class=\"CarouselArrow CarouselArrow--dark CarouselArrow--right\">",
+     "verdict": "real",
+     "why": "The button’s only name is inside a part hidden from screen readers."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/a3753db0-7f6d-41c0-a97f-841f96b45584",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/64d846eb-837a-4585-aa0a-6b902a587290",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/b7ba740a-9511-4c39-83dc-027b19d169c1",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/c1f7c46f-f666-4e79-8d",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/d304496b-de40-49f9-b131-dc34948894e4",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/b4e0bf86-6bcf-4577-94",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/94ad3635-e9e4-4d86-923d-bbfdf6f4ef6b",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/e75f8140-e0ce-4b3b-a3ab-a73073dbc7df",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/8b2f8ab3-c773-43a8-8bce-d663c3b26b55",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/a3753db0-7f6d-41c0-a97f-841f96b45584",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"0\" href=\"https://www.nationalgeographic.com/tv/show/64d846eb-837a-4585-aa0a-6b902a587290\"",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/b7ba740a-9511-4c39-83dc-027b19d169c1",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/c1f7c46f-f666-4e79-8d",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/d304496b-de40-49f9-b131-dc34948894e4",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/b4e0bf86-6bcf-4577-94",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/94ad3635-e9e4-4d86-923d-bbfdf6f4ef6b",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/e75f8140-e0ce-4b3b-a3ab-a73073dbc7df",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/8b2f8ab3-c773-43a8-8bce-d663c3b26b55",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/a3753db0-7f6d-41c0-a97f-841f96b45584",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/64d846eb-837a-4585-aa0a-6b902a587290",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/b7ba740a-9511-4c39-83dc-027b19d169c1",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/c1f7c46f-f666-4e79-8d",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/d304496b-de40-49f9-b131-dc34948894e4",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/movies-and-specials/b4e0bf86-6bcf-4577-94",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/94ad3635-e9e4-4d86-923d-bbfdf6f4ef6b",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/e75f8140-e0ce-4b3b-a3ab-a73073dbc7df",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"AnchorLink AnchorLink--dark BackgroundImage__Link\" tabindex=\"-1\" href=\"https://www.nationalgeographic.com/tv/show/8b2f8ab3-c773-43a8-8bce-d663c3b26b55",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"MediaPlaceholder__Button flex flex-center-all\" role=\"button\" aria-label=\"Play video: Exclusive: Elusive Megamouth Sharks Seen in Rare Video\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"MediaPlaceholder__Button flex flex-center-all\" role=\"button\" aria-label=\"Play video: Will the Bayeux Tapestry Finally Give Up Its Secrets?\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    },
+    {
+     "kind": "keyboard",
+     "title": "A control only works with a mouse",
+     "where": "<div class=\"MediaPlaceholder__Button flex flex-center-all\" role=\"button\" aria-label=\"Play video: Will the Bayeux Tapestry Finally Give Up Its Secrets?\">",
+     "verdict": "real",
+     "why": "It acts like a control, but the keyboard can’t reach it."
+    }
+   ]
+  },
+  {
+   "url": "https://www.theverge.com",
+   "status": "reported",
+   "reason": "",
+   "flags": [
+    {
+     "kind": "heading",
+     "title": "The page has no main title",
+     "where": "",
+     "verdict": "real",
+     "why": "Checked on the live site: there is no main heading a screen reader can reach."
+    },
+    {
+     "kind": "link",
+     "title": "A link has no name",
+     "where": "<a class=\"_1pegheu1\" href=\"https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/Influences-main-mock.png?quality=90&amp;strip=all&amp;crop=0,0,100,1",
+     "verdict": "real",
+     "why": "The link has no text, label or picture description."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "contrast",
+     "title": "Some text is hard to read",
+     "where": "<span>",
+     "verdict": "real",
+     "why": "The colors measured below WCAG’s minimum."
+    },
+    {
+     "kind": "motion",
+     "title": "Something moves for ever, with no way to pause it",
+     "where": "<div class=\"shu1iw4 shu1iw3\" style=\"--kicker-drift-duration: 28s; --kicker-drift-scale: 0.2; --kicker-drift-x: 0%; --kicker-drift-y: 0%; --kicker-drift-delay: -",
+     "verdict": "real",
+     "why": "It keeps moving and there is no way to pause it."
+    },
+    {
+     "kind": "animation",
+     "title": "It ignores “reduce motion”",
+     "where": "<div class=\"shu1iw4 shu1iw3\" style=\"--kicker-drift-duration: 28s; --kicker-drift-scale: 0.2; --kicker-drift-x: 0%; --kicker-drift-y: 0%; --kicker-drift-delay: -",
+     "verdict": "real",
+     "why": "It still moves with “reduce motion” turned on."
+    }
+   ]
+  },
+  {
+   "url": "https://www.nhs.uk",
+   "status": "reported",
+   "reason": "",
+   "flags": []
+  }
+ ]
+}
