@@ -300,14 +300,13 @@ function wayPanel(way) {
       "Open any website, sign in if you need to, and click the Landmark icon.",
       "The report opens here. The website is never changed."]) steps.append(element("li", "", text));
     panel.append(element("p", "extension-note", "For now, add the extension by hand. It will be on the Chrome Web Store later."), steps,
-      element("p", "field-hint way-limit", "The extension only reports. It sees the page as your browser shows it, not the code behind it, so it can’t write fixes. For fixes, give Landmark the page’s HTML file, or run it on your code from a terminal or Claude Code."));
+      element("p", "field-hint way-limit", "The extension only reports. It sees the page as your browser shows it, not the code behind it, so it can’t write fixes. For fixes, give Landmark the page’s HTML file."));
   } else if (way === "file") {
     panel.append(fileForm());
   } else {
-    for (const [label, command] of [
-      ["Add it to Claude Code (MCP)", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo landmark-mcp"],
-    ]) {
-      const block = element("div", "command");
+    const source = "git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo";
+    const commandRow = (label, command) => {
+      const row = element("li", "command-step");
       const code = element("pre", "command-text");
       code.append(element("code", "", command));
       const copy = action("", "button button-outline copy-button", async () => {
@@ -321,10 +320,18 @@ function wayPanel(way) {
       });
       copy.append(icon("copy"), element("span", "", "Copy"));
       copy.setAttribute("aria-label", `Copy: ${label}`);
-      block.append(element("p", "command-label", label), code, copy,
-        element("p", "command-note", "Claude Code gets 13 tools, and by default can’t approve its own fixes."));
-      panel.append(block);
-    }
+      row.append(element("p", "command-step-label", label), code, copy);
+      return row;
+    };
+    const block = element("div", "command");
+    const steps = element("ol", "command-steps");
+    steps.append(
+      commandRow("Download the browser Landmark checks in. Once only.", `uvx --from ${source} landmark-mcp --setup`),
+      commandRow("Add Landmark to Claude Code.", `claude mcp add landmark -- uvx --from ${source} landmark-mcp`),
+      commandRow("Check it’s connected. It should say landmark: ✓ Connected.", "claude mcp list"));
+    block.append(element("p", "command-label", "Add it to Claude Code (MCP)"), steps,
+      element("p", "command-note", "Sites that block robots, like amazon.com, can’t be checked this way. Use the extension in your own browser."));
+    panel.append(block);
     const repo = element("div", "command");
     const link = element("a", "command-link", "Open the repository on GitHub");
     link.href = "https://github.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo#readme";

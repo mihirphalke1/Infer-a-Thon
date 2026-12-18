@@ -113,8 +113,11 @@ def check(axe_path, scheme="light"):
 
         # Your terminal or agent: the Claude Code command first, then the repository for the terminal and CI.
         page.locator("#way-terminal").click()
-        expect(page.locator(".command-text")).to_have_count(1)
-        expect(page.locator(".command-text")).to_contain_text("claude mcp add landmark")
+        expect(page.locator(".command-text")).to_have_count(3)
+        expect(page.locator(".command-text").nth(0)).to_contain_text("landmark-mcp --setup")
+        expect(page.locator(".command-text").nth(1)).to_contain_text("claude mcp add landmark")
+        expect(page.locator(".command-text").nth(1)).to_contain_text("@mentoring-demo")
+        expect(page.locator(".command-prompts")).to_have_count(0)
         expect(page.locator(".command-link")).to_have_attribute("href", re.compile(r"github\.com/mihirphalke1/Infer-a-Thon"))
         audit("terminal way")
         fits("terminal way")

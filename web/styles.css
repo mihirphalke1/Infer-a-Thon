@@ -2285,6 +2285,11 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .paste-html > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .paste-html[open] > summary { margin-bottom: 10px; }
 .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; margin-bottom: 16px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); }
+.command-steps { grid-column: 1 / -1; display: grid; gap: 16px; margin: 4px 0; padding-left: 1.4em; }
+.command-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
+.command-step::marker { font-weight: 700; }
+.command-step-label { grid-column: 1 / -1; }
+.command-step-label { margin: 0; font-weight: 600; }
 .command-note { grid-column: 1 / -1; margin: 0; color: var(--muted, inherit); font-size: 0.92rem; }
 .command-link { justify-self: start; font-weight: 650; color: var(--ink); text-underline-offset: 3px; }
 .command-label { grid-column: 1 / -1; font-weight: 650; }
