@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Landmark Lens</title><link rel="stylesheet" href="lens.css"></head>
+<body class="popup">
+  <h1>Landmark Lens</h1>
+  <p>Checks this page as you see it, with your login. Nothing on the page is changed. It goes to Landmark on this computer (<span id="where">http://127.0.0.1:4173</span>).</p>
+  <button id="check" type="button">Check this page</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <details>
+    <summary>Settings</summary>
+    <label for="api">Landmark address</label>
+    <input id="api" type="url" placeholder="http://127.0.0.1:4173" autocomplete="url">
+    <button id="save" type="button">Save settings</button>
+  </details>
+  <script src="popup.js" type="module"></script>
+</body></html>
