@@ -101,17 +101,34 @@ class StandardScoresTests(unittest.TestCase):
         self.assertEqual(fixing["wrong"], 0)
         check("2. Fixing labels", "2. Fixing labels", fixing["right"], fixing["leftToPerson"],
               holding["total"] - holding["heldBack"], holding["heldBack"])
+        # Test 3: flags on held-out real websites. No answer key, so precision only.
+        sites = saved("real-sites.json")["sites"]
+        reported = [site for site in sites if site["status"] == "reported"]
+        verdicts = [flag["verdict"] for site in reported for flag in site["flags"]]
+        real, false, unsure = (verdicts.count(name) for name in ("real", "false alarm", "unsure"))
+        start = section.index("<caption>3. Flags on real websites</caption>")
+        box = section[start:section.index("</table>", start)]
+        self.assertEqual([int(value) for value in re.findall(r'<td class="\w+">(\d+)<span>', box)], [real, false, unsure])
+        start = section.index('<th scope="row">3. Flags on real websites</th>')
+        line = section[start:section.index("</tr>", start)]
+        self.assertIn(f"<td>{percent(real / (real + false + unsure))}</td>", line)
+        self.assertIn(f"The {len(reported)} websites", section)
+        self.assertIn(f"{sum(site['status'] == 'blocked' for site in sites)} more sites refused automated browsers", section)
+        for site in reported:
+            self.assertIn(f'href="{site["url"]}"', section)
+        # The picture check, now shown with what SIE adds.
         pictures = saved("swap.json")["pictures"]
         caught, swapped = pictures["caught"] + pictures["foreignCaught"], pictures["swapped"] + pictures["foreign"]
-        check("3. Checking picture descriptions, with SIE", "3. Checking picture descriptions, with SIE",
-              caught, swapped - caught, pictures["original"], pictures["items"] - pictures["original"])
+        sie = page[page.index('id="sie-proof-title"'):]
+        self.assertIn(f"We moved {swapped} real descriptions onto the wrong picture. SIE caught {caught}.", sie)
+        self.assertIn(f"It also flagged {pictures['original']} pictures", sie)
         different = page[page.index('id="different-title"'):page.index('id="sie-proof-title"')]
         self.assertIn(f"{fixing['right']} labels fixed and {fixing['wrong']} wrong", different)
         self.assertIn(f"caught {caught} of {swapped} descriptions", different)
         self.assertIn(f"{holding['heldBack']} of {holding['total']} such forms", different)
         self.assertNotIn("axe", page[page.index('id="proof-title"'):page.index('data-tab="impact"')])
         for url in saved("swap.json")["pages"]["first"] + saved("swap.json")["pages"]["second"]:
-            self.assertIn(f'href="{url}"', section)
+            self.assertIn(f'href="{url}"', sie)
         ranks = saved("history-results-serverless.json")["results"]
         self.assertIn(f"<strong>{percent(ranks['bm25']['recall@1'])}</strong> <span>Keyword search", page)
         self.assertIn(f"<strong>{percent(ranks['sieDense+Qwen/Qwen3-Reranker-0.6B']['recall@1'])}</strong> <span>Landmark with Superlinked SIE", page)

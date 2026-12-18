@@ -31,7 +31,7 @@ def clean_server():
                 server.terminate()
 
 
-def check(axe_path, site=None, scheme="light"):
+def check(axe_path, scheme="light"):
     findings = {}
     failures = []
     measurements = {}
@@ -101,29 +101,21 @@ def check(axe_path, site=None, scheme="light"):
         audit("three ways")
         fits("three ways")
 
-        # A website: the extension's steps, and an address box that refuses this computer.
+        # A website: only the extension, with its steps. There is no address box.
         page.locator("#way-website").click()
         expect(page.locator("#way-title")).to_be_focused()
         expect(page.locator(".way-steps li")).to_have_count(4)
-        page.locator("#site-url").fill("localhost")
-        page.locator("#check-site").click()
-        expect(page.locator("#site-error")).to_contain_text("public website")
-        audit("website refused")
-        if site:
-            page.locator("#site-url").fill(site)
-            page.locator("#check-site").click()
-            expect(page.locator(".result-badge")).to_have_text("Report ready", timeout=90000)
-            assert page.locator("#approve-run").count() == 0
-            audit("website report")
-            fits("website report")
-            page.locator(".back-action").first.click()
-        else:
-            page.locator(".back-action").click()
+        expect(page.locator(".way-website .extension-note")).to_contain_text("Chrome Web Store")
+        assert page.locator("#site-url").count() == 0
+        audit("website way")
+        fits("website way")
+        page.locator(".back-action").click()
 
-        # Your terminal or agent: the commands, ready to copy.
+        # Your terminal or agent: the Claude Code command first, then the repository for the terminal and CI.
         page.locator("#way-terminal").click()
-        expect(page.locator(".command-text")).to_have_count(2)
-        expect(page.locator(".command-text").first).to_contain_text("landmark check")
+        expect(page.locator(".command-text")).to_have_count(1)
+        expect(page.locator(".command-text")).to_contain_text("claude mcp add landmark")
+        expect(page.locator(".command-link")).to_have_attribute("href", re.compile(r"github\.com/mihirphalke1/Infer-a-Thon"))
         audit("terminal way")
         fits("terminal way")
         page.locator(".back-action").click()
@@ -187,9 +179,14 @@ def check(axe_path, site=None, scheme="light"):
         expect(page.locator("#apply-suggestions")).to_be_disabled(timeout=30000)
         page.get_by_role("button", name="Choose every ready suggestion").click()
         expect(page.locator("#apply-suggestions")).to_be_enabled()
+        expect(page.locator("#approve-run")).to_be_disabled()  # unsent choices pause approval
+        page.locator(".fix-choice input").first.uncheck()  # leave one certain fix out
         audit("suggestions chosen")
         page.locator("#apply-suggestions").click()
         expect(page.locator(".finding-accepted").first).to_be_visible(timeout=60000)
+        expect(page.locator(".finding.is-left-out")).to_have_count(1)
+        expect(page.locator(".finding.is-left-out .finding-note")).to_contain_text("You left this fix out")
+        expect(page.locator("#approve-run")).to_be_enabled()
         audit("suggestions added to the change")
         page.locator("#approve-run").click()
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=60000)
@@ -198,8 +195,7 @@ def check(axe_path, site=None, scheme="light"):
         expect(page.locator(".metric-grid").first).to_be_visible()
         fits("metrics")
         browser.close()
-    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, the three ways in, refused website address, terminal commands, whole-page check of the sample page with keyboard approval and verification, JSON/HTML download, See it, reload, past checks, accepted suggestions, saved metrics"
-            + (", live website report" if site else ""),
+    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, the three ways in, the extension steps, the Claude Code command and repository link, whole-page check of the sample page with keyboard approval and verification, JSON/HTML download, See it, reload, past checks, accepted suggestions with one certain fix left out, saved metrics",
             "widths": measurements, "axeVersion":"4.10.3" if axe_path else None, "axeViolations": findings,
             "pageErrors":failures}
 
@@ -207,10 +203,9 @@ def check(axe_path, site=None, scheme="light"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--axe", type=Path, default=ROOT / "landmark/vendor/axe.min.js", help="Path to axe.min.js (the bundled axe-core 4.10.3 by default)")
-    parser.add_argument("--site", help="Also check this public website, which needs the internet")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = check(args.axe, args.site)
+    report = check(args.axe)
     # The whole flow again in the dark theme, which the page picks from the system setting.
     dark = check(args.axe, scheme="dark")
     report["axeViolations"].update(dark["axeViolations"])

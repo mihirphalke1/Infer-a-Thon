@@ -1794,6 +1794,13 @@ input.visually-hidden:focus-visible + *, .file-pick:has(+ input:focus-visible) {
 .suggestion-more summary { width: fit-content; padding: 4px 0; color: var(--accent-ink); font-weight: 600; cursor: pointer; }
 .suggestion-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .suggestion-bar .field-hint { flex-basis: 100%; margin: 0; }
+.fix-choice { display: flex; align-items: flex-start; gap: 10px; }
+.fix-choice input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-ink); }
+.fix-choice input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fix-keep { cursor: pointer; }
+.finding.is-left-out .fix-keep strong { text-decoration: line-through; color: var(--muted); }
+.apply-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.apply-row .field-hint, .approval-wait { margin: 0; }
 .finding-accepted { justify-self: start; padding: 2px 9px; border-radius: 999px; color: var(--accent-ink); background: var(--go-tint-2); font-size: 0.78rem; }
 .axe-line { color: var(--ink) !important; }
 .axe-panel { margin-top: 12px; }
@@ -2277,9 +2284,11 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .paste-html > summary { width: fit-content; color: var(--accent-ink); cursor: pointer; }
 .paste-html > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .paste-html[open] > summary { margin-bottom: 10px; }
-.command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-bottom: 22px; }
+.command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; margin-bottom: 16px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); }
+.command-note { grid-column: 1 / -1; margin: 0; color: var(--muted, inherit); font-size: 0.92rem; }
+.command-link { justify-self: start; font-weight: 650; color: var(--ink); text-underline-offset: 3px; }
 .command-label { grid-column: 1 / -1; font-weight: 650; }
-.command-text { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 12px; background: var(--surface-2); font-family: var(--mono); font-size: 0.85rem; }
+.command-text { margin: 0; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 0.88rem; }
 .copy-button { display: inline-flex; align-items: center; gap: 6px; }
 .copy-button .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 @media (max-width: 780px) {
@@ -2290,3 +2299,6 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .file-form .file-pick.button-primary:hover { color: var(--on-fill-warm); background: var(--fill-deep); filter: brightness(1.15); }
 .file-form .file-pick svg { transform: none; }
 .command-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.table-note { max-width: 72ch; margin: 18px 0 6px; color: var(--muted); }
+.table-note a { color: var(--ink); }
+.extension-note { margin: 4px 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }

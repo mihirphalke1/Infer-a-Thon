@@ -1,5 +1,5 @@
 import { speakLines } from "./story.js";
-import { axePanel, suggestionPanel } from "./suggestions.js";
+import { applyButton, axePanel, fixChooser, hasChoices, suggestionPanel, watchChoices } from "./suggestions.js";
 import { action, element, icon, modeLabels, snippet, statusLabels, timeElement } from "./ui.js";
 import { once, prefersReducedMotion, verticalCutReveal } from "./motion.js";
 
@@ -497,8 +497,14 @@ function approvalPanel(run, pending, busy, onApprove) {
   const verifying = pending?.type === "approve";
   const approve = action(verifying ? "Verifying in Chromium…" : "Approve & verify", "button button-approve", () => onApprove(run), verifying ? undefined : "arrow");
   approve.id = "approve-run";
-  approve.disabled = busy || !run.digest;
   if (verifying) approve.prepend(element("span", "spinner"));
+  const wait = element("p", "field-hint approval-wait", "Apply your changes first, then approve the new lines.");
+  watchChoices(run, approve, () => {
+    const changed = hasChoices(run);
+    approve.disabled = busy || !run.digest || changed;
+    wait.hidden = !changed;
+  });
+  text.append(wait);
   section.append(text, approve);
   return section;
 }
@@ -717,13 +723,25 @@ function startStep(list, run) {
   if (body.length) storyStep(list, "done", order?.first?.length ? "Fix these first" : "What it tested", ...body);
 }
 
+function applyRow(run, busy, pending, onApply) {
+  const row = element("div", "apply-row");
+  const note = element("p", "field-hint", "Changed your choices? Apply them, and Landmark rewrites and rechecks the lines.");
+  row.append(applyButton(run, { busy, pending, onApply }), note);
+  return row;
+}
+
 function scanStory(run, pending, busy, onApprove, onApply) {
   const list = element("ol", "run-story");
   list.setAttribute("aria-label", "What Landmark did, step by step");
   if (!prefersReducedMotion() && once(`${run.id}:${run.status}:${pending?.type || ""}:story`)) list.dataset.reveal = "true";
   const findings = run.findings || [];
   const fixable = findings.filter((finding) => finding.fix);
-  const person = findings.filter((finding) => finding.person);
+  const leftOut = findings.filter((finding) => finding.skipped);
+  const person = findings.filter((finding) => finding.person && !finding.skipped);
+  const editable = !run.reportOnly && ["proposed", "blocked"].includes(run.status);
+  // One button sends every choice. It sits beside the approval when there is a change to approve.
+  const applyNearApproval = editable && Boolean(run.diff) && run.status === "proposed";
+  const applyWithFixes = editable && !applyNearApproval && !person.length && (fixable.length + leftOut.length) > 0;
   if (run.status === "failed" && !findings.length) {
     storyStep(list, "stop", "It couldn’t open the page", element("p", "", plain(run.decision)));
     return list;
@@ -739,12 +757,18 @@ function scanStory(run, pending, busy, onApprove, onApply) {
     axeLine(run),
     run.screenReader?.before ? wholePageListen(run) : null);
   startStep(list, run);
-  if (fixable.length) storyStep(list, "done", run.reportOnly ? `${fixable.length === 1 ? "This has" : `These ${fixable.length} have`} a certain fix` : `It can fix ${fixable.length === 1 ? "this" : `these ${fixable.length}`}`, ...longFindingList(fixable));
+  const certain = [...fixable, ...leftOut];
+  if (certain.length) storyStep(list, "done", run.reportOnly ? `${certain.length === 1 ? "This has" : `These ${certain.length} have`} a certain fix` : `It can fix ${certain.length === 1 ? "this" : `these ${certain.length}`}`,
+    ...(editable
+      ? [element("p", "", "Untick a fix to leave that part of the page as it is."),
+        ...fixChooser(run, certain, { editable }),
+        applyWithFixes ? applyButton(run, { busy, pending, onApply }) : null]
+      : longFindingList(certain)));
   if (person.length) storyStep(list, "person", `${person.length === 1 ? "This needs" : `These ${person.length} need`} a person`,
     element("p", "", run.reportOnly || !["proposed", "blocked"].includes(run.status)
       ? "Each has a suggested fix for the page’s team."
       : "Each has a suggested fix. Nothing is applied unless you choose it."),
-    suggestionPanel(run, person, { busy, pending, onApply }),
+    suggestionPanel(run, person, { busy, pending, onApply, applyHere: !applyNearApproval }),
     !fixable.length ? element("p", "story-calm", "Nothing was changed. Download the report to share it.") : null);
   if (run.reportOnly && findings.length) storyStep(list, "stop", "It stopped here, on purpose",
     element("p", "", "This is a copy of a live page, so Landmark only reports. For fixes, upload the page’s own HTML."));
@@ -752,7 +776,9 @@ function scanStory(run, pending, busy, onApprove, onApply) {
     if (run.status === "proposed") {
       storyStep(list, "wait", fixable.length === 1 ? "It wrote the fix. Approve it?" : "It wrote the fixes. Approve them?",
         element("p", "", "Every changed line. Nothing is applied until you approve."),
-        changeLines(run.diff, 8), approvalPanel(run, pending, busy, onApprove));
+        changeLines(run.diff, 8),
+        applyNearApproval ? applyRow(run, busy, pending, onApply) : null,
+        approvalPanel(run, pending, busy, onApprove));
       storyStep(list, pending?.type === "approve" ? "wait" : "todo",
         pending?.type === "approve" ? "Rechecking the page in a fresh browser…" : "Next, it rechecks the page in a fresh browser",
         element("p", "", "Saved only if every fix works and nothing new breaks."));

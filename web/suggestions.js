@@ -1,9 +1,100 @@
 import { action, element, icon, snippet } from "./ui.js";
 
-// What the person has accepted so far, kept by run so a re-render never loses it.
+// What the person has accepted so far, and the certain fixes they unticked, kept by run so a
+// re-render never loses them.
 const chosen = new Map();
+const left = new Map();
+const watchers = new Map();
 const FIRST = 5;
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+function picksFor(run) {
+  if (!chosen.has(run.id)) chosen.set(run.id, new Map());
+  return chosen.get(run.id);
+}
+
+const skippedBefore = (run) => (run.findings || []).filter((finding) => finding.skipped).map((finding) => finding.key);
+
+function leftOut(run) {
+  if (!left.has(run.id)) left.set(run.id, new Set(skippedBefore(run)));
+  return left.get(run.id);
+}
+
+// True when the person has changed something this run's proposal doesn't include yet.
+export function hasChoices(run) {
+  const before = new Set(skippedBefore(run));
+  const now = leftOut(run);
+  return picksFor(run).size > 0 || now.size !== before.size || [...now].some((key) => !before.has(key));
+}
+
+// Controls elsewhere in the report (the apply and approve buttons) follow the person's choices.
+export function watchChoices(run, node, refresh) {
+  if (!watchers.has(run.id)) watchers.set(run.id, new Set());
+  watchers.get(run.id).add({ node, refresh });
+  refresh();
+}
+
+function changed(run) {
+  for (const watcher of [...(watchers.get(run.id) || [])]) {
+    if (watcher.node.isConnected) watcher.refresh();
+    else watchers.get(run.id).delete(watcher);
+  }
+}
+
+// The certain fixes, each with a tickbox. Unticking one leaves that part of the page as it is.
+export function fixChooser(run, findings, { editable }) {
+  const keep = leftOut(run);
+  const row = (finding, index) => {
+    const item = element("li", "finding");
+    item.dataset.kind = finding.kind;
+    const note = finding.fix || finding.person;
+    if (editable) {
+      const id = `keep-${run.id.slice(0, 8)}-${index}`;
+      const box = element("input");
+      box.type = "checkbox";
+      box.id = id;
+      box.checked = !keep.has(finding.key);
+      box.addEventListener("change", () => {
+        if (box.checked) keep.delete(finding.key);
+        else keep.add(finding.key);
+        item.classList.toggle("is-left-out", !box.checked);
+        changed(run);
+      });
+      const label = element("label", "fix-keep");
+      label.htmlFor = id;
+      label.append(element("strong", "", finding.title));
+      const head = element("div", "fix-choice");
+      head.append(box, label);
+      item.classList.toggle("is-left-out", !box.checked);
+      item.append(head);
+    } else item.append(element("strong", "", finding.title));
+    item.append(element("span", "finding-note", note));
+    if (finding.accepted !== undefined) item.append(element("span", "finding-accepted", "You accepted this suggestion"));
+    if (finding.where) item.append(element("code", "finding-where", snippet(finding.where)));
+    return item;
+  };
+  const rows = findings.map(row);
+  const list = element("ul", "finding-list");
+  list.append(...rows.slice(0, 6));
+  if (rows.length <= 6) return [list];
+  const more = element("details", "suggestion-more");
+  const rest = element("ul", "finding-list");
+  rest.append(...rows.slice(6));
+  more.append(element("summary", "", `Show ${rows.length - 6} more`), rest);
+  return [list, more];
+}
+
+// One button sends every choice: the suggestions accepted and the fixes unticked.
+export function applyButton(run, { busy, pending, onApply }) {
+  const working = pending?.type === "suggest";
+  const apply = action("", "button button-primary", () => onApply(run, Object.fromEntries(picksFor(run)), [...leftOut(run)]));
+  apply.id = "apply-suggestions";
+  watchChoices(run, apply, () => {
+    apply.replaceChildren(working ? element("span", "spinner") : "", working ? "Applying your changes…" : "Apply all requested changes");
+    apply.disabled = busy || !hasChoices(run);
+  });
+  return apply;
+}
 
 export function ruleLink(rule) {
   if (!rule) return null;
@@ -123,14 +214,10 @@ function suggestionRow(run, group, index, { onChange, editable }) {
   return row;
 }
 
-export function suggestionPanel(run, findings, { busy, pending, onApply }) {
-  if (!chosen.has(run.id)) chosen.set(run.id, new Map());
-  const picks = chosen.get(run.id);
+export function suggestionPanel(run, findings, { busy, pending, onApply, applyHere = true }) {
+  const picks = picksFor(run);
   const editable = !run.reportOnly && ["proposed", "blocked"].includes(run.status);
   const panel = element("div", "suggestions");
-  const working = pending?.type === "suggest";
-  const apply = action("", "button button-primary", () => onApply(run, Object.fromEntries(picks)));
-  apply.id = "apply-suggestions";
   const all = action("Choose every ready suggestion", "button button-outline", () => {
     for (const finding of findings) {
       const { suggestion } = finding;
@@ -139,10 +226,7 @@ export function suggestionPanel(run, findings, { busy, pending, onApply }) {
     draw();
     all.focus();
   });
-  const onChange = () => {
-    apply.textContent = working ? "Trying them in a browser…" : picks.size ? `Add ${plural(picks.size, "chosen fix").replace("fixs", "fixes")} to the change` : "Choose a suggestion first";
-    apply.disabled = busy || !picks.size;
-  };
+  const onChange = () => changed(run);
   const groups = element("div", "suggestion-groups");
   function draw() {
     const kinds = new Map();
@@ -180,8 +264,9 @@ export function suggestionPanel(run, findings, { busy, pending, onApply }) {
   draw();
   if (editable && findings.some((finding) => finding.suggestion?.canApply)) {
     const bar = element("div", "suggestion-bar");
-    if (working) apply.prepend(element("span", "spinner"));
-    bar.append(apply, all, element("p", "field-hint", "You still approve the exact lines before anything is saved."));
+    if (applyHere) bar.append(applyButton(run, { busy, pending, onApply }));
+    bar.append(all, element("p", "field-hint", applyHere ? "You still approve the exact lines before anything is saved."
+      : "Then press Apply all requested changes, below."));
     panel.append(groups, bar);
   } else panel.append(groups);
   return panel;

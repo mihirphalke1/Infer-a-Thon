@@ -26,7 +26,6 @@ const state = {
   error: null,
   // Runs started in this visit. Older saved runs stay in History, so each case opens ready to try.
   fresh: new Set(),
-  siteDraft: "",
   checkDraft: { title: "My page", html: "", filename: "page.html" },
   // Which of the three ways in is open: "website", "file" or "terminal". None shows the choice.
   way: null,
@@ -300,13 +299,13 @@ function wayPanel(way) {
       "Choose Load unpacked, then the extension folder inside Landmark.",
       "Open any website, sign in if you need to, and click the Landmark icon.",
       "The report opens here. The website is never changed."]) steps.append(element("li", "", text));
-    panel.append(steps, siteForm());
+    panel.append(element("p", "extension-note", "For now, add the extension by hand. It will be on the Chrome Web Store later."), steps,
+      element("p", "field-hint way-limit", "The extension only reports. It sees the page as your browser shows it, not the code behind it, so it can’t write fixes. For fixes, give Landmark the page’s HTML file, or run it on your code from a terminal or Claude Code."));
   } else if (way === "file") {
     panel.append(fileForm());
   } else {
     for (const [label, command] of [
-      ["Check a page, or every page in a build", "landmark check dist/"],
-      ["Add it to Claude Code", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp"],
+      ["Add it to Claude Code (MCP)", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp"],
     ]) {
       const block = element("div", "command");
       const code = element("pre", "command-text");
@@ -322,10 +321,19 @@ function wayPanel(way) {
       });
       copy.append(icon("copy"), element("span", "", "Copy"));
       copy.setAttribute("aria-label", `Copy: ${label}`);
-      block.append(element("p", "command-label", label), code, copy);
+      block.append(element("p", "command-label", label), code, copy,
+        element("p", "command-note", "Claude Code gets 13 tools, and by default can’t approve its own fixes."));
       panel.append(block);
     }
-    panel.append(element("p", "muted", "In CI, only new problems fail the build. Claude Code gets 13 tools, and by default can’t approve its own fixes."));
+    const repo = element("div", "command");
+    const link = element("a", "command-link", "Open the repository on GitHub");
+    link.href = "https://github.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo#readme";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.append(element("span", "visually-hidden", " (opens in a new tab)"));
+    repo.append(element("p", "command-label", "Use it in a terminal or CI"), link,
+      element("p", "command-note", "The README has the setup, the landmark check command and the GitHub Action. In CI, only new problems fail the build."));
+    panel.append(repo);
   }
   return panel;
 }
@@ -675,72 +683,6 @@ function scanProgress(site = false) {
   return progress;
 }
 
-function siteForm() {
-  const form = element("form", "check-form site-form");
-  form.id = "site-form";
-  form.noValidate = true;
-  const label = element("label", "field-label", "Or type a public address");
-  label.htmlFor = "site-url";
-  const row = element("div", "site-row");
-  const input = element("input", "text-input");
-  input.id = "site-url";
-  input.name = "url";
-  input.type = "url";
-  input.inputMode = "url";
-  input.placeholder = "https://example.com";
-  input.autocomplete = "off";
-  input.value = state.siteDraft;
-  input.setAttribute("aria-describedby", "site-hint");
-  input.addEventListener("input", () => { state.siteDraft = input.value; });
-  const busy = Boolean(state.pending?.site);
-  const submit = element("button", "button button-primary", busy ? "Checking the website…" : "Check this website");
-  submit.type = "submit";
-  submit.id = "check-site";
-  submit.disabled = Boolean(state.pending);
-  if (busy) submit.prepend(element("span", "spinner"));
-  else submit.append(icon("arrow"));
-  row.append(input, submit);
-  const hint = element("p", "field-hint", "Landmark opens it in a locked-down browser and reports. Sites that block robots need the extension.");
-  hint.id = "site-hint";
-  form.append(label, row, hint);
-  if (state.error?.site) {
-    const banner = element("p", "error-banner", state.error.message);
-    banner.id = "site-error";
-    input.setAttribute("aria-invalid", "true");
-    input.setAttribute("aria-describedby", "site-hint site-error");
-    form.append(banner);
-  }
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    checkSite();
-  });
-  return form;
-}
-
-async function checkSite() {
-  if (state.pending) return;
-  const url = state.siteDraft.trim();
-  const fail = (message, ownBrowser = false) => {
-    state.way = "website";
-    state.pending = null;
-    state.error = { caseId: CHECK_PAGE, site: true,
-      message: ownBrowser ? `${message} Open it in Chrome and click the Landmark extension instead.` : message };
-    render();
-    liveMessage(message);
-    document.querySelector("#site-url")?.focus();
-  };
-  if (!url) return fail("Enter a web address first, such as https://example.com.");
-  state.pending = { type: "scan", caseId: CHECK_PAGE, site: true };
-  state.error = null;
-  render();
-  liveMessage("Opening the website. This can take up to a minute.");
-  try {
-    showResult(await request("/api/sites", { url }));
-  } catch (error) {
-    fail(error.message, error.ownBrowser);
-  }
-}
-
 function showResult(result) {
   if (!state.cases.some((entry) => entry.id === result.case.id)) state.cases.push(result.case);
   replaceRun(result.run);
@@ -754,20 +696,20 @@ function showResult(result) {
   document.querySelector("#run-title")?.focus();
 }
 
-async function applySuggestions(run, choices) {
-  if (state.pending || !Object.keys(choices).length) return;
+async function applySuggestions(run, choices, skip = []) {
+  if (state.pending) return;
   state.pending = { type: "suggest", caseId: run.caseId, runId: run.id };
   state.error = null;
   render();
-  liveMessage("Trying the chosen suggestions in a browser.");
+  liveMessage("Applying your changes and rechecking them in a browser.");
   try {
-    const next = await request(`/api/runs/${encodeURIComponent(run.id)}/suggestions`, { choices });
+    const next = await request(`/api/runs/${encodeURIComponent(run.id)}/suggestions`, { choices, skip });
     replaceRun(next);
     state.fresh.add(next.id);
     state.runId = next.id;
     liveMessage(`${scanOutcome(next)}.`);
   } catch (error) {
-    state.error = { caseId: run.caseId, message: `The suggestions could not be used. ${error.message}` };
+    state.error = { caseId: run.caseId, message: `Your changes couldn’t be applied. ${error.message}` };
     liveMessage(state.error.message);
   } finally {
     state.pending = null;
