@@ -9,12 +9,15 @@ from math import isclose
 from pathlib import Path
 import re
 from time import monotonic
+from urllib.parse import urlsplit
 from uuid import uuid4
 
-from . import axe, pullrequest, sandbox, scan, suggest, upstream
+from . import axe, behaviour, compliance, memory, priority, pullrequest, sandbox, scan, speech, suggest, truth, upstream
 from .browser import BrowserUnavailable, inspect
 from .library import ActiveContent
 from .repairs import propose_repairs
+
+LOCAL_HOSTS = ("localhost", "127.0.0.1")
 
 
 _ID = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
@@ -27,9 +30,10 @@ MAX_PAGE_SOURCE_BYTES = 5 * 1024 * 1024  # whole pages checked without a bug rep
 
 
 class WorkflowError(ValueError):
-    def __init__(self, status, message):
+    def __init__(self, status, message, *, own_browser=False):
         super().__init__(message)
         self.status = status
+        self.own_browser = own_browser  # the site turns robots away; offer to check it from the person's browser
 
 
 def load_cases(directory):
@@ -50,7 +54,8 @@ def load_cases(directory):
 class Workflow:
     def __init__(self, store, cases, *, library=None, rank_report=None,
                  get_engine_info=None, inspect_source=inspect, find_precedents=None,
-                 upstream_fixes=None, second_opinion=axe.check, fetch_page=sandbox.fetch):
+                 upstream_fixes=None, second_opinion=axe.check, fetch_page=sandbox.fetch,
+                 examine_page=None, judge_truth=truth.check, choose_title=truth.main_title):
         self.store = store
         self.cases = cases
         self.library = library
@@ -63,6 +68,13 @@ class Workflow:
         self.inspect_source = inspect_source
         self.second_opinion = second_opinion
         self.fetch_page = fetch_page
+        # The behaviour tests need the real browser; a stubbed inspection means a test that doesn't want them.
+        self.examine_page = examine_page if examine_page is not None else (
+            behaviour.check_static if inspect_source is inspect else None)
+        self.judge_truth = judge_truth
+        self.choose_title = choose_title
+        self._voices = {}
+        self.memory = memory.Memory(Path(library.path).parent) if library is not None else None
         if find_precedents is None:
             from .history import find as find_precedents
         self.find_precedents = find_precedents
@@ -135,19 +147,55 @@ class Workflow:
         self.store.insert(run, proposal)
         return run
 
-    def check_url(self, address):
-        """Fetch one public page in the sandbox and report on it. Sites are never edited."""
+    def check_url(self, address, *, local=False):
+        """Fetch one public page in the sandbox and report on it. Sites are never edited.
+
+        local=True also allows the person's own preview server on this computer (localhost or
+        127.0.0.1, with its port). Every other private address is still refused."""
         if not isinstance(address, str):
             raise WorkflowError(400, "Enter a web address, such as https://example.com.")
         try:
-            fetched = self.fetch_page(address)
+            if local:
+                parts = urlsplit(address)
+                if parts.scheme not in ("http", "https") or parts.hostname not in LOCAL_HOSTS or not parts.port:
+                    raise WorkflowError(400, "A preview server address looks like http://localhost:5173.")
+                fetched = self.fetch_page(address, test_hosts=(f"{parts.hostname}:{parts.port}",))
+            else:
+                fetched = self.fetch_page(address)
         except sandbox.FetchError as exc:
-            raise WorkflowError(422, str(exc)) from exc
+            raise WorkflowError(422, str(exc), own_browser=getattr(exc, "own_browser", False)) from exc
         try:
             case = self.library.add_site(fetched["html"], url=fetched["url"], title=fetched["title"])
         except (ValueError, AssertionError) as exc:
             raise WorkflowError(422, str(exc) or "The page could not be read.") from exc
-        return case, self.scan_page(case["id"])
+        return case, self._scan(case, {}, observed=fetched.get("observed"))
+
+    def check_capture(self, payload):
+        """Report on a page a person opened in their own browser and sent here (Landmark Lens, or the
+        Check with Landmark bookmark). They passed any robot check themselves; Landmark only reads
+        what they were shown, and never edits the site."""
+        from . import stylesheets
+        from .service import _captured
+        from .snapshot import snapshot, stylesheet_links
+
+        if (not isinstance(payload, dict) or not all(isinstance(payload.get(name), str) for name in ("url", "html"))
+                or not re.match(r"https?://", payload["url"])):
+            raise WorkflowError(400, "Send the page's address and HTML.")
+        # An older bookmark left its own "Landmark is reading this page" note in the copy.
+        payload = {**payload, "html": re.sub(r'<div id="landmark-capture-note"[^>]*>[^<]*</div>', "", payload["html"])}
+        styles = payload.get("styles") if isinstance(payload.get("styles"), dict) else {}
+        styles = {str(address)[:2000]: text for address, text in list(styles.items())[:200] if isinstance(text, str)}
+        try:
+            unread = [address for address in stylesheet_links(payload["html"], payload["url"]) if address not in styles]
+            fetched = stylesheets.fetch(unread) if unread else {}
+            html = snapshot(payload["html"], payload["url"], None, lambda address: styles.get(address, fetched.get(address)),
+                            keep_missing=True)
+            case = self.library.add_site(html, url=payload["url"], title=str(payload.get("title") or "")[:120])
+        except (ValueError, AssertionError) as exc:
+            raise WorkflowError(422, str(exc) or "The page could not be read.") from exc
+        run = self._scan(case, {}, observed=_captured(payload.get("observed")) or {"partial": True},
+                         styles={"sent": len(styles), "fetched": len(fetched), "missing": len(unread) - len(fetched)})
+        return case, run
 
     def check_page(self, payload):
         """Check HTML a person supplied. A page that contains code is reported on as a cleaned copy."""
@@ -180,7 +228,7 @@ class Workflow:
                 raise WorkflowError(400, "One of the suggestions has a value that can’t be used. Check it and try again.")
         return self._scan(self._case(previous["caseId"]), cleaned, previous)
 
-    def _scan(self, case, accepted, previous=None):
+    def _scan(self, case, accepted, previous=None, observed=None, styles=None):
         source = case["html"]
         if not _bounded_text(source, MAX_PAGE_SOURCE_BYTES):
             raise WorkflowError(400, "Provide a page of at most 5 MB.")
@@ -199,9 +247,14 @@ class Workflow:
             _event(run, "Chromium", str(exc))
         else:
             reproduced = _reproduced_defects(baseline)
+            if styles and styles["fetched"]:
+                _event(run, "Source", f"The page’s own rules kept {styles['fetched'] + styles['missing']} stylesheet"
+                                      f"{'s' if styles['fetched'] + styles['missing'] != 1 else ''} from the bookmark, so Landmark "
+                                      f"read {styles['fetched']} from {'their' if styles['fetched'] != 1 else 'its'} public address once, without cookies.")
             if scan.SEPARATE_STYLES.search(source):
-                run["stylesMissing"] = True
-                _event(run, "Chromium", "The page keeps its styles in separate files that weren’t supplied, so colors were not checked.")
+                run["stylesMissing"] = styles["missing"] if styles else True
+                _event(run, "Chromium", (f"{styles['missing']} of the page’s stylesheets couldn’t be read, so colors were not checked."
+                                         if styles else "The page keeps its styles in separate files that weren’t supplied, so colors were not checked."))
             findings, patched, details = scan.plan(source, baseline, reproduced, accepted)
             if accepted:
                 findings, patched, details, refused = self._rehearse(source, baseline, reproduced, accepted)
@@ -210,7 +263,43 @@ class Workflow:
                 _event(run, "Suggestions", f"A person accepted {len(accepted)} suggestion{'s' if len(accepted) != 1 else ''}. "
                                            f"A trial run in Chromium kept {count}." if refused else
                        f"A person accepted {count} suggestion{'s' if count != 1 else ''}, and a trial run in Chromium confirmed them.")
+            observed = self._observe(run, source, observed)
+            extra = behaviour.findings(observed)
+            found, run["truth"] = self.judge_truth(observed) if observed and self.judge_truth else ([], None)
+            if run["truth"]:
+                _event(run, "SIE", _truth_detail(run["truth"]))
+            run["behaviour"] = behaviour.summary(observed)
+            run["widgets"] = (observed or {}).get("widgets") or []
+            if extra:
+                _event(run, "Chromium", f"Used the page with the keyboard, zoom, wider spacing and reduced motion: "
+                                        f"{len(extra)} problem{'s' if len(extra) != 1 else ''} only show up that way.")
+            findings = findings + extra + found
+            named = (run["truth"] or {}).pop("named", None) or {}
+            for finding in findings:  # icon buttons SIE named from their picture, where nothing else could
+                if finding["key"] in named and (finding.get("suggestion") or {}).get("needsInput"):
+                    finding["suggestion"] = named[finding["key"]]
+            if run["truth"] is not None:
+                run["truth"]["named"] = len(named)
+            self._choose_title(run, findings)
+            if self.memory is not None:
+                if accepted:
+                    learned = self.memory.remember(previous.get("findings") or [], accepted,
+                                                   case.get("savedFrom") or case.get("sourcePath") or case["id"])
+                    if learned:
+                        _event(run, "Memory", f"Remembered {learned} name{'s' if learned != 1 else ''} the person chose, "
+                                              "to suggest the same name for the same element next time.")
+                recalled, how = self.memory.recall([finding for finding in findings if finding["key"] not in accepted])
+                if recalled:
+                    _event(run, "Memory", f"Suggested {recalled} name{'s' if recalled != 1 else ''} the team chose before "
+                                          f"({how['same']} for the same element, {how['similar']} for a very similar one).")
             run["findings"] = findings
+            run["priority"] = priority.rank(findings)
+            if run["priority"]:
+                summary = run["priority"]["summary"]
+                _event(run, "Priority", f"Placed each problem on a user journey "
+                                        f"({'with SIE' if run['priority']['method']['method'] == 'sie' else 'by keywords, without SIE'}) "
+                                        f"and found {summary['causes']} shared cause{'s' if summary['causes'] != 1 else ''} "
+                                        f"behind {summary['grouped']} problems.")
             run["unsure"] = {"contrast": (baseline.get("audit") or {}).get("contrastUnsure", 0)}
             run["before"] = scan.before_checks(findings)
             run["screenReader"]["before"] = baseline.get("outline")
@@ -240,6 +329,44 @@ class Workflow:
         run["elapsedMs"] = _milliseconds(started)
         self.store.insert(run, proposal)
         return run
+
+    def _choose_title(self, run, findings):
+        """With SIE, recommend the heading that says what the page is about, not just the largest one."""
+        finding = next((item for item in findings if item["kind"] == "heading" and (item.get("suggestion") or {}).get("choose")), None)
+        if finding is None:
+            return
+        choose = finding["suggestion"].pop("choose")
+        picked = self.choose_title(choose) if self.choose_title else None
+        if picked:
+            heading, _ = picked
+            finding["suggestion"].update(
+                summary=f"Consider making “{heading[:80]}” the main heading (h1).",
+                basis=f"SIE’s Qwen3 reranker compared {len(choose['candidates'])} headings with the page’s title, "
+                      f"“{choose['title'][:60]}”, and this one says it best")
+            _event(run, "SIE", f"Compared {len(choose['candidates'])} headings with the page’s title, with 1 Score call, "
+                               "to recommend the main heading.")
+
+    def _observe(self, run, source, supplied):
+        """What using the page showed. A capture from Landmark Lens brings only pictures and script
+        addresses from the person's browser; everything else is tested here, on the copy."""
+        if supplied is not None and not supplied.get("partial"):
+            return supplied
+        observed = self._examine(run, source)
+        if supplied and observed is not None:
+            pictures = (supplied.get("truth") or {}).get("images") or []
+            if pictures:
+                observed.setdefault("truth", {})["images"] = pictures
+            observed["widgets"] = behaviour.widgets(supplied.get("scripts") or [])
+        return observed
+
+    def _examine(self, run, source):
+        if self.examine_page is None:
+            return None
+        try:
+            return self.examine_page(source)
+        except BrowserUnavailable as exc:
+            _event(run, "Chromium", str(exc))
+            return None
 
     def _rehearse(self, source, baseline, reproduced, accepted):
         """Try the accepted suggestions in Chromium first, so one that has no effect can't sink the rest."""
@@ -292,6 +419,15 @@ class Workflow:
     def get_run(self, run_id):
         return self._entry(run_id)[0]
 
+    def view(self, run_id, *, after=False):
+        """The page a run checked, or its fixed version, for the See it view."""
+        run = self._entry(run_id)[0]
+        if after:
+            if run["status"] != "verified":
+                raise WorkflowError(409, "Only a verified run has a fixed page to show.")
+            return self.get_source(run_id)
+        return self._case(run["caseId"])["html"]
+
     def get_source(self, run_id):
         self._entry(run_id)
         source = self.store.source(run_id)
@@ -312,13 +448,44 @@ class Workflow:
     def report(self, run_id):
         """A page check that changed nothing still produces a report a person can act on."""
         run = self._entry(run_id)[0]
-        if run.get("mode") != "scan" or run["status"] not in ("blocked", "clean", "reported"):
+        if run.get("mode") != "scan" or run["status"] not in ("blocked", "clean", "reported", "proposed"):
             raise WorkflowError(409, "Only a page check that changed nothing has a report to download.")
         case = self.cases.get(run["caseId"]) or next(
             (entry for entry in self._local_cases() if entry["id"] == run["caseId"]), None)
         if case is None:
             raise WorkflowError(404, "Case not found.")
         return pullrequest.render_report(run, case)
+
+    def conformance(self, run_id):
+        """A draft conformance report (WCAG part of an ACR) for a page check."""
+        run = self._entry(run_id)[0]
+        if run.get("mode") != "scan":
+            raise WorkflowError(409, "Only a page check has a conformance report.")
+        case = self.cases.get(run["caseId"]) or next(
+            (entry for entry in self._local_cases() if entry["id"] == run["caseId"]), {})
+        return compliance.render(run, case.get("savedFrom") or case.get("sourcePath") or run["caseId"])
+
+    def listen(self, run_id, part, *, speak=True):
+        """What a screen reader says on the page, as text and, with SIE, as speech.
+
+        With speak=False only the words come back (and any speech already made), so reading the
+        words never spends an SIE call."""
+        run = self._entry(run_id)[0]
+        outline = (run.get("screenReader") or {}).get(part)
+        if not outline:
+            raise WorkflowError(409, "There is nothing to read out for this run.")
+        text = speech.words(outline)
+        if not speak:
+            return text, self._voices.get(run_id, {}).get(part)
+        voices = self._voices.setdefault(run_id, {})
+        if voices.get(part) is None:
+            try:
+                audio = speech.speak(text)
+            except Exception:  # speech is for people to listen to; its absence never changes a result
+                audio = None
+            if audio:  # a failed try isn't kept, so the next click tries again
+                voices[part] = audio
+        return text, voices.get(part)
 
     def _entry(self, run_id):
         if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
@@ -425,6 +592,11 @@ def _milliseconds(started):
     return round((monotonic() - started) * 1000)
 
 
+def _joined(parts):
+    """“a”, “a and b”, “a, b and c”."""
+    return " and ".join(parts) if len(parts) < 3 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
 def _event(run, tool, detail):
     run["events"].append({"tool": tool, "detail": detail, "at": _timestamp()})
 
@@ -436,6 +608,23 @@ def _ranking_detail(run):
     if not run["rankings"]:
         return f"{mode}. No playbook ranking for this report."
     return f'{mode} ranked {run["rankings"][0]["title"]} first.'
+
+
+def _truth_detail(summary):
+    if summary["status"] == "abstained":
+        return f"Names weren’t checked for truth: {summary['reason']}"
+    checked = summary["checked"]
+    parts = [f"{checked[name]} {label}" for name, label in (("images", "pictures"), ("links", "links"),
+                                                            ("fields", "labels"), ("sections", "headings")) if checked.get(name)]
+    calls = summary["calls"]
+    named = summary.get("named") or 0
+    named = len(named) if isinstance(named, dict) else named
+    return (f"Checked whether names are true for {_joined(parts) or 'nothing it could check'}, with "
+            f"{calls['encode']} Encode, {calls['score']} Score and {calls['generate']} Generate calls. "
+            f"{summary['found']} name{'s' if summary['found'] != 1 else ''} looked wrong."
+            + (f" Looked at {checked['icons']} icon button{'s' if checked['icons'] != 1 else ''} with no name and suggested "
+               f"{named} name{'s' if named != 1 else ''} where the vision model and SigLIP agreed."
+               if checked.get("icons") else ""))
 
 
 def _precedent_detail(found):
