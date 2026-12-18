@@ -43,7 +43,7 @@ Open http://127.0.0.1:4173, choose **Try it live**, then one of three ways: **A 
 | Where | How |
 | --- | --- |
 | Your terminal or any CI | `landmark check dist/ --sarif landmark.sarif --baseline .landmark-baseline.json` checks every page in a build. Only new problems fail. |
-| GitHub pull requests | The [GitHub Action](action.yml): `uses: mihirphalke1/Infer-a-Thon@main` with `paths: dist`. It posts proven fixes as one-click suggestions and SARIF for code scanning. |
+| GitHub pull requests | The [GitHub Action](action.yml): `uses: mihirphalke1/Infer-a-Thon@mentoring-demo` with `paths: dist`, on `runs-on: ubuntu-24.04`. It posts proven fixes as one-click suggestions and SARIF for code scanning. |
 | Every preview deployment | The GitHub App receiver ([landmark/github_app.py](landmark/github_app.py)) checks each preview the moment it deploys and puts the score on the commit. |
 | A coding agent | The [MCP server](#use-it-from-an-ai-agent-mcp), for Claude Code, Cursor and others |
 | Your own browser | **Landmark Lens**, a Chrome extension in [extension/](extension) (load it unpacked; it sends the tab to the Landmark app on your computer). It checks the tab you're on, signed in, with nothing to get round. |

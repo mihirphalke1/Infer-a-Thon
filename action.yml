@@ -60,7 +60,14 @@ runs:
       shell: bash
       run: |
         python -m pip install --quiet "${{ github.action_path }}"
-        python -m playwright install --with-deps chromium
+        if ! python -m playwright install --with-deps chromium; then
+          # A runner newer than Playwright knows (such as Ubuntu 26.04 as ubuntu-latest): GitHub's images
+          # already have Chrome's system libraries, so take the Ubuntu 24.04 build of Chromium.
+          echo "::warning::Playwright doesn't know this runner yet, so Landmark uses the Ubuntu 24.04 build of Chromium. If the check fails, use runs-on: ubuntu-24.04."
+          echo "PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64" >> "$GITHUB_ENV"
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 python -m playwright install chromium || {
+            echo "::error::Chromium couldn't be installed on this runner. Use runs-on: ubuntu-24.04."; exit 1; }
+        fi
     - name: Start the preview server
       if: inputs.start != ''
       shell: bash

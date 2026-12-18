@@ -31,7 +31,7 @@ Everything below is local and uncommitted until the team commits and pushes it.
        security-events: write
      jobs:
        check:
-         runs-on: ubuntu-latest
+         runs-on: ubuntu-24.04
          steps:
            - uses: actions/checkout@v4
            - uses: mihirphalke1/Infer-a-Thon@mentoring-demo
