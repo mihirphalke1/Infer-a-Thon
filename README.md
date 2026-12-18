@@ -36,7 +36,7 @@ make setup PYTHON=python3.12
 make dev
 ```
 
-Open http://127.0.0.1:4173, choose **Try it live**, then one of three ways: **A website** (the Chrome extension, or a public address), **An HTML file**, or **Your terminal or agent**. Checking pages needs no key. With `SIE_API_KEY=<your key> make dev` (a key from [console.superlinked.com](https://console.superlinked.com)), Landmark also checks that pictures are described truthfully, ranks problems with SIE and reads pages aloud.
+Open http://127.0.0.1:4173, choose **Try it live**, then one of three ways: **A website** (the Chrome extension), **An HTML file**, or **Your terminal or agent**. Checking pages needs no key. With `SIE_API_KEY=<your key> make dev` (a key from [console.superlinked.com](https://console.superlinked.com)), Landmark also checks that pictures are described truthfully, ranks problems with SIE and reads pages aloud.
 
 ### Other ways in
 
@@ -53,7 +53,7 @@ Open http://127.0.0.1:4173, choose **Try it live**, then one of three ways: **A 
 
 **Check a page.** Paste or upload HTML, up to 5 MB. Landmark writes the fixes it is certain of and recommends one for each problem left. You accept, edit or skip each recommendation.
 
-**Check a website.** Enter a public address and get a report. Landmark never edits a site it only visited.
+**Check a website.** Click Landmark Lens on any tab, or give `landmark check` or the MCP `check_url` tool a public address, and get a report. Landmark never edits a site it only visited.
 
 **Fix a reported bug.** Give it a bug report and the HTML. Landmark edits only when three things agree: the problem Chromium sees, the repair SIE ranks first, and the pattern in the code.
 
