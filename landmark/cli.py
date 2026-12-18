@@ -138,6 +138,9 @@ def check(arguments, out=sys.stdout):
             proposal = workflow.store.get(fixed["id"])[1]
             if proposal and proposal.get("patched"):
                 entry["edits"] = line_suggestions(html, proposal["patched"])
+                # The problems the suggestion really fixes: certain fixes, and suggestions the browser accepted.
+                entry["fixed"] = {finding["key"] for finding in fixed.get("findings") or []
+                                  if (finding.get("fix") or "accepted" in finding) and not finding.get("skipped")}
         pages.append(entry)
         print(f"  checked {path}: {len(run.get('findings') or [])} problems", file=sys.stderr)
     urls = [target for target in arguments.targets if re.match(r"https?://", target)]
@@ -174,6 +177,7 @@ def check(arguments, out=sys.stdout):
             mark = fingerprint(entry["page"], finding)
             traced = _source_line(finding)
             results.append({"page": entry["page"], "finding": finding, "fingerprint": mark, "new": mark not in known,
+                            "fixed": finding["key"] in entry.get("fixed", ()),
                             "file": traced[0] if traced else entry["file"],
                             "line": traced[1] if traced else _line_of(entry["source"], finding.get("where"))})
     if arguments.baseline and arguments.update_baseline:
@@ -193,16 +197,16 @@ def check(arguments, out=sys.stdout):
                                               "finding": _plain(item["finding"])} for item in results]}, indent=1))
     if arguments.sarif:
         Path(arguments.sarif).write_text(json.dumps(sarif(results), indent=1))
-    if arguments.markdown:
-        Path(arguments.markdown).write_text(markdown(pages, results, new, failing, arguments))
     edits = [{"file": entry["file"], "start": start, "end": end, "lines": lines}
              for entry in pages for start, end, lines in entry.get("edits") or []]
+    if arguments.markdown:
+        Path(arguments.markdown).write_text(markdown(pages, results, new, failing, arguments, edits))
     if arguments.suggestions:
         Path(arguments.suggestions).write_text(json.dumps(edits, indent=1))
     if arguments.github_review:
         from . import github
         try:
-            posted = github.review(markdown(pages, results, new, failing, arguments), edits, results)
+            posted = github.review(markdown(pages, results, new, failing, arguments, edits), edits, results)
             print(f"Posted a review with {posted} suggested fix{'es' if posted != 1 else ''}.", file=out)
         except (github.GitHubError, OSError) as exc:
             print(f"Could not post the review: {exc}", file=sys.stderr)
@@ -263,22 +267,38 @@ def sarif(results):
                                           "rules": rules}}, "results": entries}]}
 
 
-def markdown(pages, results, new, failing, arguments):
+def _what_to_do(item, edits):
+    if item.get("fixed") and edits:
+        return "In the suggested fix below"
+    finding = item["finding"]
+    words = " ".join(part for part in (finding.get("person"), (finding.get("suggestion") or {}).get("summary")) if part)
+    return ("Needs a person. " + words).strip().replace("|", "\\|")
+
+
+def markdown(pages, results, new, failing, arguments, edits=()):
     lines = ["## Landmark accessibility check", ""]
     if not results:
         lines.append("No problems found on the pages checked.")
         return "\n".join(lines) + "\n"
     lines.append(f"Checked {len(pages)} page{'s' if len(pages) != 1 else ''}: {len(results)} problems"
                  + (f", **{len(new)} new** in this change." if arguments.baseline else "."))
-    lines += ["", "| | Problem | Where | Rule |", "| --- | --- | --- | --- |"]
+    lines += ["", "| | Problem | Where | Rule | What to do |", "| --- | --- | --- | --- | --- |"]
     for item in (new or results)[:30]:
         finding = item["finding"]
         rule = finding["rule"]
         place = f"`{item['file']}`" + (f" line {item['line']}" if item["line"] else "") if item["file"] else item["page"]
         mark = {3: "🔴", 2: "🟠"}.get(int(priority.SEVERITY.get(finding["kind"], 1)), "⚪")
-        lines.append(f"| {mark} | {finding['title']} | {place} | [WCAG {rule['criterion']}]({rule['url']}) |")
+        lines.append(f"| {mark} | {finding['title']} | {place} | [WCAG {rule['criterion']}]({rule['url']}) | {_what_to_do(item, edits)} |")
     if len(new or results) > 30:
         lines.append(f"\n…and {len(new or results) - 30} more in the full report.")
+    shown = new or results
+    ready = sum(bool(item.get("fixed") and edits) for item in shown)
+    person = len(shown) - ready
+    if ready:
+        lines += ["", f"{ready} {'is' if ready == 1 else 'are'} in a suggested fix you can commit with one click."]
+    if person:
+        lines += ["", f"{person} need{'s' if person == 1 else ''} a person. Landmark doesn't guess what a control does, "
+                  "or pick colors and focus styles for you, so these come with advice instead of a fix."]
     lines += ["", "Every suggested fix is checked in a fresh browser before it is offered. "
               "Nothing is changed without a person's approval."]
     return "\n".join(lines) + "\n"

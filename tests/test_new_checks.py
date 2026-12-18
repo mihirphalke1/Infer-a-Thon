@@ -94,6 +94,23 @@ class CiTests(unittest.TestCase):
         self.assertIn("```suggestion\nfixed\n```", comments[0]["body"])
         self.assertEqual(left, [far])
 
+    def test_the_comment_says_which_problems_need_a_person_and_why(self):
+        from types import SimpleNamespace
+        fixed = {**finding("button", "b1", "<button>"), "person": "Only a person knows what the button does.",
+                 "suggestion": {"summary": "Name the button “Search”."}}
+        unknown = {**finding("button", "b2", "<button>"), "person": "Only a person knows what the button does.",
+                   "suggestion": {"summary": "Type what the button | does."}}
+        # Both sit inside one suggestion block, but only the first is fixed by it.
+        results = [{"page": "a.html", "file": "a.html", "line": 3, "new": True, "fixed": True, "fingerprint": "1", "finding": fixed},
+                   {"page": "a.html", "file": "a.html", "line": 3, "new": True, "fixed": False, "fingerprint": "2", "finding": unknown}]
+        edits = [{"file": "a.html", "start": 2, "end": 4, "lines": ["x"]}]
+        text = cli.markdown([{}], results, results, [], SimpleNamespace(baseline="b.json"), edits)
+        rows = [line for line in text.splitlines() if line.startswith("| 🔴")]
+        self.assertIn("In the suggested fix below", rows[0])
+        self.assertIn("Needs a person. Only a person knows what the button does. Type what the button \\| does.", rows[1])
+        self.assertIn("1 is in a suggested fix you can commit with one click", text)
+        self.assertIn("1 needs a person", text)
+
 
 class ConformanceTests(unittest.TestCase):
     def test_the_draft_never_claims_support(self):
