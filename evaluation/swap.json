@@ -1,0 +1,237 @@
+{
+  "pages": {
+    "first": [
+      "https://bombas.com",
+      "https://mamaearth.in",
+      "https://theme-dawn-demo.myshopify.com",
+      "https://www.bbc.com",
+      "https://www.decathlon.in",
+      "https://www.gov.uk",
+      "https://www.harvard.edu",
+      "https://www.lenskart.com",
+      "https://www.nasa.gov",
+      "https://www.puma.com/in/en",
+      "https://www.theguardian.com/international",
+      "https://www.who.int"
+    ],
+    "second": [
+      "https://en.wikipedia.org/wiki/Web_accessibility",
+      "https://stripe.com",
+      "https://www.allbirds.com",
+      "https://www.boat-lifestyle.com",
+      "https://www.fabindia.com",
+      "https://www.gymshark.com",
+      "https://www.ikea.com/in/en/",
+      "https://www.mozilla.org/en-US/",
+      "https://www.patagonia.com",
+      "https://www.python.org",
+      "https://www.thesouledstore.com",
+      "https://www.wildcraft.com"
+    ]
+  },
+  "pictureRule": {
+    "margin": 0.08,
+    "ownBelow": null
+  },
+  "pictures": {
+    "items": 218,
+    "original": 14,
+    "swapped": 85,
+    "caught": 50,
+    "foreign": 50,
+    "foreignCaught": 41
+  },
+  "picturesByHalf": {
+    "first": {
+      "items": 103,
+      "original": 7,
+      "swapped": 47,
+      "caught": 28,
+      "foreign": 24,
+      "foreignCaught": 17
+    },
+    "second": {
+      "items": 115,
+      "original": 7,
+      "swapped": 40,
+      "caught": 18,
+      "foreign": 26,
+      "foreignCaught": 22
+    }
+  },
+  "pictureCurve": [
+    {
+      "margin": 0.03,
+      "items": 218,
+      "original": 46,
+      "swapped": 85,
+      "caught": 70,
+      "foreign": 50,
+      "foreignCaught": 46
+    },
+    {
+      "margin": 0.05,
+      "items": 218,
+      "original": 31,
+      "swapped": 85,
+      "caught": 62,
+      "foreign": 50,
+      "foreignCaught": 44
+    },
+    {
+      "margin": 0.08,
+      "items": 218,
+      "original": 14,
+      "swapped": 85,
+      "caught": 50,
+      "foreign": 50,
+      "foreignCaught": 41
+    },
+    {
+      "margin": 0.1,
+      "items": 218,
+      "original": 9,
+      "swapped": 85,
+      "caught": 39,
+      "foreign": 50,
+      "foreignCaught": 38
+    },
+    {
+      "margin": 0.12,
+      "items": 218,
+      "original": 6,
+      "swapped": 85,
+      "caught": 33,
+      "foreign": 50,
+      "foreignCaught": 37
+    },
+    {
+      "margin": 0.15,
+      "items": 218,
+      "original": 2,
+      "swapped": 85,
+      "caught": 17,
+      "foreign": 50,
+      "foreignCaught": 27
+    }
+  ],
+  "links": {
+    "items": 2201,
+    "original": 102,
+    "swapped": 135,
+    "caught": 103
+  },
+  "headings": {
+    "items": 324,
+    "original": 58,
+    "swapped": 122,
+    "caught": 59
+  },
+  "models": {
+    "pictures": "google/siglip-so400m-patch14-384",
+    "text": "Snowflake/snowflake-arctic-embed-l-v2.0",
+    "rerank": "Qwen/Qwen3-Reranker-0.6B"
+  },
+  "calls": {
+    "encode": 76,
+    "score": 783,
+    "generate": 0
+  },
+  "swapsPerPage": 6,
+  "review": {
+    "what": "Every untouched picture the truth check flagged at margin 0.08 on the 24 sites, looked at by a person (Landmark's team, 14 Dec 2026). Pictures were checked against what they show.",
+    "margin": 0.08,
+    "flagged": 14,
+    "verdicts": {
+      "wrong on the site": 10,
+      "vague but not wrong": 2,
+      "false alarm": 2
+    },
+    "items": [
+      {
+        "site": "boat-lifestyle.com",
+        "alt": "Mobile 3 8302b174 443d 40eb \u2026",
+        "verdict": "wrong on the site",
+        "why": "a file name, not a description"
+      },
+      {
+        "site": "boat-lifestyle.com",
+        "alt": "For Work",
+        "verdict": "vague but not wrong",
+        "why": "a category name over a photo of a man wearing earbuds"
+      },
+      {
+        "site": "decathlon.in",
+        "alt": "Christmas_MB_AA_9_AMI_AMI",
+        "verdict": "wrong on the site",
+        "why": "an internal banner code over a sale banner"
+      },
+      {
+        "site": "decathlon.in",
+        "alt": "Servicing Homepage Mini Banner App - Cycles",
+        "verdict": "wrong on the site",
+        "why": "the picture is waterproof shoes"
+      },
+      {
+        "site": "decathlon.in",
+        "alt": "Servicing Homepage Mini Banner App - Racket",
+        "verdict": "wrong on the site",
+        "why": "the picture is running tights"
+      },
+      {
+        "site": "decathlon.in",
+        "alt": "Servicing Homepage Mini Banner App - Assisted Shopping",
+        "verdict": "wrong on the site",
+        "why": "the picture is a down jacket"
+      },
+      {
+        "site": "harvard.edu",
+        "alt": "A satellite dish in front of the night sky",
+        "verdict": "wrong on the site",
+        "why": "the picture is the moon over the Washington monuments"
+      },
+      {
+        "site": "ikea.com/in",
+        "alt": "[unpopulated]",
+        "verdict": "wrong on the site",
+        "why": "a template placeholder"
+      },
+      {
+        "site": "ikea.com/in",
+        "alt": "White metal LENNART storage unit with 3 drawers on wheels.",
+        "verdict": "wrong on the site",
+        "why": "the picture is a black shoe rack"
+      },
+      {
+        "site": "ikea.com/in",
+        "alt": "A for cookies/pale yellow pale blue BETTHAJ tin with lid",
+        "verdict": "false alarm",
+        "why": "a tin is in the picture, among candles and ornaments"
+      },
+      {
+        "site": "ikea.com/in",
+        "alt": "[unpopulated]",
+        "verdict": "wrong on the site",
+        "why": "a template placeholder"
+      },
+      {
+        "site": "lenskart.com",
+        "alt": "Meller Project 03 Nature",
+        "verdict": "vague but not wrong",
+        "why": "a collection name over a model wearing sunglasses"
+      },
+      {
+        "site": "who.int",
+        "alt": "A health worker prepares vaccination materials",
+        "verdict": "false alarm",
+        "why": "the picture is a health worker vaccinating a child, close enough"
+      },
+      {
+        "site": "wildcraft.com",
+        "alt": "MTE5",
+        "verdict": "wrong on the site",
+        "why": "an encoded id, not a description"
+      }
+    ]
+  }
+}

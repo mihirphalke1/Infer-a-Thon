@@ -14,7 +14,9 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import ssl
+import time
 from urllib.parse import quote, urlsplit
 
 
@@ -76,8 +78,30 @@ def _connection(deployment, timeout):
     return http.client.HTTPConnection(deployment["host"], deployment["port"], timeout=timeout)
 
 
-def call(path, body=None, *, deployment=None, timeout=30):
-    """Send one JSON request and return (decoded body, lower-cased headers)."""
+_RETRY = {429, 502, 503, 504}
+
+
+def call(path, body=None, *, deployment=None, timeout=30, attempts=4, most=MAX_RESPONSE):
+    """Send one JSON request and return (decoded body, lower-cased headers).
+
+    A busy or restarting model (429, 502, 503, 504) is tried again after about 1, 3 and 6 seconds,
+    with a little jitter so parallel calls don't all come back at once. Every SIE request Landmark
+    makes is safe to repeat.
+    """
+    for attempt in range(attempts):
+        try:
+            return _call_once(path, body, deployment=deployment, timeout=timeout, most=most)
+        except _Busy:
+            if attempt == attempts - 1:
+                raise SIEError(f"SIE {path.split('?')[0]} is busy") from None
+            time.sleep((1, 3, 6, 10)[min(attempt, 3)] * random.uniform(0.8, 1.2))
+
+
+class _Busy(Exception):
+    pass
+
+
+def _call_once(path, body=None, *, deployment=None, timeout=30, most=MAX_RESPONSE):
     deployment = deployment or target()
     if deployment is None:
         raise SIEError("No live SIE deployment is configured")
@@ -95,10 +119,12 @@ def call(path, body=None, *, deployment=None, timeout=30):
             headers["Content-Type"] = "application/json"
             connection.request("POST", path, json.dumps(body).encode("utf-8"), headers)
         response = connection.getresponse()
-        payload = response.read(MAX_RESPONSE + 1)
+        payload = response.read(most + 1)
+        if response.status in _RETRY:
+            raise _Busy()
         if response.status != 200:
             raise SIEError(f"SIE {path.split('?')[0]} returned HTTP {response.status}")
-        if len(payload) > MAX_RESPONSE:
+        if len(payload) > most:
             raise SIEError("SIE response exceeds the expected size")
         return json.loads(payload), {name.lower(): value for name, value in response.getheaders()}
     except (OSError, http.client.HTTPException, json.JSONDecodeError) as exc:
