@@ -13,13 +13,16 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 
 
 class Snapshot(HTMLParser):
-    def __init__(self, url=None, stylesheet=None):
+    def __init__(self, url=None, stylesheet=None, keep_missing=False):
         super().__init__(convert_charrefs=False)
         self.url = url
         self.stylesheet = stylesheet  # returns the CSS for an address, or None
+        # From a person's browser, a missing stylesheet did style the page; it just couldn't be read.
+        self.keep_missing = keep_missing
         self.out = []
         self.skipping = []
         self.inlined = []
+        self.missing = []
 
     def _stylesheet(self, attrs):
         values = dict(attrs)
@@ -28,6 +31,11 @@ class Snapshot(HTMLParser):
         href = urljoin(self.url, values["href"])
         css = self.stylesheet(href) if self.stylesheet else None
         if css is None:
+            if self.keep_missing:
+                # Left as a link the offline checker can't load, so the report says colors weren't checked.
+                self.missing.append(href)
+                self.out.append(f'<link rel="stylesheet" href="{escape(href, quote=True)}">')
+                return True
             return bool(self.stylesheet)  # it never loaded on the live page, so it styles nothing
         css = re.sub(r"/\*.*?\*/", "", css, flags=re.S).replace("</style", "<\\/style")
         media = values.get("media")
@@ -101,9 +109,18 @@ class Snapshot(HTMLParser):
         self.out.append(f"<!{decl}>")
 
 
-def snapshot(html, url, license_name, stylesheet=None):
+def stylesheet_links(html, url):
+    """The full address of every stylesheet the page links to."""
+    wanted = []
+    parser = Snapshot(url, lambda address: wanted.append(address) or "")
+    parser.feed(html)
+    parser.close()
+    return wanted
+
+
+def snapshot(html, url, license_name, stylesheet=None, *, keep_missing=False):
     """The page as inert HTML, starting with a comment that says where it came from."""
-    parser = Snapshot(url, stylesheet)
+    parser = Snapshot(url, stylesheet, keep_missing)
     parser.feed(html)
     parser.close()
     body = "".join(parser.out).lstrip()

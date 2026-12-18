@@ -25,19 +25,24 @@ from tempfile import mkdtemp
 from threading import Lock
 from urllib.parse import urlsplit, urlunsplit
 
-SECONDS = 75
+SECONDS = 100
 MAX_HTML = 5 * 1024 * 1024
 _ONE_AT_A_TIME = Lock()
 _PRIVATE_NAMES = (".local", ".localhost", ".internal", ".intranet", ".lan", ".home", ".corp", ".home.arpa", ".test", ".invalid")
 _BLOCK_PAGE = re.compile(r"just a moment|attention required|access denied|robot check|are you (a )?(human|robot)|"
                          r"verify (that )?you are (a )?human|pardon our interruption|request blocked|captcha|"
-                         r"security check|unusual traffic", re.I)
+                         r"security check|unusual traffic|client challenge", re.I)
 # Code that only appears in the small interstitial pages of the common anti-robot services.
 _CHALLENGE = re.compile(r"bm-verify=|gokuProps|awsWafCookieDomainList|cf-chl-|_cf_chl_opt|_Incapsula_Resource|captcha-delivery\.com|px-captcha")
 
 
 class FetchError(Exception):
     """A plain-language reason why the page could not be brought back."""
+
+    def __init__(self, message, *, own_browser=False):
+        super().__init__(message)
+        # True when the site turns robots away: the person can open it themselves and check it from their browser.
+        self.own_browser = own_browser
 
 
 def clean_address(address, *, test_hosts=()):
@@ -91,7 +96,7 @@ def fetch(address, *, seconds=SECONDS, test_hosts=()):
         except ValueError:
             raise FetchError("The website could not be opened safely, so Landmark stopped.") from None
         if "error" in result:
-            raise FetchError(result["error"])
+            raise FetchError(result["error"], own_browser=bool(result.get("ownBrowser")))
         return result
     finally:
         shutil.rmtree(home, ignore_errors=True)
@@ -141,7 +146,7 @@ def _worker():
     try:
         result = _open(request["url"], request["seconds"], request["testHosts"])
     except FetchError as exc:
-        result = {"error": str(exc)}
+        result = {"error": str(exc), "ownBrowser": getattr(exc, "own_browser", False)}
     sys.stdout.write(json.dumps(result))
 
 
@@ -162,6 +167,7 @@ _KEEP_STYLES = """() => {
 
 def _open(address, seconds, test_hosts):
     from playwright.sync_api import Error, TimeoutError, sync_playwright
+    from . import behaviour
     from .browser import launch
     from .netguard import Guard, Refused, resolve
     from .snapshot import snapshot
@@ -187,11 +193,14 @@ def _open(address, seconds, test_hosts):
 
             def filter_request(route):
                 request = route.request
-                if request.method not in ("GET", "HEAD", "OPTIONS") or request.resource_type in ("image", "media", "font", "websocket"):
+                requested.append(request.url) if len(requested) < 2000 else None
+                # Pictures load so the truth check can compare them with their descriptions (see truth.py).
+                if request.method not in ("GET", "HEAD", "OPTIONS") or request.resource_type in ("media", "font", "websocket"):
                     route.abort()
                 else:
                     route.continue_()
 
+            requested = []
             context.route("**/*", filter_request)
             context.route_web_socket("**/*", lambda socket: socket.close())
             page = context.new_page()
@@ -210,17 +219,20 @@ def _open(address, seconds, test_hosts):
                 raise FetchError(f"{host} did not send a web page.")
             status, kind = response.status, response.headers.get("content-type", "")
             if response.headers.get("x-amzn-waf-action") or response.headers.get("cf-mitigated"):
-                raise FetchError(_robot_check(host))
+                raise FetchError(_robot_check(host), own_browser=True)
             if status >= 400:
-                raise FetchError(_refusal(host, status))
+                raise FetchError(_refusal(host, status), own_browser=status in (401, 403, 429, 503))
             if kind and "html" not in kind:
                 raise FetchError(f"{host} sent a file, not a web page.")
             first = response.text()
             if len(first) < 60_000 and _CHALLENGE.search(first):
-                raise FetchError(_robot_check(host))
+                raise FetchError(_robot_check(host), own_browser=True)
             for step in (lambda: page.wait_for_load_state("networkidle", timeout=8000),
                          lambda: page.evaluate("window.scrollTo(0, document.body.scrollHeight)"),
-                         lambda: page.wait_for_timeout(1200)):
+                         lambda: page.wait_for_timeout(1200),
+                         # Some pages draw their main title late. Give it a few more seconds before saying it's missing.
+                         lambda: page.wait_for_function(
+                             "() => document.querySelector('h1, [role=\"heading\"][aria-level=\"1\"]')", timeout=4000)):
                 try:
                     step()
                 except Error:
@@ -238,21 +250,29 @@ def _open(address, seconds, test_hosts):
             final, title = page.url, page.title()
             html = "<!doctype html>\n" + page.evaluate("document.documentElement.outerHTML")
             words = page.evaluate("(document.body?.innerText || '').trim().slice(0, 3000)")
+            try:  # Use the live page, now that the copy is saved: keys, zoom, spacing, motion, forms.
+                observed = behaviour.run(page, live=True)
+            except Error:
+                observed = None
+            if observed is not None:
+                observed["widgets"] = behaviour.widgets(requested)
         except Error:
             raise FetchError(f"The page at {host} stopped working while it was being read.") from None
         finally:
             browser.close()
     if len(words) < 1500 and _BLOCK_PAGE.search(f"{title}\n{words}"):
-        raise FetchError(_robot_check(host))
+        raise FetchError(_robot_check(host), own_browser=True)
     if not words:
         raise FetchError(f"{host} sent an empty page.")
     copy = snapshot(html, final, None, styles.get)
     if len(copy.encode("utf-8", "replace")) > MAX_HTML:
         raise FetchError("The page is larger than 5 MB, which is more than Landmark checks.")
-    return {"url": final, "title": title, "html": copy.encode("utf-8", "replace").decode("utf-8").replace("\x00", "")}
+    return {"url": final, "title": title, "html": copy.encode("utf-8", "replace").decode("utf-8").replace("\x00", ""),
+            "observed": observed}
 
 
-_INSTEAD = "Landmark doesn’t try to get round this. You can open the page yourself, save it as an .html file and check that instead."
+_INSTEAD = ("Landmark doesn’t try to get round this, but you can check it from your own browser, "
+            "with Landmark Lens or the Check with Landmark bookmark.")
 
 
 def _robot_check(host):

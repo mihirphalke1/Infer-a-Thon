@@ -78,6 +78,7 @@ PAGES = {
            'fetch("/write", {method: "POST", body: "x"}).catch(() => 0);'
            'fetch("http://127.0.0.1:PRIVATE/secret").then(() => document.title = "LEAKED").catch(() => 0);</script></body></html>',
     "/robot": "<!doctype html><title>Just a moment...</title><p>Checking your browser</p>",
+    "/challenge": "<!doctype html><title>Client Challenge</title><p>Loading</p>",
     "/loop": "<!doctype html><title>Loop</title><p>Hi</p><script>setTimeout(() => { for (;;) {} }, 50)</script>",
     "/away": "",
 }
@@ -144,6 +145,8 @@ class LiveSandboxTests(unittest.TestCase):
     def test_robot_checks_and_missing_pages_get_a_plain_message(self):
         with self.assertRaisesRegex(sandbox.FetchError, "robots"):
             self.fetch("/robot")
+        with self.assertRaisesRegex(sandbox.FetchError, "robots"):
+            self.fetch("/challenge")
         with self.assertRaisesRegex(sandbox.FetchError, "no page"):
             self.fetch("/missing")
 

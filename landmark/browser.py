@@ -11,7 +11,7 @@ _FIXTURE_URL = "https://landmark.invalid/fixture"
 _HEADERS = {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; "
+        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; "
         "form-action 'none'; frame-ancestors 'none'; sandbox allow-same-origin"
     ),
     "X-Content-Type-Options": "nosniff",
@@ -91,6 +91,8 @@ _DOM_INSPECTION = """({currentLinkSelector, disabledTabSelector}) => {
 AUDIT = r"""(unnamedButtons) => {
     const LIMIT = 500;
     const squash = value => (value || '').replace(/\s+/g, ' ').trim();
+    // Sites often write words twice, once for screen readers and once on screen: "SaleSale".
+    const once = value => value.replace(/^(.{3,}?)\s*\1$/su, '$1');
     const text = element => squash(element.textContent);
     const visible = element => element.getClientRects().length > 0 &&
         getComputedStyle(element).visibility === 'visible';
@@ -148,7 +150,10 @@ AUDIT = r"""(unnamedButtons) => {
 
     const customFields = [...document.querySelectorAll('[role="textbox"], [role="searchbox"], [role="combobox"], '
         + '[role="listbox"], [role="spinbutton"], [role="slider"], [role="checkbox"], [role="radio"], [role="switch"]')]
-        .filter(element => !element.matches('input, select, textarea, button') && shown(element) && exposed(element) && !named(element)
+        .filter(element => !element.matches('input, select, textarea') && shown(element) && exposed(element) && !named(element)
+            // The words inside a dropdown button are its current choice, not its name.
+            && ![...(element.labels || [])].some(text)
+            && !unnamedButtons.includes(element)
             && !(['checkbox', 'radio', 'switch'].includes(element.getAttribute('role')) && text(element)))
         .map(element => ({...identify(element), type: element.getAttribute('role'), id: element.id, nearby: nearby(element),
                           snippet: snippet(element)}));
@@ -256,8 +261,22 @@ AUDIT = r"""(unnamedButtons) => {
         if (!box) return undefined;
         const stack = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         const position = stack.indexOf(element);
-        return position === -1 ? undefined : blend(stack.slice(position));
+        if (position === -1) return undefined;
+        // Blend modes mix layers in ways a simple color can't describe.
+        if (stack.slice(0, position + 1).some(node => getComputedStyle(node).mixBlendMode !== 'normal')) return null;
+        for (const node of stack.slice(position)) {
+            if (decorated(node, box)) return null;
+            if (parse(getComputedStyle(node).backgroundColor).a >= 1) break;
+        }
+        return blend(stack.slice(position));
     };
+    // A layer drawn with ::before or ::after that could sit behind the text. The browser can't be asked what it covers.
+    const decorated = (node, box) => ['::before', '::after'].some(part => {
+        const style = getComputedStyle(node, part);
+        return !['none', 'normal'].includes(style.content) && ['absolute', 'fixed'].includes(style.position)
+            && (style.backgroundImage !== 'none' || parse(style.backgroundColor).a > 0) && parseFloat(style.opacity) > 0
+            && parseFloat(style.width) >= box.width / 2 && parseFloat(style.height) >= box.height / 2;
+    });
     const inactiveNames = new Set([...document.querySelectorAll('[aria-labelledby]:is([disabled], [aria-disabled="true"])')]
         .flatMap(element => element.getAttribute('aria-labelledby').split(/\s+/)));
     const inactive = element => element.closest('[disabled], [aria-disabled="true"], [inert], [aria-hidden="true"]')
@@ -279,6 +298,10 @@ AUDIT = r"""(unnamedButtons) => {
     let contrastUnsure = 0, contrastCapped = false;
     const reveal = document.createElement('style');
     reveal.textContent = '* { pointer-events: auto !important; scroll-behavior: auto !important; }';
+    // Judge the page as it looks once its entrance effects have finished, not halfway through a fade.
+    for (const animation of document.getAnimations()) {
+        try { animation.finish(); } catch { /* it repeats forever, so it has no end to jump to */ }
+    }
     const all = document.body ? [document.body, ...document.body.querySelectorAll('*')] : [];
     document.documentElement.append(reveal);
     for (const [index, element] of all.entries()) {
@@ -295,9 +318,17 @@ AUDIT = r"""(unnamedButtons) => {
             || /inset\((50|100)%/.test(style.clipPath) || /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(style.clip)) continue;
         const chain = lineage(element);
         const opacity = seeThrough(chain);
-        const ink = {...parse(style.color)};
+        // -webkit-text-fill-color, when set, is the colour really drawn.
+        const ink = {...parse(style.webkitTextFillColor && style.webkitTextFillColor !== style.color ? style.webkitTextFillColor : style.color)};
         ink.a *= opacity ?? 1;
         if (ink.a === 0 || chain.some(node => parseFloat(getComputedStyle(node).opacity) === 0)) continue;
+        // Nobody designs text at a tenth of its strength. It is waiting for a script to fade it in.
+        if (chain.some(node => parseFloat(getComputedStyle(node).opacity) <= 0.1)) { contrastUnsure += 1; continue; }
+        // A filter or blend mode (such as "brightness(0) invert(1)") changes the colour that is drawn, so the
+        // colour the page asks for isn't the one people see. Landmark can't work that out, so it doesn't guess.
+        if (chain.some(node => { const look = getComputedStyle(node);
+                return /(brightness|contrast|invert|grayscale|sepia|saturate|hue-rotate)\(/.test(look.filter) || look.mixBlendMode !== 'normal'; })
+            || /text/.test(style.backgroundClip || style.webkitBackgroundClip || '')) { contrastUnsure += 1; continue; }
         const size = parseFloat(style.fontSize);
         const needed = size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5;
         const judge = background => {
@@ -324,12 +355,193 @@ AUDIT = r"""(unnamedButtons) => {
     reveal.remove();
     window.scrollTo(0, 0);
 
-    const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')]
+    // Words a sighted person can read: text kept only for screen readers is left out.
+    const hiddenStyle = node => {
+        for (let element = node; element && element !== document.body; element = element.parentElement) {
+            const style = getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden') return true;
+            if (['absolute', 'fixed'].includes(style.position)) {
+                const box = element.getBoundingClientRect();
+                if (box.width <= 1 || box.height <= 1 || box.right + scrollX <= 0 || /rect\(0/.test(style.clip)
+                    || /inset\((50|100)%/.test(style.clipPath) || Math.abs(parseFloat(style.textIndent)) >= 999) return true;
+            }
+        }
+        return false;
+    };
+    const onScreen = element => {
+        if (element.localName === 'input') return squash(element.value);
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            // A logo's <style> or <title> is code and a tooltip, not words on the screen.
+            if (node.parentElement.closest('style, script, noscript, template, title, desc')) continue;
+            // Text set to a font size of 0 takes up no room on the screen.
+            if (parseFloat(getComputedStyle(node.parentElement).fontSize) < 2) continue;
+            if (squash(node.textContent) && !hiddenStyle(node.parentElement)) parts.push(node.textContent);
+        }
+        return squash(parts.join(' '));
+    };
+    const spoken = element => {
+        const ids = (element.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+        if (ids.length) return squash(ids.map(id => document.getElementById(id)).filter(Boolean)
+            .map(node => squash(node.getAttribute('aria-label')) || text(node)).join(' '));
+        return squash(element.getAttribute('aria-label'));
+    };
+    // Key names are often shortened on screen ("opt", "cmd"); screen readers say them in full.
+    const KEYS = {opt: 'option', alt: 'option', cmd: 'command', ctrl: 'control', esc: 'escape', del: 'delete',
+                  '⌘': 'command', '⌥': 'option', '⇧': 'shift', '⌃': 'control'};
+    const plainWords = value => value.toLowerCase().replace(/[⌘⌥⇧⌃]/g, key => ` ${KEYS[key]} `)
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').map(word => KEYS[word] || word).join(' ');
+    // Every word people see, apart from counts such as "0" in "0 Cart", is in the name in the same order.
+    const inOrder = (seen, name) => {
+        const said = plainWords(name).split(' ');
+        let at = 0;
+        return plainWords(seen).split(' ').filter(word => /\p{L}/u.test(word))
+            .every(word => { const found = said.indexOf(word, at); at = found + 1; return found !== -1; });
+    };
+    // Voice control matches part of a name, so a name that keeps most of the words on screen ("Read Hertz's story"
+    // for "Read the story") still works. A long text inside a control (a video's title and length) is content,
+    // not its label, and is left alone. Landmark reports only a name that leaves out what people would say.
+    const mostlySaid = (seen, name) => {
+        const words = plainWords(seen).split(' ').filter(word => /\p{L}/u.test(word));
+        if (words.length > 8) return true;
+        const said = new Set(plainWords(name).split(' '));
+        return words.filter(word => said.has(word)).length * 2 >= words.length;
+    };
+    // Voice control users say the words they see. A name that leaves them out can't be spoken.
+    const nameMismatch = [...document.querySelectorAll('a[href], button, input[type="submit"], input[type="button"], '
+        + '[role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="checkbox"], [role="radio"], [role="switch"]')]
+        .filter(element => (element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby'))
+            && visible(element) && exposed(element))
+        .map(element => ({element, seen: once(onScreen(element)), name: spoken(element)}))
+        .filter(({seen, name}) => name && seen.length <= 80 && (seen.match(/\p{L}/gu) || []).length >= 2
+            && !plainWords(name).includes(plainWords(seen)) && !inOrder(seen, name) && !mostlySaid(seen, name))
+        .slice(0, 200)
+        .map(({element, seen, name}) => ({...identify(element), seen, name: name.slice(0, 120),
+                                          labelledby: element.hasAttribute('aria-labelledby'), snippet: snippet(element)}));
+
+    // Links with the same words that lead to different pages, with nothing around them to tell them apart.
+    const allHeadings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')].filter(text);
+    const headingFor = element => {
+        let node = element.parentElement;
+        for (let level = 0; node && node !== document.body && level < 5; level += 1, node = node.parentElement) {
+            // The page's own title is about the page, not about one card in it.
+            const found = [...node.querySelectorAll('h2, h3, h4, h5, h6, [role="heading"]:not([aria-level="1"])')].find(text);
+            if (found && node.querySelectorAll('a[href]').length <= 4) return [once(text(found)), 'card'];
+        }
+        const before = allHeadings.filter(heading => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const last = before[before.length - 1];
+        // The page's own title says nothing about one link, and a heading in another list item or card is
+        // about that item, not this one.
+        const item = element.closest('li, article, [role="listitem"], [role="article"]');
+        if (!last || last.localName === 'h1' || last.getAttribute('aria-level') === '1' || (item && !item.contains(last))) return ['', 'before'];
+        return [once(text(last)), 'before'];
+    };
+    // A copy keeps the page's own links as written, so "/sport" and "https://www.bbc.com/sport" must both be read
+    // against the real address, which the copy's first comment names. Tracking tags and a final "/" don't make a
+    // different page.
+    const source = (() => {
+        for (const node of document.childNodes) {
+            const found = node.nodeType === Node.COMMENT_NODE && /Static copy of (https?:\S+?), saved/.exec(node.data);
+            if (found) return found[1];
+        }
+        return location.href;
+    })();
+    const destination = element => {
+        try {
+            const address = new URL(element.getAttribute('href'), source);
+            address.hash = '';
+            for (const key of [...address.searchParams.keys()]) {
+                if (/^(utm_|ref_?$|ref_|src$|source$|from$|at_|xtor$|fbclid$|gclid$|entry_point$|cid$|trk$|campaign$|_ga$|_gl$)/i.test(key)) address.searchParams.delete(key);
+            }
+            // The same page in another country's copy ("/intl/en-in/get-started") is still the same page.
+            const path = address.pathname.replace(/^\/(intl\/)?[a-z]{2}[-_][a-z]{2}(?=\/)/i, '').replace(/\/+$/, '');
+            return `${address.hostname.replace(/^www\./, '')}${path}${address.search}`;
+        } catch { return element.href.split('#')[0]; }
+    };
+    const anchors = [...document.querySelectorAll('a[href]')];
+    const groups = new Map();
+    for (const [index, element] of anchors.entries()) {
+        if (['aria-labelledby', 'aria-describedby', 'title'].some(name => element.hasAttribute(name))
+            || !visible(element) || !exposed(element)) continue;
+        // An aria-label is the link's whole name, so two links given the same label are checked too.
+        const name = element.hasAttribute('aria-label') ? squash(element.getAttribute('aria-label'))
+            : squash([text(element), ...[...element.querySelectorAll('img[alt]')].map(image => image.alt)].join(' '));
+        if (!name || name.length > 40 || !/\p{L}/u.test(name)) continue;
+        // A sentence, list item or table cell around the link is context a screen reader can read.
+        const around = element.closest('p, li, td, th, dd');
+        if (around && squash(around.textContent).length > name.length + 15) continue;
+        const key = plainWords(name);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({element, index, name, href: destination(element)});
+    }
+    // The heading of the card an unnamed button sits in, to tell repeated buttons apart ("Add Day pack to wishlist").
+    buttons.forEach((button, index) => {
+        const [context, from] = headingFor(unnamedButtons[index]);
+        if (from === 'card' && context) button.context = context.slice(0, 80);
+    });
+    // WCAG 2.4.4 is about link text that doesn't say where it goes. Two "Privacy policy" links are clear even
+    // when their addresses differ, so only words that say nothing on their own are reported.
+    const vague = name => /^(click here|here|this|link|more|read more|learn more|see more|view more|show more|find out more|more info|more information|more details|details|continue|continue reading|read the story|read story|read article|go|view|see|open|discover more|explore more|know more|get started|start here|this page|this link|click|tap here|full story)$/
+        .test(plainWords(name));
+    const sameName = [];
+    for (const [key, members] of groups.entries()) {
+        if (!vague(key)) continue;
+        if (new Set(members.map(member => member.href)).size < 2) continue;
+        for (const {element, index, name, href} of members.slice(0, 40)) {
+            const [context, contextFrom] = headingFor(element);
+            // A heading over the link, in its card or before it, is context WCAG accepts (H80), so it isn't reported.
+            if (context) continue;
+            sameName.push({index, ...identify(element), name, href, context: context.slice(0, 80), contextFrom,
+                           destinations: new Set(members.map(member => member.href)).size, snippet: snippet(element)});
+        }
+        if (sameName.length >= 300) break;
+    }
+
+    // Text written in another script than the page's language, without a lang of its own.
+    const SCRIPTS = [['Devanagari', 'hi'], ['Bengali', 'bn'], ['Tamil', 'ta'], ['Telugu', 'te'], ['Kannada', 'kn'],
+        ['Malayalam', 'ml'], ['Gujarati', 'gu'], ['Gurmukhi', 'pa'], ['Arabic', 'ar'], ['Hebrew', 'he'],
+        ['Cyrillic', 'ru'], ['Greek', 'el'], ['Thai', 'th'], ['Hangul', 'ko'], ['Hiragana', 'ja'], ['Katakana', 'ja'],
+        ['Han', 'zh'], ['Latin', 'en']].map(([script, code]) => [script, code, new RegExp(`\\p{Script=${script}}`, 'gu')]);
+    const scriptOf = value => {
+        const letters = (value.match(/\p{L}/gu) || []).length;
+        for (const [script, code, pattern] of SCRIPTS) {
+            if (letters && (value.match(pattern) || []).length > letters * 0.6) return [script, code, letters];
+        }
+        return [null, null, letters];
+    };
+    const LANG_SCRIPT = {hi: 'Devanagari', mr: 'Devanagari', ne: 'Devanagari', sa: 'Devanagari', bn: 'Bengali', as: 'Bengali',
+        ta: 'Tamil', te: 'Telugu', kn: 'Kannada', ml: 'Malayalam', gu: 'Gujarati', pa: 'Gurmukhi', ar: 'Arabic', fa: 'Arabic',
+        ur: 'Arabic', he: 'Hebrew', ru: 'Cyrillic', uk: 'Cyrillic', bg: 'Cyrillic', sr: 'Cyrillic', el: 'Greek', th: 'Thai',
+        ko: 'Hangul', zh: 'Han'};
+    const pageLang = squash(document.documentElement.getAttribute('lang')).toLowerCase().split('-')[0];
+    const pageScript = pageLang ? LANG_SCRIPT[pageLang] || (pageLang === 'ja' ? null : 'Latin') : null;
+    const langParts = [];
+    if (pageScript) {
+        for (const element of all) {
+            if (langParts.length >= 60) break;
+            if (['script', 'style', 'noscript', 'option'].includes(element.localName) || !visible(element)) continue;
+            const own = squash([...element.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join(' '));
+            const [script, code, letters] = scriptOf(own);
+            if (letters < 20 || !script || script === pageScript || ['Hiragana', 'Katakana'].includes(script) && pageLang === 'ja') continue;
+            if (element.closest('[lang]') !== document.documentElement) continue;
+            langParts.push({...identify(element), script, code, text: own.slice(0, 80), snippet: snippet(element)});
+        }
+    }
+
+    const headings =[...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')]
         .filter(element => visible(element) && text(element)).slice(0, 50)
-        .map(element => ({...identify(element), text: text(element).slice(0, 120), size: parseFloat(getComputedStyle(element).fontSize)}));
+        .map(element => {
+            const box = element.getBoundingClientRect();
+            return {...identify(element), text: once(text(element)).slice(0, 120), size: parseFloat(getComputedStyle(element).fontSize),
+                    // A heading in a menu, banner or footer, or one only screen readers get, can't be the page's title.
+                    aside: Boolean(element.closest('nav, header, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"], [role="complementary"]')),
+                    hidden: box.width <= 2 || box.height <= 2 || box.right < 0 || box.bottom < 0,
+                    inMain: Boolean(element.closest('main, [role="main"]'))};
+        });
     const meta = name => squash(document.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.content);
     return {fields, customFields, images: images.slice(0, LIMIT), drawings, links: links.slice(0, LIMIT), areas, buttons, contrast,
-            contrastUnsure, contrastCapped, counts, headings,
+            contrastUnsure, contrastCapped, counts, headings, nameMismatch, sameName, langParts,
             lang: squash(document.documentElement.getAttribute('lang')),
             title: squash(document.title), siteName: meta('og:site_name').slice(0, 80),
             locale: meta('og:locale').slice(0, 20), sampleText: squash(document.body?.innerText).slice(0, 3000)};

@@ -31,7 +31,11 @@ _PLAYBOOK_FINDINGS = {
 }
 
 
-_ORDER = ["label", "placeholder", "heading", "current", "disabled", "title", "lang", "button", "link", "image", "contrast"]
+_ORDER = ["label", "placeholder", "heading", "current", "disabled", "title", "lang", "button", "link", "image", "contrast",
+          "labelname", "samelink", "langpart",
+          # Found by using the page (behaviour.py) and by checking names are true (truth.py).
+          "trap", "keyboard", "focus", "obscured", "order", "errors", "required", "reflow", "spacing", "target",
+          "motion", "audio", "animation", "truth-image", "truth-link", "truth-label", "truth-heading"]
 _ACCEPTED = {
     "aria-label": lambda value: f"Name it “{value}”.",
     "alt": lambda value: f"Describe it as “{value}”." if value else "Mark it as decoration, so screen readers skip it.",
@@ -172,9 +176,10 @@ def _accept(source, element, suggestion, value, important):
     name = suggestion["attribute"]
     if name not in ("color", "background-color"):
         return _insert_attribute(element, name, value)
-    style = (element.attrs.get("style") or "").strip().rstrip(";")
-    rule = f"{name}: {value}{' !important' if important else ''}"
-    return _insert_attribute(element, "style", f"{style}; {rule}" if style else rule)
+    # The new color replaces the old one instead of sitting after it.
+    kept = [part.strip() for part in (element.attrs.get("style") or "").split(";")
+            if part.strip() and part.split(":", 1)[0].strip().lower() != name]
+    return _insert_attribute(element, "style", "; ".join(kept + [f"{name}: {value}{' !important' if important else ''}"]))
 
 
 def _title_edit(source, elements, value):
@@ -231,7 +236,8 @@ def plan(source, state, reproduced, accepted=None, important=()):
             applied.append(key)
             finding.pop("person")
             finding["accepted"] = value
-            finding["fix"] = _ACCEPTED[suggestion["attribute"]](value)
+            finding["fix"] = (f"Mark this text as “{value}”." if finding["kind"] == "langpart"
+                              else _ACCEPTED[suggestion["attribute"]](value))
         findings.append(finding)
 
     for field in (field for field in audit.get("fields", []) if not field["label"] and not field["named"]):
@@ -295,11 +301,14 @@ def plan(source, state, reproduced, accepted=None, important=()):
                 "detail": "A screen reader says just “link”, so nobody knows where it goes.",
                 "person": "Only a person knows where the link leads and what to call it."},
                link if "attrs" in link else None, suggest.link(link))
-    for button in audit.get("buttons", []):
+    # Buttons whose icons would give them the same name are told apart by the card they sit in.
+    icon_names = [suggest.button(button)["value"] for button in audit.get("buttons", [])]
+    for button, icon_name in zip(audit.get("buttons", []), icon_names):
+        repeated = bool(icon_name) and icon_names.count(icon_name) > 1
         person({"key": f'button:{button["tag"]}:{button["tagIndex"]}', "kind": "button", "where": button["snippet"],
                 "title": "A button has no name",
                 "detail": "A screen reader says just “button”, so nobody knows what it does.",
-                "person": "Only a person knows what the button does."}, button, suggest.button(button))
+                "person": "Only a person knows what the button does."}, button, suggest.button(button, repeated))
     if "name" in reproduced and "buttons" not in audit:
         count = state["name"]["unnamed"]
         findings.append({"key": "button", "kind": "button", "where": "",
@@ -327,6 +336,38 @@ def plan(source, state, reproduced, accepted=None, important=()):
                 "person": f'“{_short(item["text"])}” is {item["ratio"]}:1 and needs {item["needed"]}:1. '
                           "Choosing new colors is a design decision, so a person should pick them."},
                item if "attrs" in item else None, suggest.contrast(item, audit.get("contrastCapped")))
+
+    for item in audit.get("nameMismatch", []):
+        person({"key": f'labelname:{item["tag"]}:{item["tagIndex"]}', "kind": "labelname", "where": item["snippet"],
+                "title": "Its spoken name doesn’t match the words on screen",
+                "detail": f'It shows “{_short(item["seen"])}”, but screen readers and voice control call it “{_short(item["name"])}”. '
+                          f'Someone who says “click {_short(item["seen"], 30)}” can’t use it.',
+                "person": "A person should confirm the name, starting with the words on screen."},
+               item, suggest.label_in_name(item))
+    for item in audit.get("sameName", []):
+        person({"key": f'samelink:{item["index"]}', "kind": "samelink", "where": item["snippet"],
+                "title": "Links with the same words go to different places",
+                "detail": f'“{_short(item["name"], 40)}” leads to {item["destinations"]} different pages, and nothing around '
+                          "this one says which. A screen reader listing the links hears the same words again and again.",
+                "person": "A person should confirm what makes this link different."},
+               item, suggest.same_link(item))
+    for item in audit.get("langParts", []):
+        person({"key": f'langpart:{item["tag"]}:{item["tagIndex"]}', "kind": "langpart", "where": item["snippet"],
+                "title": "Text in another language isn’t marked",
+                "detail": f'“{_short(item["text"])}” is written in {item["script"]} script, but the page says it is in another '
+                          "language, so a screen reader reads it with the wrong voice.",
+                "person": "A person should confirm which language it is."},
+               item, suggest.language_part(item))
+    wrong = suggest.wrong_language(audit) if audit.get("lang") else None
+    if wrong:
+        root = next((element for element in elements if element.tag == "html"), None)
+        person({"key": "lang:wrong", "kind": "lang", "where": f'<html lang="{audit["lang"]}">',
+                "title": "The page says it’s in the wrong language",
+                "detail": f'The page says its language is “{audit["lang"]}”, but most of its words are {wrong[1]}. '
+                          "A screen reader reads them with the wrong voice and pronunciation.",
+                "person": "A person should confirm which language the page is written in."}, None,
+               suggest.language(audit, trust_metadata=False),
+               (lambda value: _insert_attribute(root, "lang", value)) if root is not None else None)
 
     patched = _apply(source, *edits) if edits else source
     playbooks = []
@@ -363,7 +404,8 @@ def plan(source, state, reproduced, accepted=None, important=()):
 
 
 _KINDS = {"label": "field names", "image": "image descriptions", "link": "link names", "button": "button names",
-          "lang": "page language", "title": "page title", "contrast": "text colors"}
+          "lang": "page language", "title": "page title", "contrast": "text colors", "labelname": "spoken names",
+          "samelink": "link names", "langpart": "language of parts"}
 # What a label or an accepted suggestion may change about a field. Everything else must stay the same.
 _FIELD_EDITS = {"label", "id", "snippet", "named", "attrs"}
 
