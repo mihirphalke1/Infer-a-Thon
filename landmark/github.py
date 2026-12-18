@@ -126,7 +126,7 @@ def person_comments(results, changed):
             advice = " ".join(part for part in (finding.get("person"), summary) if part)
             part = f"- **{finding['title']}** ([WCAG {finding['rule']['criterion']}]({finding['rule']['url']})). {advice}"
             if example:
-                part += f" Change the line like this, putting in what it does, then commit:\n\n  ```html\n  {example}\n  ```\n"
+                part += f" Add its name to this tag on the line, saying what it does, then commit:\n\n  ```html\n  {example}\n  ```\n"
             parts.append(part)
         comments.append({"path": path, "line": line, "side": "RIGHT", "body":
                          "**Landmark** can't fix this without guessing, so it needs you:\n\n" + "\n".join(parts)
