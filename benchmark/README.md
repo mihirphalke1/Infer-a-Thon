@@ -1,6 +1,6 @@
 # Benchmark
 
-Run it with `make benchmark`, or press **Run the benchmark** on the Metrics tab. It is offline and takes under a
+Run it with `make benchmark`. The Evaluation tab shows the saved results. It is offline and takes under a
 minute. Results are saved in [evaluation/benchmark.json](../evaluation/benchmark.json).
 
 | Measurement | Input | Who wrote the answers |

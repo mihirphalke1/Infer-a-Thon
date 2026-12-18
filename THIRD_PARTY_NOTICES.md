@@ -6,11 +6,19 @@ Landmark's own code is under the [MIT License](LICENSE). These parts belong to o
 | --- | --- | --- |
 | axe-core 4.10.3, © 2015–2025 Deque Systems, Inc. Unmodified. | `landmark/vendor/axe.min.js` | [MPL 2.0](landmark/vendor/axe-LICENSE). Source: https://github.com/dequelabs/axe-core/tree/v4.10.3 |
 | ACT Rules test cases, W3C ACT Rules Community Group | `benchmark/act-cases.json` | W3C Software and Document licence, below |
-| Bootstrap pages and excerpts, © 2011–2026 The Bootstrap Authors | `benchmark/pages/`, `cases/`, `web/samples/bootstrap-checkout.html` | Code [MIT](cases/BOOTSTRAP-LICENSE), documentation [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Bootstrap pages and excerpts, © 2011–2026 The Bootstrap Authors | `benchmark/pages/`, `cases/` | Code [MIT](cases/BOOTSTRAP-LICENSE), documentation [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Bootstrap issue and pull request text, from GitHub | `evidence/history/` | Belongs to its authors. Used for search and comparison. |
-| Semantic UI form page | `web/samples/semantic-ui-forms.html` | MIT, as stated on the site |
-| GOV.UK home page | `web/samples/gov-uk.html` | Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
-| Playfair Display, Atkinson Hyperlegible Mono | `web/fonts/` | [SIL Open Font License 1.1](web/fonts/LICENSE.md) |
+| Playfair Display, Inter, JetBrains Mono | `web/fonts/` | [SIL Open Font License 1.1](web/fonts/LICENSE.md) |
+| cobe 0.6.4 (globe) and phenomenon 1.6.0, © their authors | `web/vendor/` | [MIT](web/vendor/LICENSE.md) |
+| Short quotes of picture descriptions from 14 public websites, with what each picture shows | `evaluation/swap-review.json` | Quoted to report our test. No pages or pictures are included. |
+
+## Used, not included
+
+- **The models Landmark calls through Superlinked SIE** (listed in the [README](README.md#superlinked-sie)) run on
+  Superlinked's service or your own SIE server. None is in this repository. Their own licences apply.
+- **The service extra** (`pip install ".[service]"`) installs psycopg 3 (LGPL-3.0) and PyJWT with cryptography (MIT,
+  Apache-2.0 or BSD). The Docker image installs them on Microsoft's Playwright image (Apache-2.0), which contains
+  Chromium.
 
 Saved pages had their scripts, frames and event handlers removed and their stylesheets copied in. Each one names its
 source in its first lines.
