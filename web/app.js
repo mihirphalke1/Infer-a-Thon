@@ -330,7 +330,7 @@ function wayPanel(way) {
       commandRow("Add Landmark to Claude Code.", `claude mcp add landmark -- uvx --from ${source} landmark-mcp`),
       commandRow("Check it’s connected. It should say landmark: ✓ Connected.", "claude mcp list"));
     block.append(element("p", "command-label", "Add it to Claude Code (MCP)"), steps,
-      element("p", "command-note", "Sites that block robots, like amazon.com, can’t be checked this way. Use the extension in your own browser."));
+      element("p", "command-note", "Sites that block robots can’t be checked this way. Use the extension in your own browser."));
     panel.append(block);
     const repo = element("div", "command");
     const link = element("a", "command-link", "Open the repository on GitHub");
