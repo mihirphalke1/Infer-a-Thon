@@ -309,6 +309,7 @@ Results: [own machine](evaluation/history-results.json) · [Serverless](evaluati
 | [web/samples/](web/samples) | Our own sample pages, including the broken Sports shop used in the live demo |
 | [benchmark/](benchmark), [evaluation/](evaluation), [loadtest/](loadtest) | Test pages, saved results and the load test |
 | [deploy/](deploy), [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [action.yml](action.yml) | Running it as a service and in CI |
+| [experiments/stamp/](experiments/stamp) | Source tracing for React: a Vite plugin that tags each element with its line. On shadcn-admin, 96% of elements on screen traced to a source line |
 | [cases/](cases), [evidence/](evidence) | Bootstrap bugs, past pull requests and SIE recordings |
 | [submission/](submission) | Hackathon materials and run records |
 
