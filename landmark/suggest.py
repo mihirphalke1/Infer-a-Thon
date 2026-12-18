@@ -2,7 +2,8 @@
 
 Every suggestion is built from evidence already on the page (a caption, an icon's name, a
 tooltip, a link's address, the measured colors) and says what it was based on. No model writes
-these drafts. A suggestion never becomes an edit until a person accepts it, and an accepted
+these drafts. Drafts that rest on weak evidence, such as a file name,
+carry ``check`` and are left out of "choose every ready suggestion". A suggestion never becomes an edit until a person accepts it, and an accepted
 suggestion still goes through approval and the fresh-browser recheck.
 """
 
@@ -16,7 +17,7 @@ _ICONS = {
     "search": "Search", "magnify": "Search", "magnifier": "Search", "magnifying": "Search",
     "close": "Close", "times": "Close", "xmark": "Close", "dismiss": "Close", "cancel": "Cancel",
     "prev": "Previous", "previous": "Previous", "next": "Next",
-    "cart": "Shopping cart", "basket": "Shopping basket", "bag": "Shopping bag",
+    "wishlist": "Wishlist", "cart": "Shopping cart", "basket": "Shopping basket", "bag": "Shopping bag",
     "user": "Account", "account": "Account", "profile": "Profile", "login": "Log in", "logout": "Log out",
     "trash": "Delete", "delete": "Delete", "remove": "Remove", "edit": "Edit", "pencil": "Edit",
     "plus": "Add", "add": "Add", "save": "Save", "print": "Print", "share": "Share",
@@ -31,7 +32,7 @@ _ICONS = {
     "facebook": "Facebook", "twitter": "Twitter", "x-twitter": "X", "instagram": "Instagram",
     "linkedin": "LinkedIn", "youtube": "YouTube", "github": "GitHub", "whatsapp": "WhatsApp",
     "telegram": "Telegram", "tiktok": "TikTok", "pinterest": "Pinterest", "reddit": "Reddit",
-    "discord": "Discord", "mastodon": "Mastodon", "rss": "RSS feed", "slack": "Slack", "medium": "Medium",
+    "discord": "Discord", "mastodon": "Mastodon", "rss": "RSS feed", "slack": "Slack",
 }
 _SITES = {"facebook.com": "Facebook", "twitter.com": "Twitter", "x.com": "X", "instagram.com": "Instagram",
           "linkedin.com": "LinkedIn", "youtube.com": "YouTube", "github.com": "GitHub", "wa.me": "WhatsApp",
@@ -56,6 +57,30 @@ _JUNK_NAME = re.compile(r"^(img|image|photo|pic|picture|dsc|screenshot|untitled|
                         r"logo|spacer|pixel|blank|placeholder|default|hero|background|bg|asset|file|download)?[\s\d_-]*$", re.I)
 
 
+_FILE_NOISE = {"icon", "icons", "img", "image", "top", "bottom", "left", "right", "desktop", "mobile", "copy", "final",
+               "new", "v1", "v2", "web", "banner", "thumb", "svg", "png"}
+# A link named after one of these says nothing about where it goes.
+_VAGUE_PAGES = {"all", "index", "default", "view", "detail", "details", "item", "page", "pages", "products", "collections", "shop"}
+
+
+def _page_words(address):
+    """The last part of a link's address as words. Numbers stay, because "Mystery box 2027" needs its year."""
+    if address.query or not (last := address.path.rstrip("/").rsplit("/", 1)[-1]):
+        return ""
+    last = re.sub(r"\.(html?|php|aspx?)$", "", unquote(last), flags=re.I)
+    words = _words(last)
+    if words.lower() in _VAGUE_PAGES or re.search(r"\d.*[a-z].*\d|[a-z]\d[a-z]|\d{5,}", last, re.I) or len(words) < 3:
+        return ""
+    return words if max(map(len, words.split())) <= 18 and re.search(r"[aeiouy]", words, re.I) else ""
+
+
+def _field_words(name):
+    """A field's code name as words, or nothing when it is written for a machine, like filter.v.m.color."""
+    if "." in name or re.search(r"\d", name) or len(re.split(r"[\s_\-\[\]]+", name.strip("[]"))) > 4:
+        return ""
+    return _words(re.sub(r"[_-]?(select|input|field|text|box)$", "", name, flags=re.I))
+
+
 def _words(text):
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", unquote(str(text)))
     text = re.sub(r"[\s_+.\-\[\]]+", " ", text).strip()
@@ -72,7 +97,8 @@ def _file_words(address):
     parts = [part for part in re.split(r"[\s_+.-]+", name) if part]
     if not parts or any(len(part) > 18 or re.search(r"\d.*[a-z].*\d|[a-z]\d[a-z]", part, re.I) for part in parts):
         return ""
-    words = _words(name)
+    parts = [part for part in parts if not part.isdigit() and part.lower() not in _FILE_NOISE]
+    words = _words(" ".join(parts))
     return words if len(words) >= 3 and re.search(r"[aeiouy]", words, re.I) else ""
 
 
@@ -84,7 +110,7 @@ def _icon_name(text):
             return _ICONS[token]
         parts = re.split(r"[-_]+", token)
         # "chevron-left" points somewhere but does not say what it does, so arrows are never guessed.
-        if len(parts) <= 3 and not {"left", "right", "up", "down"} & set(parts):
+        if len(parts) <= 5 and not {"left", "right", "up", "down"} & set(parts):
             found = {_ICONS[part] for part in parts if part in _ICONS}
             if len(found) == 1:
                 return found.pop()
@@ -106,17 +132,30 @@ def _suggestion(value, basis, summary, **extra):
     return {"value": value, "basis": basis, "summary": summary, "canApply": True, **extra}
 
 
+_CODE_NAME = "the field’s name in the code"
+
+
+def _hint_name(hint):
+    """A field's name from its hint text: “Enter your email here” is the Email field."""
+    words = " ".join((hint or "").split())
+    words = re.sub(r"^(please\s+)?(enter|type|add|write|input|provide|fill in|choose|select)\s+(in\s+)?(your|the|a|an)?\s*(valid\s+)?", "", words, flags=re.I)
+    words = re.sub(r"\s+(here|below|now)\s*[.…]*$", "", words, flags=re.I).strip(" .…")
+    words = re.sub(r"^e-?mail( address)?$", "Email", words, flags=re.I)
+    return words[:1].upper() + words[1:] if words else ""
+
+
 def label(field, neighbour=None):
     kind = (field.get("type") or "").lower()
     choice = kind in ("checkbox", "radio")
     for value, basis in ((neighbour, "the visible text beside it"), (field.get("nearby"), "the visible text beside it"),
-                         (None if choice else field.get("placeholder"), "its hint text"),
-                         (_words(field.get("name") or ""), "the field’s name in the code"),
+                         (None if choice else _hint_name(field.get("placeholder")), "its hint text"),
+                         (_field_words(field.get("name") or ""), _CODE_NAME),
                          ({"email": "Email address", "password": "Password", "search": "Search", "tel": "Phone number"}.get(kind),
                           "the type of field")):
         value = " ".join((value or "").split()).strip(" *:…")
         if len(value) > 1 and len(value) <= 80 and re.search(r"[^\W\d_]{2}", value):
-            return _suggestion(value, basis, f"Name the field “{value}”.", attribute="aria-label")
+            return _suggestion(value, basis, f"Name the field “{value}”.", attribute="aria-label",
+                               **({"check": True} if basis == _CODE_NAME else {}))
     return _suggestion("", "nothing on the page says what it is for", "Type what the field is for.",
                        attribute="aria-label", needsInput=True)
 
@@ -130,7 +169,7 @@ def image(item):
     words = _file_words((item.get("attrs") or {}).get("src"))
     if words:
         return _suggestion(words, "its file name. Landmark can’t see the picture, so check this one",
-                           f"Describe it as “{words}”.", attribute="alt")
+                           f"Describe it as “{words}”.", attribute="alt", check=True)
     return _suggestion("", "nothing on the page says what it shows",
                        "Type what the picture shows, or mark it as decoration.", attribute="alt", needsInput=True)
 
@@ -151,7 +190,7 @@ def link(item):
         address = urlsplit(href)
         host = (address.hostname or "").removeprefix("www.")
         path = [part for part in address.path.split("/") if part]
-        last = _file_words(path[-1]) if path else ""
+        last = _page_words(address)
         if address.scheme == "mailto":
             found = f"Email {address.path}", "its address"
         elif address.scheme == "tel":
@@ -170,18 +209,98 @@ def link(item):
     return _suggestion(found[0][:80], found[1], f"Name the link “{found[0][:80]}”.", attribute="aria-label")
 
 
-def button(item):
+# Icon names that are actions on one thing, worded so the thing can go in the name.
+_ACTIONS = [(r"wish ?list", "Add {} to wishlist"), (r"favou?rite|heart|\blike\b", "Add {} to favourites"),
+            (r"\b(add to )?(cart|basket|bag)\b", "Add {} to cart"), (r"\bshare\b", "Share {}"),
+            (r"\b(delete|remove|trash|bin)\b", "Remove {}"), (r"\bedit\b", "Edit {}")]
+
+
+def button(item, repeated=False):
+    """Name a button from its icon. When several buttons would get the same name, each also says which card it is in."""
     found = _from_hints(item.get("hints"))
     if not found:
         return _suggestion("", "nothing on the page says what it does", "Type what the button does.",
                            attribute="aria-label", needsInput=True)
-    return _suggestion(found[0][:80], found[1], f"Name the button “{found[0][:80]}”.", attribute="aria-label")
+    name, basis = found[0][:80], found[1]
+    context = item.get("context") or ""
+    if repeated and context and context.lower() not in name.lower():
+        wording = next((wording for words, wording in _ACTIONS if re.search(words, name, re.IGNORECASE)), None)
+        name = (wording.replace("{}", context) if wording else f"{name}: {context}")[:120]
+        basis = f"{basis}, and the heading of the card it sits in"
+    return _suggestion(name, basis, f"Name the button “{name}”.", attribute="aria-label")
 
 
-def language(audit):
+def label_in_name(item):
+    """Put the words people see at the start of the name, so voice control can find the control."""
+    seen, name = item["seen"], item.get("name") or ""
+    words = re.findall(r"\w+", name.lower())
+    if seen.lower() in name.lower() or name.lower() in seen.lower() or (words and words[0] in seen.lower().split()):
+        value = seen if len(seen) >= len(name) else name  # one already says what the other says
+    elif len(re.findall(r"[^\W\d_]", seen)) < 3:
+        value = f"{name} {seen}"  # a short tag such as “.us” beside a logo belongs after the name
+    else:
+        value = f"{seen}, {name}"
+    value = value[:120]
+    found = _suggestion(value, "the words shown on the control",
+                        f"Name it “{value}”, " + ("so it starts with the words on screen." if value.startswith(seen)
+                                                 else "so it includes the words on screen."),
+                        attribute="aria-label")
+    if item.get("labelledby"):  # aria-labelledby wins over aria-label, so the fix is in the text it points to
+        found["canApply"] = False
+        found["summary"] = f"Make the text it’s labelled by start with “{seen[:80]}”."
+    return found
+
+
+def same_link(item):
+    """Tell links with the same words apart with the heading they sit under."""
+    name, context = item["name"], item.get("context") or ""
+    if not context or context.lower() in name.lower():
+        return _suggestion("", "nothing nearby tells these links apart", f"Type what this “{name}” link is about.",
+                           attribute="aria-label", needsInput=True)
+    value = f"{name}: {context}"[:120]
+    if item.get("contextFrom") == "before":  # the last heading before it, which may be about something else
+        return _suggestion(value, "the last heading before the link", f"Name it “{value}”, if that heading is what it’s about.",
+                           attribute="aria-label", check=True)
+    return _suggestion(value, "the heading the link sits under", f"Name it “{value}”.", attribute="aria-label")
+
+
+def language_part(item):
+    names = {code: name for code, _, name in _SCRIPTS}
+    code = item.get("code") or ""
+    name = names.get(code, item.get("script", ""))
+    if item.get("script") == "Latin" or not code:
+        return _suggestion("", "its letters don’t say which language it is", "Type the language code, such as en or es.",
+                           attribute="lang", needsInput=True)
+    return _suggestion(code, f"its writing, which looks like {name}", f"Mark it as “{code}” ({name}).",
+                       attribute="lang", check=code in ("hi", "zh", "ar", "ru"))
+
+
+def wrong_language(audit):
+    """The language the words are really in, when it clearly isn't the one the page declares. Else None."""
+    declared = (audit.get("lang") or "").lower().split("-")[0]
+    text = audit.get("sampleText") or ""
+    if not declared or len(text) < 200:
+        return None
+    letters = len(re.findall(r"[^\W\d_]", text))
+    for code, pattern, name in _SCRIPTS:
+        if letters and len(re.findall(pattern, text)) > letters * 0.6:
+            same = declared == code or (code == "hi" and declared in ("mr", "ne", "sa")) or (code == "zh" and declared == "ja") \
+                or (code == "ru" and declared in ("uk", "bg", "sr", "be", "kk")) or (code == "ar" and declared in ("fa", "ur"))
+            return None if same else (code, name)
+    if declared not in _WORDS or len(re.findall(r"[a-zA-Z]", text)) < letters * 0.8:
+        return None
+    tokens = re.findall(r"[^\W\d_]+", text.lower())
+    scores = {code: sum(tokens.count(word) for word in words.split()) for code, (_, words) in _WORDS.items()}
+    best = max(scores, key=scores.get)
+    if best != declared and scores[best] >= 12 and scores[best] >= 4 * max(scores[declared], 1):
+        return best, _WORDS[best][0]
+    return None
+
+
+def language(audit, *, trust_metadata=True):
     text = audit.get("sampleText") or ""
     locale = re.match(r"([a-z]{2,3})(?:[_-]([A-Za-z]{2}))?$", audit.get("locale") or "")
-    if locale:
+    if locale and trust_metadata:
         code = locale[1] + (f"-{locale[2].upper()}" if locale[2] else "")
         return _suggestion(code, "the language named in the page’s own metadata", f"Set the language to “{code}”.", attribute="lang")
     letters = len(re.findall(r"[^\W\d_]", text))
@@ -211,14 +330,21 @@ def title(audit):
 
 
 def main_heading(audit):
-    headings = audit.get("headings") or []
+    # A heading in a menu or footer, or one only screen readers get, is never the page's title.
+    headings = [item for item in audit.get("headings") or [] if not item.get("aside") and not item.get("hidden")]
+    headings = [item for item in headings if item.get("inMain")] or headings
     if not headings:
         summary = (f"Add a main heading (h1), for example “{audit['title'][:80]}”." if audit.get("title")
                    else "Add a main heading (h1) that says what the page is about.")
-        return {"value": None, "basis": "the page has no headings", "summary": summary, "canApply": False}
-    top = max(headings, key=lambda item: item["size"])
-    return {"value": None, "basis": "it is the largest heading on the page", "canApply": False,
-            "summary": f"Consider making “{top['text'][:80]}” the main heading (h1)."}
+        return {"value": None, "basis": "the page has no heading outside its menus", "summary": summary, "canApply": False}
+    ordered = sorted(headings, key=lambda item: -item["size"])
+    top = ordered[0]
+    found = {"value": None, "basis": "it is the largest heading in the page’s content", "canApply": False,
+             "summary": f"Consider making “{top['text'][:80]}” the main heading (h1)."}
+    candidates = list(dict.fromkeys(item["text"][:120] for item in ordered))[:12]
+    if audit.get("title") and len(candidates) > 1:
+        found["choose"] = {"title": audit["title"][:200], "candidates": candidates}  # SIE picks from these (truth.main_title)
+    return found
 
 
 def _luminance(rgb):

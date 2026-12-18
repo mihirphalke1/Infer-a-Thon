@@ -37,6 +37,20 @@ class DraftTests(unittest.TestCase):
             self.assertEqual(suggestion["value"], "")
             self.assertTrue(suggestion["needsInput"])
 
+    def test_weak_or_machine_names_are_not_offered_as_ready(self):
+        # All of these were offered as ready on real Shopify stores.
+        for suggestion in (suggest.label({"type": "checkbox", "name": "filter.v.m.custom.color_swatch"}),
+                           suggest.link(item(attrs={"href": "/collections/all?filter.p.product_type=Fries"}, hints=[])),
+                           suggest.image(item("img", attrs={"src": "/assets/6192735812367587-top.webp?v=4"}))):
+            self.assertTrue(suggestion["needsInput"], suggestion)
+        for suggestion in (suggest.image(item("img", attrs={"src": "/a/red-bicycle.jpg"})),
+                           suggest.label({"type": "text", "name": "postal_code"})):
+            self.assertTrue(suggestion["check"])
+        # "font-medium" is a text weight, not the Medium logo.
+        self.assertTrue(suggest.button(item("button", hints=[["class", "btn font-medium"]]))["needsInput"])
+        self.assertEqual(suggest.link(item(attrs={"href": "/products/mystery-box-2027"}, hints=[]))["value"], "Mystery box 2027")
+        self.assertEqual(suggest.button(item("button", hints=[["class", "btn product-card-wishlist-btn"]]))["value"], "Wishlist")
+
     def test_an_image_beside_the_same_words_is_offered_as_decoration(self):
         suggestion = suggest.image(item("img", attrs={"src": "cart.png"}, controlText="View cart"))
         self.assertEqual((suggestion["value"], suggestion["decorative"]), ("", True))
@@ -66,6 +80,19 @@ class DraftTests(unittest.TestCase):
             self.assertIsNone(suggest.clean_choice(color, bad))
         self.assertIsNone(suggest.clean_choice({"attribute": "lang", "canApply": True}, 'en" onload="x'))
         self.assertIsNone(suggest.clean_choice({"attribute": "alt", "canApply": False}, "A cat"))
+
+
+    def test_hint_text_becomes_a_short_name(self):
+        for hint, name in (("Enter your email here", "Email"), ("Type your message…", "Message"),
+                           ("Please enter a valid phone number", "Phone number"), ("Company", "Company")):
+            self.assertEqual(suggest.label({"placeholder": hint})["value"], name)
+
+    def test_label_in_name_keeps_the_action(self):
+        value = suggest.label_in_name({"seen": "1:05 Why agents send small jobs to big models",
+                                       "name": "Play the launch video"})["value"]
+        self.assertIn("1:05 Why agents", value)
+        self.assertIn("Play the launch video", value)
+        self.assertEqual(suggest.label_in_name({"seen": "Buy", "name": "Buy now"})["value"], "Buy now")
 
 
 class AcceptTests(unittest.TestCase):

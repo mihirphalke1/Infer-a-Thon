@@ -1,7 +1,13 @@
 """Write a ready-to-open pull request description for a verified run."""
 
+import re
 _MODES = {"live": "Live SIE (self-hosted)", "serverless": "Live SIE Serverless",
           "recorded": "Recorded SIE responses", "unavailable": "SIE unavailable"}
+
+
+def short_snippet(html):
+    """A picture written into the page would fill the report with base64; keep where it starts."""
+    return re.sub(r'(\bsrc(?:set)?=["\']?)data:([\w/+.-]+)[;,][^"\'\s>]*', r"\1data:\2…", html or "")
 
 
 def _checks(checks):
@@ -92,7 +98,12 @@ def render(run, case):
 
 
 _CHECKED = ["Form fields with no name", "Images with no description", "Links and buttons with no name",
-            "Text that is hard to read (contrast)", "A missing page title or language", "A missing main heading"]
+            "Text that is hard to read (contrast)", "A missing page title or language, or the wrong one", "A missing main heading",
+            "Names that leave out the words on screen, and links with the same words going to different places",
+            "Using the page with only a keyboard: traps, invisible focus, controls it can't reach, focus hidden by sticky bars",
+            "Zooming to 400%, wider text spacing, and asking for reduced motion",
+            "Tap targets smaller than 24 by 24 pixels",
+            "Whether picture descriptions are true (with Superlinked SIE, when configured)"]
 
 
 def _rule(finding):
@@ -121,7 +132,7 @@ def _grouped(findings):
         if _rule(group[0]):
             lines += [_rule(group[0]), ""]
         for finding in group:
-            where = f' `{finding["where"]}`' if finding.get("where") else ""
+            where = f' `{short_snippet(finding["where"])}`' if finding.get("where") else ""
             lines.append(f'- {finding["detail"]}{where}{_advice(finding)}')
         lines.append("")
     return lines
@@ -145,7 +156,7 @@ def render_report(run, case):
     address = case.get("savedFrom")
     source = f"a copy of {address}" if address else f'`{case["sourcePath"]}`'
     lines = [f'# Accessibility report: {case["title"]}', "",
-             f"Landmark checked {source} in a real browser (Chromium, with the page's scripts off)"
+             f"Landmark checked {source} in a real browser (Chromium), and used it with a keyboard, zoom and reduced motion"
              + (f" on {when}." if when else "."), ""]
     if not findings:
         lines += ["**No problems found.** The page passed every check below, so nothing needed changing.", ""]
@@ -155,11 +166,29 @@ def render_report(run, case):
                   + (f"{certain} {'has' if certain == 1 else 'have'} a certain fix. " if certain else "")
                   + "Recommendations are drafts for someone who knows the page to confirm.", "",
                   "## What to fix", "", *_grouped(findings)]
+    first = (run.get("priority") or {}).get("first") or []
+    if first:
+        by_key = {finding["key"]: finding for finding in findings}
+        lines += ["## Fix these first", "", "They stop people finishing what they came to do.", "",
+                  *(f'{number}. **{by_key[item["key"]]["title"]}** ({item["journey"]}): {by_key[item["key"]]["detail"]}'
+                    for number, item in enumerate(first, 1) if item["key"] in by_key), ""]
+    causes = (run.get("priority") or {}).get("causes") or []
+    if causes:
+        summary = run["priority"]["summary"]
+        lines += ["## Same cause, one fix", "", f'{summary["grouped"]} of the {len(findings)} problems come from '
+                  f'{summary["causes"]} repeated pattern{"s" if summary["causes"] != 1 else ""}:', "",
+                  *(f'- {cause["count"]} × {cause["kind"]} on `{cause["label"]}`' for cause in causes[:8]), ""]
+    if run.get("widgets"):
+        lines += [f'This page uses an overlay widget ({", ".join(run["widgets"])}). The problems above are still in the page\'s code, '
+                  "which is what screen readers and keyboards use.", ""]
     if run.get("stylesMissing"):
-        lines += ["The page's styles were in separate files that were not supplied, so text colors were not checked.", ""]
+        missing = run["stylesMissing"]
+        lines += [(f"{missing} stylesheet{'s' if missing != 1 else ''} could not be read, so text colors were not checked, and sizes may differ from the live page."
+                   if isinstance(missing, int) and not isinstance(missing, bool) else
+                   "The page's styles were in separate files that were not supplied, so text colors were not checked."), ""]
     unsure = (run.get("unsure") or {}).get("contrast")
     if unsure:
-        lines += [f"{unsure} text{'s sit' if unsure != 1 else ' sits'} on a picture or gradient, where contrast can't be measured. Check by eye.", ""]
+        lines += [f"{unsure} text{'s' if unsure != 1 else ''} could not be measured for contrast, because of a picture, a gradient or an effect that needs the page's scripts. Check by eye.", ""]
     if _axe_line(run):
         lines += ["## Second opinion", "", _axe_line(run), ""]
     lines += ["## What was checked", "", *(f"- {item}" for item in _CHECKED), "",

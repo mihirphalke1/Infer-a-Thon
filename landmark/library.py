@@ -74,6 +74,10 @@ _ACTIVE_TAGS = {"script", "iframe", "frame", "frameset", "object", "embed", "app
 _URL_ATTRIBUTES = {"href", "src", "action", "formaction", "poster", "srcset", "xlink:href"}
 
 
+# A picture written into the page is data, not code. SVG is left out: it can carry scripts.
+_INLINE_PICTURE = re.compile(r"\s*data:image/(png|gif|jpeg|webp|avif);", re.IGNORECASE)
+
+
 class ActiveContent(ValueError):
     """The page contains code. It can be reported on as a cleaned copy, but not edited."""
 
@@ -96,7 +100,8 @@ class _PageMarkup(HTMLParser):
         for name, value in attrs:
             if name.startswith("on"):
                 raise ActiveContent(f"Remove the {name[:40]} event handler. Landmark checks pages without running their code.")
-            if name in _URL_ATTRIBUTES and re.match(r"\s*(javascript|vbscript|data):", value or "", re.IGNORECASE):
+            if name in _URL_ATTRIBUTES and re.match(r"\s*(javascript|vbscript|data):", value or "", re.IGNORECASE) \
+                    and not (tag in ("img", "source") and name in ("src", "srcset") and _INLINE_PICTURE.match(value)):
                 raise ActiveContent("Remove javascript: and data: links before checking the page.")
 
 
