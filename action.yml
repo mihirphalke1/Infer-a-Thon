@@ -1,0 +1,91 @@
+name: Landmark accessibility check
+description: >-
+  Checks your pages in a real browser before they ship: names, keyboard, zoom, motion, contrast and
+  whether descriptions are true. Posts fixes it has proven as one-click suggestions on the pull request.
+author: Team Sunshine (Mihir Phalke and Aakanksha Singh)
+branding:
+  icon: eye
+  color: green
+
+inputs:
+  paths:
+    description: HTML files or folders to check, separated by spaces (for example a static build like dist or _site).
+    required: false
+    default: ""
+  url:
+    description: >-
+      An address to check instead, such as your app's preview server (http://localhost:4173). Start it in an
+      earlier step, or with the start input.
+    required: false
+    default: ""
+  start:
+    description: A command that starts your preview server in the background, such as "npm run preview".
+    required: false
+    default: ""
+  crawl:
+    description: Also check up to this many pages linked from the address.
+    required: false
+    default: "10"
+  baseline:
+    description: File of problems already known. Only new problems fail the check. Created if missing.
+    required: false
+    default: .landmark-baseline.json
+  fail-on:
+    description: "Fail when a new problem is at least this bad: blocking, serious, any or none."
+    required: false
+    default: blocking
+  review:
+    description: Post the results and one-click suggestions on the pull request.
+    required: false
+    default: "true"
+  sie-api-key:
+    description: >-
+      Optional Superlinked SIE key. With it, Landmark also checks that descriptions, link text and labels are
+      true, and ranks problems by the user journey they block.
+    required: false
+    default: ""
+
+outputs:
+  sarif:
+    description: Path of the SARIF file, for github/codeql-action/upload-sarif.
+    value: landmark.sarif
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Landmark and Chromium
+      shell: bash
+      run: |
+        python -m pip install --quiet "${{ github.action_path }}"
+        python -m playwright install --with-deps chromium
+    - name: Start the preview server
+      if: inputs.start != ''
+      shell: bash
+      run: |
+        (${{ inputs.start }} > landmark-server.log 2>&1 &)
+        for second in $(seq 1 60); do curl -fs "${{ inputs.url }}" > /dev/null && break; sleep 1; done
+    - name: Check
+      shell: bash
+      env:
+        SIE_API_KEY: ${{ inputs.sie-api-key }}
+        GITHUB_TOKEN: ${{ github.token }}
+        # GitHub's Ubuntu runners don't allow Chromium's own process sandbox. Each job runs in a fresh
+        # virtual machine, and the code checked is your own.
+        LANDMARK_CHROMIUM_SANDBOX: "0"
+        LANDMARK_DATA_DIR: ${{ runner.temp }}/landmark
+      run: |
+        targets="${{ inputs.paths }}"
+        extra=""
+        if [ -n "${{ inputs.url }}" ]; then targets="$targets ${{ inputs.url }}"; extra="--local --crawl ${{ inputs.crawl }}"; fi
+        if [ ! -f "${{ inputs.baseline }}" ]; then echo '{"known": []}' > "${{ inputs.baseline }}"; fi
+        review=""
+        if [ "${{ inputs.review }}" = "true" ] && [ "${{ github.event_name }}" = "pull_request" ]; then review="--github-review"; fi
+        landmark check $targets $extra --baseline "${{ inputs.baseline }}" --fail-on "${{ inputs.fail-on }}" \
+          --sarif landmark.sarif --markdown landmark.md --json landmark.json --suggestions landmark-fixes.json $review
+    - name: Summary
+      if: always()
+      shell: bash
+      run: test -f landmark.md && cat landmark.md >> "$GITHUB_STEP_SUMMARY" || true

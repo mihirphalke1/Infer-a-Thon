@@ -14,12 +14,17 @@ dependencies = ["playwright==1.58.0"]
 keywords = ["accessibility", "a11y", "wcag", "mcp"]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+# The hosted service with Postgres. Without it, the service uses a SQLite file.
+service = ["psycopg[binary]>=3.2", "PyJWT[crypto]>=2.8"]
+
 [project.urls]
 Source = "https://github.com/mihirphalke1/Infer-a-Thon"
 
 [project.scripts]
-landmark = "landmark.server:main"
+landmark = "landmark.cli:main"
 landmark-mcp = "landmark.mcp_server:main"
+landmark-service = "landmark.service:main"
 
 [tool.hatch.version]
 path = "landmark/__init__.py"
