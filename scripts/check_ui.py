@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import json
+import re
 import os
 from pathlib import Path
 import subprocess
@@ -30,13 +31,13 @@ def clean_server():
                 server.terminate()
 
 
-def check(axe_path, site=None, run_benchmark=False):
+def check(axe_path, site=None, scheme="light"):
     findings = {}
     failures = []
     measurements = {}
     with clean_server() as origin, sync_playwright() as p:
         browser = p.chromium.launch()
-        context = browser.new_context(viewport={"width": 1440, "height": 960}, accept_downloads=True)
+        context = browser.new_context(viewport={"width": 1440, "height": 960}, accept_downloads=True, color_scheme=scheme)
         page = context.new_page()
         page.on("pageerror", lambda error: failures.append(str(error)))
 
@@ -50,7 +51,7 @@ def check(axe_path, site=None, run_benchmark=False):
                 result = page.evaluate("""async () => (await axe.run(document, {runOnly: {
                     type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa']
                 }})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))""")
-                findings[label] = result
+                findings[label if scheme == "light" else f"{label} ({scheme})"] = result
 
         def fits(label):
             for width in (320, 390, 768, 1280):
@@ -61,7 +62,7 @@ def check(axe_path, site=None, run_benchmark=False):
                         .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('pre, .pitch-tabs, .table-scroll'))
                         .slice(0, 6).map((node) => `${node.tagName}.${node.className} in .${node.parentElement.className}`)""")
                     raise AssertionError((label, width, sizes, wide))
-                measurements.setdefault(label, {})[str(width)] = sizes
+                measurements.setdefault(label if scheme == "light" else f"{label} ({scheme})", {})[str(width)] = sizes
 
         page.goto(origin)
         expect(page.locator("#problem-title")).to_be_visible()
@@ -71,11 +72,11 @@ def check(axe_path, site=None, run_benchmark=False):
         audit("pitch problem heard")
         page.get_by_role("button", name="Seen").click()
         page.locator("#problem-title").focus()
-        for tab in ("how", "demo", "metrics", "proof", "impact"):
+        for tab in ("how", "demo", "proof", "impact"):
             page.locator("body").press("ArrowRight")
             expect(page.locator(f'.tab-panel[data-tab="{tab}"] h1')).to_be_visible()
-            if tab == "metrics":
-                expect(page.locator(".metric-grid")).to_be_visible()
+            if tab == "proof":
+                expect(page.locator(".metric-grid").first).to_be_visible()
             if tab != "demo":
                 audit(f"pitch {tab}")
             if tab == "how":
@@ -90,18 +91,53 @@ def check(axe_path, site=None, run_benchmark=False):
         page.locator("body").press("ArrowLeft")
         expect(page.locator("#proof-title")).to_be_visible()
         page.get_by_role("link", name="Try it live").click()
-        expect(page.locator("#analyze-case")).to_be_visible()
+        expect(page.locator("#way-website")).to_be_visible()
         page.reload()
-        expect(page.locator("#analyze-case")).to_be_visible()
+        expect(page.locator("#way-website")).to_be_visible()
         page.keyboard.press("Tab")
         expect(page.get_by_text("Skip to content")).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("main#main")).to_be_focused()
-        audit("desktop initial")
-        page.locator("#analyze-case").focus()
+        audit("three ways")
+        fits("three ways")
+
+        # A website: the extension's steps, and an address box that refuses this computer.
+        page.locator("#way-website").click()
+        expect(page.locator("#way-title")).to_be_focused()
+        expect(page.locator(".way-steps li")).to_have_count(4)
+        page.locator("#site-url").fill("localhost")
+        page.locator("#check-site").click()
+        expect(page.locator("#site-error")).to_contain_text("public website")
+        audit("website refused")
+        if site:
+            page.locator("#site-url").fill(site)
+            page.locator("#check-site").click()
+            expect(page.locator(".result-badge")).to_have_text("Report ready", timeout=90000)
+            assert page.locator("#approve-run").count() == 0
+            audit("website report")
+            fits("website report")
+            page.locator(".back-action").first.click()
+        else:
+            page.locator(".back-action").click()
+
+        # Your terminal or agent: the commands, ready to copy.
+        page.locator("#way-terminal").click()
+        expect(page.locator(".command-text")).to_have_count(2)
+        expect(page.locator(".command-text").first).to_contain_text("landmark check")
+        audit("terminal way")
+        fits("terminal way")
+        page.locator(".back-action").click()
+
+        # An HTML file: check a sample, approve the fix, and see it proved.
+        page.locator("#way-file").click()
+        page.locator("#load-sample").click()
+        expect(page.locator(".file-status")).to_contain_text("newsletter.html")
+        audit("page check form")
+        page.locator("#check-page").focus()
         page.keyboard.press("Enter")
         expect(page.locator("#approve-run")).to_be_enabled(timeout=30000)
-        audit("awaiting approval")
+        expect(page.locator(".finding")).to_have_count(9)  # ten problems, two of them grouped
+        audit("page check findings")
         page.locator("#approve-run").focus()
         page.keyboard.press("Enter")
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=30000)
@@ -110,44 +146,41 @@ def check(axe_path, site=None, run_benchmark=False):
             page.get_by_role("link", name="Download the evidence (.json)").click()
         receipt = json.loads(Path(downloaded.value.path()).read_text())
         assert receipt["status"] == "verified" and all(check["passed"] for check in receipt["after"])
-        with page.expect_download() as download_source:
-            page.locator('a[href$="/source"]').click()
-        assert '<h1 class="h2">Checkout form</h1>' in Path(download_source.value.path()).read_text()
-        audit("verified repair")
-        page.get_by_role("button", name="History", exact=False).first.click()
-        expect(page.locator(".history-item").first).to_be_visible()
-        page.locator(".history-item").first.click()
-        expect(page.locator(".result-badge")).to_have_text("Verified")
-        page.locator('[data-case-index="3"]').click()
-        page.locator("#analyze-case").click()
-        expect(page.locator(".result-badge")).to_contain_text("Abstained", timeout=30000)
-        assert page.locator("#approve-run").count() == 0
-        audit("abstention")
-        page.reload()
-        expect(page.locator("#case-title")).to_contain_text("Unnamed")
-        fits("case")
-        page.set_viewport_size({"width":390,"height":844})
-        audit("mobile review")
-        page.set_viewport_size({"width": 1280, "height": 900})
-        page.locator("[data-check-page]").click()
-        expect(page.locator("#check-title")).to_be_visible()
-        page.locator("#load-sample").click()
-        expect(page.locator("#check-html")).not_to_have_value("")
-        audit("page check form")
-        page.locator("#check-page").click()
-        expect(page.locator("#approve-run")).to_be_enabled(timeout=30000)
-        expect(page.locator(".finding")).to_have_count(9)  # ten problems, two of them grouped
-        audit("page check findings")
-        page.locator("#approve-run").click()
-        expect(page.locator(".result-badge")).to_have_text("Verified", timeout=30000)
         with page.expect_download() as fixed_page:
             page.locator('a[href$="/source"]').click()
         fixed = Path(fixed_page.value.path()).read_text()
         assert '<label for="full-name">Full name</label>' in fixed and '<h1 class="h2">' in fixed
         audit("page check verified")
+        page.locator('[data-view="seeit"]').click()
+        expect(page.locator(".see-frame")).to_have_attribute("src", re.compile(r"/view\?see=designed$"))
+        page.get_by_role("radio", name="Red-green colour blind").check()
+        expect(page.locator(".see-frame")).to_have_attribute("src", re.compile(r"/view\?see=deuteranopia$"))
+        expect(page.frame_locator(".see-frame").locator("#landmark-see-filter")).to_have_count(1)
+        page.get_by_role("radio", name="After the fix").check()
+        expect(page.locator(".see-frame")).to_have_attribute("src", re.compile(r"/view-after\?see=deuteranopia$"))
+        assert "<h1" in page.frame_locator(".see-frame").locator("body").inner_html()
+        audit("see it")
+        page.get_by_role("radio", name="Screen reader only").check()
+        expect(page.locator(".see-reader-list")).to_contain_text("heading level 1, Join the library newsletter")
+        audit("see it screen reader")
+        page.get_by_role("radio", name="As designed").check()
+        page.locator('[data-view="review"]').click()
+        page.reload()
+        expect(page.locator("#case-title")).to_be_visible()
+        fits("case")
+        page.set_viewport_size({"width": 390, "height": 844})
+        audit("mobile review")
+        page.set_viewport_size({"width": 1280, "height": 900})
+
+        # Past checks: closed until asked for, then each one opens again.
+        page.locator(".back-action").click()
+        page.locator(".past-checks > summary").click()
+        page.locator(".history-item").first.click()
+        expect(page.locator(".result-badge")).to_have_text("Verified")
 
         # The same page again, this time accepting Landmark's suggestions before approving.
-        page.locator("[data-check-page]").click()
+        page.locator(".back-action").click()
+        page.locator("#way-file").click()
         page.locator("#load-sample").click()
         expect(page.locator("#check-html")).not_to_have_value("")
         page.locator("#check-page").click()
@@ -161,31 +194,12 @@ def check(axe_path, site=None, run_benchmark=False):
         page.locator("#approve-run").click()
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=60000)
         audit("suggestions verified")
-
-        page.locator("[data-check-page]").click()
-        page.locator("#site-url").fill("localhost")
-        page.locator("#check-site").click()
-        expect(page.locator("#site-error")).to_contain_text("public website")
-        audit("website refused")
-        if site:
-            page.locator("#site-url").fill(site)
-            page.locator("#check-site").click()
-            expect(page.locator(".result-badge")).to_have_text("Report ready", timeout=90000)
-            assert page.locator("#approve-run").count() == 0
-            audit("website report")
-            fits("website report")
-        page.goto(f"{origin}/#metrics")
-        expect(page.locator(".metric-grid")).to_be_visible()
+        page.goto(f"{origin}/#metrics")  # the old address still opens Evaluation
+        expect(page.locator(".metric-grid").first).to_be_visible()
         fits("metrics")
-        if run_benchmark:
-            page.locator("#run-benchmark").click()
-            expect(page.locator(".metric-stage")).to_be_visible()
-            audit("benchmark running")
-            expect(page.locator(".metric-when")).to_contain_text("Run just now", timeout=240000)
-            audit("benchmark finished")
         browser.close()
-    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, keyboard analysis and approval, JSON/HTML download, history, abstention, reload, whole-page check of the sample page with approval and verification, accepted suggestions, refused website address, saved metrics"
-            + (", live website report" if site else "") + (", live benchmark run" if run_benchmark else ""),
+    return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, the three ways in, refused website address, terminal commands, whole-page check of the sample page with keyboard approval and verification, JSON/HTML download, See it, reload, past checks, accepted suggestions, saved metrics"
+            + (", live website report" if site else ""),
             "widths": measurements, "axeVersion":"4.10.3" if axe_path else None, "axeViolations": findings,
             "pageErrors":failures}
 
@@ -194,10 +208,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--axe", type=Path, default=ROOT / "landmark/vendor/axe.min.js", help="Path to axe.min.js (the bundled axe-core 4.10.3 by default)")
     parser.add_argument("--site", help="Also check this public website, which needs the internet")
-    parser.add_argument("--benchmark", action="store_true", help="Also run the benchmark from the Metrics tab")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = check(args.axe, args.site, args.benchmark)
+    report = check(args.axe, args.site)
+    # The whole flow again in the dark theme, which the page picks from the system setting.
+    dark = check(args.axe, scheme="dark")
+    report["axeViolations"].update(dark["axeViolations"])
+    report["widths"].update(dark["widths"])
+    report["pageErrors"] += dark["pageErrors"]
+    report["themes"] = ["light", "dark"]
     content = json.dumps(report, indent=2) + "\n"
     if args.output:
         args.output.write_text(content)

@@ -2,13 +2,12 @@ import { resultBadge, runPanel, sourceView } from "./evidence.js";
 import { action, element, icon, modeLabels, statusLabels, timeElement } from "./ui.js";
 import { numberTicker } from "./motion.js";
 import { showMetrics } from "./metrics.js";
+import { listenForCapture } from "./ownbrowser.js";
+import { seeItView } from "./seeit.js";
 
 const MISLEADING_REPORT = "Screen reader users cannot find the main title of this page when jumping by headings.";
 const workspace = document.querySelector("#workspace");
 const workArea = document.querySelector("#work-area");
-const caseList = document.querySelector("#case-list");
-const caseSelect = document.querySelector("#case-select");
-const caseCount = document.querySelector("#case-count");
 const engineBadge = document.querySelector("#engine-badge");
 const engineLabel = document.querySelector("#engine-label");
 const workflowSteps = Array.from(document.querySelectorAll("#workflow-steps li"));
@@ -29,9 +28,15 @@ const state = {
   fresh: new Set(),
   siteDraft: "",
   checkDraft: { title: "My page", html: "", filename: "page.html" },
+  // Which of the three ways in is open: "website", "file" or "terminal". None shows the choice.
+  way: null,
+  // A page sent from the person's own browser by the Check with Landmark bookmark.
+  capture: null,
 };
+// This window was opened by the Check with Landmark bookmark, and the page will arrive by message.
+const CAPTURE_WINDOW = new URLSearchParams(location.search).has("capture");
 
-const viewLabels = { review: "Review", source: "Source", history: "History" };
+const viewLabels = { review: "Review", seeit: "See it", source: "Source", history: "History" };
 const CHECK_PAGE = "check-page";
 
 function liveMessage(message) {
@@ -60,7 +65,11 @@ async function request(path, body) {
   } catch {
     throw new Error("The workspace server returned an unreadable response.");
   }
-  if (!response.ok) throw new Error(payload.error || `Workspace request failed (${response.status}).`);
+  if (!response.ok) {
+    const error = new Error(payload.error || `Workspace request failed (${response.status}).`);
+    error.ownBrowser = Boolean(payload.ownBrowser);
+    throw error;
+  }
   return payload;
 }
 
@@ -114,64 +123,13 @@ function scanOutcome(run) {
   const findings = run.findings || [];
   const fixed = findings.filter((finding) => finding.fix).length;
   const person = findings.length - fixed;
-  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : /(s|x|ch|sh)$/.test(word) ? "es" : "s"}`;
   if (run.status === "verified") return `Fixed ${plural(fixed, "problem")} and proved it${person ? `, ${person} left for a person` : ""}`;
   if (run.status === "proposed") return `${plural(fixed, "fix")} ready for approval`;
   if (run.status === "clean") return "Checked the page: no problems found";
   if (run.status === "reported") return `Reported ${plural(findings.length, "problem")}`;
   if (run.status === "failed") return "A fix didn’t pass the recheck";
   return `Found ${plural(findings.length, "problem")} that need a person`;
-}
-
-function renderCaseList() {
-  caseCount.textContent = state.cases.length ? String(state.cases.length) : "";
-  const list = element("ul", "case-list");
-  const choices = [];
-  const checkItem = element("li", "check-entry");
-  const check = action("", "case-option check-option", () => {
-    selectCase(CHECK_PAGE);
-    document.querySelector("[data-check-page]")?.focus({ preventScroll: true });
-  });
-  check.dataset.checkPage = "true";
-  const checkLabel = element("span", "case-option-label");
-  checkLabel.append(element("strong", "", "Check a page or website"), element("small", "", "No bug report needed"));
-  check.append(checkLabel, icon("arrow"));
-  if (state.caseId === CHECK_PAGE) check.setAttribute("aria-current", "true");
-  checkItem.append(check);
-  list.append(checkItem);
-  const checkChoice = element("option", "", "Check a page or website");
-  checkChoice.value = CHECK_PAGE;
-  choices.push(checkChoice);
-  for (const [index, item] of state.cases.entries()) {
-    const wrapper = element("li");
-    const button = action("", "case-option", () => {
-      selectCase(item.id);
-      document.querySelector(`[data-case-index="${index}"]`)?.focus({ preventScroll: true });
-    });
-    const label = element("span", "case-option-label");
-    label.append(element("strong", "", item.title));
-    label.append(element("small", "", item.component));
-    label.append(element("small", "case-page", `Page: ${item.page || item.sourcePath?.split("/").pop() || "unnamed"}`));
-    button.append(label, icon("arrow"));
-    button.dataset.caseIndex = index;
-    if (item.id === state.caseId) button.setAttribute("aria-current", "true");
-    wrapper.append(button);
-    list.append(wrapper);
-    const option = element("option", "", item.title);
-    option.value = item.id;
-    choices.push(option);
-  }
-  caseList.replaceChildren(list);
-  caseSelect.replaceChildren(...choices);
-  caseSelect.disabled = !choices.length;
-  if (state.caseId) caseSelect.value = state.caseId;
-}
-
-function selectCase(caseId) {
-  state.caseId = caseId;
-  state.runId = state.runs.find((run) => run.caseId === caseId && state.fresh.has(run.id))?.id ?? null;
-  state.view = "review";
-  render();
 }
 
 function renderWorkflow(run, pending) {
@@ -256,8 +214,8 @@ function pageCard(item, pending) {
   const site = item.kind === "site";
   heading.append(icon("code"), site ? item.component : "Your page");
   card.append(heading, element("p", "report-text", site
-    ? "Landmark checked a copy of this page with its code removed. It reports what it finds and never changes a live site."
-    : "Landmark checks the whole page on its own. No bug report needed."));
+    ? "A copy with its code removed. Report only: the live site is never changed."
+    : "Checks the whole page. No bug report needed."));
   const busy = pending?.type === "scan";
   const run = action(busy ? "Checking the page…" : item.kind === "site" ? "Check this copy again" : "Check this page again", "button button-primary",
     () => scanCase(item), busy ? undefined : "arrow");
@@ -270,42 +228,115 @@ function pageCard(item, pending) {
   return card;
 }
 
-function checkPageView() {
-  const panel = element("section", "check-panel");
+const WAYS = [
+  ["website", "A website", "Use the Chrome extension on any site you have open.", "globe"],
+  ["file", "An HTML file", "Upload a page. Landmark fixes it and proves the fix.", "file"],
+  ["terminal", "Your terminal or agent", "Run it from the command line, CI or Claude Code.", "terminal"],
+];
+
+function openWay(way) {
+  state.caseId = CHECK_PAGE;
+  state.way = way;
+  state.runId = null;
+  state.error = null;
+  state.view = "review";
+  render();
+  document.querySelector("#way-title")?.focus();
+}
+
+function allWays() {
+  state.caseId = CHECK_PAGE;
+  state.way = null;
+  state.runId = null;
+  state.error = null;
+  state.view = "review";
+  render();
+  document.querySelector("#check-title")?.focus();
+}
+
+function backAction() {
+  const back = action("", "text-action back-action", allWays);
+  back.append(icon("back"), element("span", "", "All three ways"));
+  return back;
+}
+
+function chooser() {
+  const panel = element("section", "way-choice");
   panel.setAttribute("aria-labelledby", "check-title");
-  const title = element("h2", "case-title", "Check a page or website");
+  const title = element("h2", "case-title", "How do you want to check a page?");
   title.id = "check-title";
   title.tabIndex = -1;
-  panel.append(title, element("p", "check-lead",
-    "Landmark finds the accessibility problems on its own. Give it a web address for a report, or a page’s HTML to get fixes you can approve."));
-  panel.append(siteForm());
-  const form = element("form", "check-form");
+  const list = element("ul", "way-list");
+  for (const [way, name, text, glyph] of WAYS) {
+    const item = element("li");
+    const button = action("", "way-option", () => openWay(way));
+    button.id = `way-${way}`;
+    const mark = element("span", "way-badge");
+    mark.append(icon(glyph));
+    button.append(mark, element("strong", "", name), element("span", "way-text", text));
+    item.append(button);
+    list.append(item);
+  }
+  panel.append(title, list);
+  if (state.runs.length) {
+    const past = element("details", "past-checks");
+    past.append(element("summary", "", `Past checks (${state.runs.length})`), historyView({ bare: true }));
+    panel.append(past);
+  }
+  return panel;
+}
+
+function wayPanel(way) {
+  const [, name] = WAYS.find(([key]) => key === way);
+  const panel = element("section", `way-panel way-${way}`);
+  panel.setAttribute("aria-labelledby", "way-title");
+  const title = element("h2", "case-title", name);
+  title.id = "way-title";
+  title.tabIndex = -1;
+  panel.append(backAction(), title);
+  if (way === "website") {
+    const steps = element("ol", "way-steps");
+    for (const text of ["Open chrome://extensions and turn on Developer mode.",
+      "Choose Load unpacked, then the extension folder inside Landmark.",
+      "Open any website, sign in if you need to, and click the Landmark icon.",
+      "The report opens here. The website is never changed."]) steps.append(element("li", "", text));
+    panel.append(steps, siteForm());
+  } else if (way === "file") {
+    panel.append(fileForm());
+  } else {
+    for (const [label, command] of [
+      ["Check a page, or every page in a build", "landmark check dist/"],
+      ["Add it to Claude Code", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp"],
+    ]) {
+      const block = element("div", "command");
+      const code = element("pre", "command-text");
+      code.append(element("code", "", command));
+      const copy = action("", "button button-outline copy-button", async () => {
+        try {
+          await navigator.clipboard.writeText(command);
+          liveMessage("Copied.");
+          copy.querySelector("span").textContent = "Copied";
+        } catch {
+          liveMessage("Copying isn’t allowed here. Select the command instead.");
+        }
+      });
+      copy.append(icon("copy"), element("span", "", "Copy"));
+      copy.setAttribute("aria-label", `Copy: ${label}`);
+      block.append(element("p", "command-label", label), code, copy);
+      panel.append(block);
+    }
+    panel.append(element("p", "muted", "In CI, only new problems fail the build. Claude Code gets 13 tools, and by default can’t approve its own fixes."));
+  }
+  return panel;
+}
+
+function fileForm() {
+  const form = element("form", "check-form file-form");
   form.id = "check-form";
   form.noValidate = true;
-  const nameLabel = element("label", "field-label", "Page name");
-  nameLabel.htmlFor = "check-name";
-  const name = element("input", "text-input");
-  name.id = "check-name";
-  name.name = "title";
-  name.value = state.checkDraft.title;
-  name.autocomplete = "off";
-  name.addEventListener("input", () => { state.checkDraft.title = name.value; });
-  const htmlLabel = element("label", "field-label", "The page’s HTML");
-  htmlLabel.htmlFor = "check-html";
-  const html = element("textarea", "report-input check-html");
-  html.id = "check-html";
-  html.name = "html";
-  html.rows = 10;
-  html.spellcheck = false;
-  html.placeholder = "<!doctype html> …";
-  html.value = state.checkDraft.html;
-  html.setAttribute("aria-describedby", "check-hint");
-  html.addEventListener("input", () => { state.checkDraft.html = html.value; });
-  const hint = element("p", "field-hint", "Paste a page, choose an .html file, or use a sample, up to 5 MB. If the page contains scripts, Landmark checks a copy without them and gives you a report instead of a fixed file.");
-  hint.id = "check-hint";
-  const fileLabel = element("label", "file-pick");
+  const fileLabel = element("label", "file-pick button button-primary");
   fileLabel.htmlFor = "check-file";
-  fileLabel.append(icon("download"), element("span", "", "Choose an .html file"));
+  fileLabel.append(icon("file"), element("span", "", "Choose an .html file"));
   const file = element("input", "visually-hidden");
   file.type = "file";
   file.id = "check-file";
@@ -317,42 +348,31 @@ function checkPageView() {
     render();
     document.querySelector("#check-page")?.focus();
   });
-  const loadSample = (filename, pageTitle, loaded) => async () => {
+  const loadSample = (filename, pageTitle) => async () => {
     try {
       const response = await fetch(`/samples/${filename}`, { cache: "no-store" });
       if (!response.ok) throw new Error(String(response.status));
       state.checkDraft = { title: pageTitle, html: await response.text(), filename };
       render();
-      liveMessage(`Loaded ${loaded}. Press Check my page.`);
+      liveMessage(`Loaded ${pageTitle}. Press Check my page.`);
       document.querySelector("#check-page")?.focus();
     } catch {
       liveMessage("The sample page could not be loaded.");
     }
   };
-  const sample = action("Use a sample page", "button button-outline", loadSample("newsletter.html", "Library newsletter signup", "the sample page"));
-  sample.id = "load-sample";
-  const real = element("div", "real-sites");
-  real.append(element("p", "real-sites-lead", "Or try a real website, saved as it was served on 12 December 2026, with its scripts removed:"));
-  const sites = element("div", "real-sites-buttons");
-  for (const [filename, pageTitle, note, url, host] of [
-    ["bootstrap-checkout.html", "Bootstrap checkout example", "Bootstrap’s official v5.2 checkout page",
-      "https://getbootstrap.com/docs/5.2/examples/checkout/", "getbootstrap.com"],
-    ["gov-uk.html", "GOV.UK home page", "The UK government’s main website", "https://www.gov.uk/", "www.gov.uk"],
-    ["aakanksha-portfolio.html", "Aakanksha’s portfolio", "A personal site built with React", "https://www.aakankshasingh.tech/", "aakankshasingh.tech"],
-  ]) {
-    const site = element("div", "real-site-item");
-    const button = action("", "real-site", loadSample(filename, pageTitle, `the ${pageTitle}`));
-    button.dataset.sample = filename;
-    button.append(element("strong", "", pageTitle), element("small", "", note));
-    const link = element("a", "real-site-link", `Visit ${host}`);
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.append(element("span", "visually-hidden", " (opens in a new tab)"));
-    site.append(button, link);
-    sites.append(site);
+  const samples = element("div", "samples");
+  samples.append(element("span", "muted", "Or try a sample:"));
+  for (const [filename, pageTitle, id] of [["sports-shop.html", "Sports shop", "load-shop"],
+    ["newsletter.html", "Newsletter signup", "load-sample"], ["aakanksha-portfolio.html", "Aakanksha’s portfolio", "load-portfolio"]]) {
+    const button = action(pageTitle, "sample-chip", loadSample(filename, pageTitle));
+    button.id = id;
+    samples.append(button);
   }
-  real.append(sites);
+  const ready = state.checkDraft.html.trim();
+  const status = element("p", "file-status", ready
+    ? `Ready: ${state.checkDraft.filename} (${Math.max(1, Math.round(state.checkDraft.html.length / 1024))} KB)`
+    : "No page chosen yet.");
+  status.setAttribute("aria-live", "polite");
   const busy = state.pending?.type === "scan" && !state.pending.site;
   const submit = element("button", "button button-primary", busy ? "Checking the page…" : "Check my page");
   submit.type = "submit";
@@ -360,25 +380,29 @@ function checkPageView() {
   submit.disabled = Boolean(state.pending);
   if (busy) submit.prepend(element("span", "spinner"));
   else submit.append(icon("arrow"));
-  const actions = element("div", "check-actions");
-  actions.append(submit, sample, fileLabel, file);
-  form.append(nameLabel, name, htmlLabel, html, hint, actions, real);
+  const paste = element("details", "paste-html");
+  const htmlLabel = element("label", "field-label", "The page’s HTML");
+  htmlLabel.htmlFor = "check-html";
+  const html = element("textarea", "report-input check-html");
+  html.id = "check-html";
+  html.name = "html";
+  html.rows = 8;
+  html.spellcheck = false;
+  html.placeholder = "<!doctype html> …";
+  html.value = state.checkDraft.html;
+  html.addEventListener("input", () => { state.checkDraft = { ...state.checkDraft, html: html.value, filename: "page.html" }; });
+  paste.append(element("summary", "", "Paste HTML instead"), htmlLabel, html);
+  const pick = element("div", "check-actions");
+  pick.append(fileLabel, file, samples);
+  const go = element("div", "check-actions");
+  go.append(status, submit);
+  form.append(pick, paste, go, element("p", "field-hint", "Up to 5 MB. A page with scripts gets a report instead of fixes."));
   if (state.error?.caseId === CHECK_PAGE && !state.error.site) form.append(element("p", "error-banner", state.error.message));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     checkPage();
   });
-  panel.append(form);
-  const what = element("ul", "check-list-what");
-  for (const text of ["Form fields with no name", "Images with no description", "Links and buttons with no name",
-    "Text that’s hard to read", "A missing page title or language", "A missing main heading"]) {
-    what.append(element("li", "", text));
-  }
-  const aside = element("section", "next-card");
-  aside.append(element("h3", "panel-label", "What it looks for"), what,
-    element("p", "muted", "It connects form labels and sets the main title itself. For the rest it recommends a fix, and you decide."));
-  panel.append(aside);
-  return panel;
+  return form;
 }
 
 function reportCard(item, pending) {
@@ -389,7 +413,7 @@ function reportCard(item, pending) {
   const report = element("p", "report-text", item.report);
   const options = element("details", "report-editor");
   const summary = element("summary", "", "Describe the bug in your own words");
-  const intro = element("p", "field-intro", "Replace the report above with your own. Landmark still checks your words against the real page: if they don’t match what the browser and the code find, it refuses to change anything.");
+  const intro = element("p", "field-intro", "If your words don’t match what the browser and code find, Landmark changes nothing.");
   const label = element("label", "field-label", "Your report");
   label.htmlFor = "custom-report";
   const input = element("textarea", "report-input");
@@ -416,7 +440,7 @@ function reportCard(item, pending) {
       state.drafts.set(item.id, input.value);
       input.focus();
     });
-    options.append(lie, element("p", "field-hint", "It describes a different bug, a missing main title, so you can watch Landmark refuse to be fooled."));
+    options.append(lie, element("p", "field-hint", "It describes a different bug, so you can watch Landmark refuse."));
   }
 
   const labelText = pending?.type === "analyze" ? "Working on it…" : "Find and fix this bug";
@@ -435,16 +459,24 @@ function reportCard(item, pending) {
   return card;
 }
 
-function nextSteps() {
+function nextSteps(item) {
   const card = element("section", "next-card");
-  card.append(element("h3", "panel-label", "What happens when you press the button"));
+  card.append(element("h3", "panel-label", "What happens next"));
   const list = element("ol", "next-steps");
-  for (const [title, text] of [
-    ["It finds the bug", "Landmark opens the page in a real browser and confirms the problem."],
+  const page = item?.kind === "page" || item?.kind === "site";
+  const steps = page ? [
+    ["It uses the page", "By keyboard, at phone size, with wider spacing and reduced motion."],
+    ["It checks names are true", "SIE compares pictures with their descriptions."],
+    ["It says what to fix first", "SIE reads which task each problem blocks."],
+    item.kind === "site" ? ["It reports only", "A copy of a live page is never edited."]
+      : ["You approve, it proves", "You see the exact lines, then a fresh browser rechecks."],
+  ] : [
+    ["It finds the bug", "A real browser confirms the problem."],
     ["Three checks must agree", "If they don’t, it stops and asks a person."],
-    ["You approve the change", "You see the exact lines first. Nothing changes without you."],
-    ["It proves the fix", "A fresh browser checks the page again before anything is saved."],
-  ]) {
+    ["You approve the change", "Nothing changes without you."],
+    ["It proves the fix", "A fresh browser rechecks before saving."],
+  ];
+  for (const [title, text] of steps) {
     const row = element("li");
     row.append(element("strong", "", title), element("span", "", text));
     list.append(row);
@@ -453,12 +485,12 @@ function nextSteps() {
   return card;
 }
 
-function historyView() {
+function historyView({ bare = false } = {}) {
   const panel = element("section", "history-panel");
-  panel.append(element("h3", "panel-label", "Workspace history"));
+  if (!bare) panel.append(element("h3", "panel-label", "Past checks"));
   if (!state.runs.length) {
     const empty = element("div", "history-empty");
-    empty.append(element("p", "", "No runs yet."), element("p", "muted", "Analyze a case to save its report, decision, and browser evidence here."));
+    empty.append(element("p", "", "No checks yet."));
     empty.append(action("Return to review", "text-action", () => switchView("review"), "arrow"));
     panel.append(empty);
     return panel;
@@ -491,15 +523,15 @@ function historyView() {
 function render() {
   try {
     sessionStorage.setItem("landmark.selection", JSON.stringify({
-      caseId: state.caseId, runId: state.runId, view: state.view,
+      caseId: state.caseId, runId: state.runId, view: state.view, way: state.way,
     }));
   } catch { /* Storage can be disabled by the browser. */ }
   renderEngine();
   renderSessionProof();
-  renderCaseList();
-  if (state.caseId === CHECK_PAGE) {
+  if (state.caseId === CHECK_PAGE || !state.caseId) {
+    state.caseId = CHECK_PAGE;
     renderWorkflow(null, null);
-    const children = [checkPageView()];
+    const children = state.capture ? [capturePanel()] : state.way ? [wayPanel(state.way)] : [chooser()];
     if (state.pending?.type === "scan" && state.pending.caseId === CHECK_PAGE) children.push(scanProgress(state.pending.site));
     workArea.replaceChildren(...children);
     return;
@@ -515,7 +547,7 @@ function render() {
     workArea.replaceChildren(empty);
     return;
   }
-  const children = [caseHeader(item)];
+  const children = [backAction(), caseHeader(item)];
   if (state.error?.caseId === item.id) {
     const message = element("p", "error-banner", state.error.message);
     children.push(message);
@@ -524,7 +556,7 @@ function render() {
     const intake = element("div", "intake-grid");
     intake.append(reportCard(item, pending));
     if (run || pending) intake.classList.add("is-compact");
-    else intake.append(nextSteps());
+    else intake.append(nextSteps(item));
     children.push(intake);
     if (pending?.type === "scan") {
       children.push(scanProgress());
@@ -539,6 +571,8 @@ function render() {
     } else if (run) {
       children.push(runPanel(item, run, { pending, busy: Boolean(state.pending), onApprove: approveRun, onApply: applySuggestions }));
     }
+  } else if (state.view === "seeit") {
+    children.push(seeItView(item, run?.caseId === item.id ? run : runForCase(item.id)));
   } else if (state.view === "source") {
     children.push(sourceView(item));
   } else {
@@ -547,10 +581,94 @@ function render() {
   workArea.replaceChildren(...children);
 }
 
+// Out of the bookmark's window and back to the usual Try it live, so a reload doesn't wait again.
+function leaveCapture() {
+  clearTimeout(state.capture?.timer);
+  state.capture = null;
+  history.replaceState(null, "", `${location.pathname}#demo`);
+  render();
+  document.querySelector("#check-title")?.focus();
+}
+
+// The window the Check with Landmark bookmark opened: wait for the page, then ask before checking it.
+function capturePanel() {
+  const { status, page, error } = state.capture;
+  const panel = element("section", "check-panel capture-panel");
+  panel.setAttribute("aria-labelledby", "capture-title");
+  const host = page ? new URL(page.url).hostname : "";
+  const title = element("h2", "case-title", status === "waiting" ? "Waiting for the page from your browser" : `Check ${host}?`);
+  title.id = "capture-title";
+  title.tabIndex = -1;
+  panel.append(title);
+  if (status === "waiting") {
+    // Some sites cut the link between their window and this one, and a reload loses it too. Then the bookmark
+    // saves the page as a file instead, so say where it went rather than wait for ever.
+    const linked = window.opener && !window.opener.closed && !state.capture.late;
+    panel.append(element("p", "check-lead", linked
+      ? "Your browser is sending the page. This takes a few seconds."
+      : "No page arrived. It may be in your Downloads folder: upload it under An HTML file, or use the Landmark extension."));
+    const leave = action(linked ? "Stop waiting" : "Check something else", "button button-outline", leaveCapture);
+    const row = element("div", "capture-actions");
+    row.append(leave);
+    panel.append(row);
+    if (linked && !state.capture.timer) {
+      state.capture.timer = setTimeout(() => {
+        if (state.capture?.status !== "waiting") return;
+        state.capture.late = true;
+        render();
+      }, 20000);
+    }
+  } else {
+    const facts = element("dl", "capture-facts");
+    for (const [term, value] of [["Page", page.title || "(no title)"], ["Address", page.url],
+      ["Size", `${Math.max(1, Math.round(page.html.length / 1024))} KB of HTML, ${Object.keys(page.styles).length} stylesheets, ${(page.observed.truth?.images || []).length} pictures`]]) {
+      facts.append(element("dt", "", term), element("dd", "", value));
+    }
+    panel.append(element("p", "check-lead",
+      "This page came from your own browser. Landmark checks a copy without its scripts and reports. The website is never changed."), facts);
+    if (error) panel.append(element("p", "error-banner", error));
+    const busy = status === "checking";
+    const go = action(busy ? "Checking the page…" : "Check this page", "button button-primary", checkCapture, busy ? null : "arrow");
+    go.id = "check-capture";
+    go.disabled = busy;
+    if (busy) go.prepend(element("span", "spinner"));
+    const no = action("Don’t check it", "button button-outline", () => {
+      state.capture = null;
+      history.replaceState(null, "", `${location.pathname}#demo`);
+      render();
+      liveMessage("The page was not checked.");
+      document.querySelector("#check-title")?.focus();
+    });
+    no.disabled = busy;
+    const row = element("div", "capture-actions");
+    row.append(go, no);
+    panel.append(row);
+  }
+  return panel;
+}
+
+async function checkCapture() {
+  if (!state.capture?.page || state.capture.status === "checking") return;
+  state.capture = { ...state.capture, status: "checking", error: null };
+  state.pending = { type: "scan", caseId: CHECK_PAGE };
+  render();
+  liveMessage("Checking the page from your browser.");
+  try {
+    const result = await request("/api/captures", state.capture.page);
+    state.capture = null;
+    showResult(result);
+  } catch (error) {
+    state.pending = null;
+    state.capture = { ...state.capture, status: "received", error: `The page could not be checked. ${error.message}` };
+    render();
+    liveMessage(state.capture.error);
+  }
+}
+
 function scanProgress(site = false) {
   const progress = element("div", "progress-surface");
   const steps = element("ol", "progress-steps");
-  for (const text of [...(site ? ["Opening the website in a locked-down browser", "Saving a copy with all its code removed"] : ["Opening the page in a real browser"]), "Looking for common accessibility problems", site ? "Recommending a fix for each one" : "Writing safe fixes for the ones it can fix"]) {
+  for (const text of [...(site ? ["Opening the website in a locked-down browser", "Saving a copy without its code"] : ["Opening the page in a real browser"]), "Looking for problems", site ? "Recommending a fix for each one" : "Writing the fixes it’s sure of"]) {
     steps.append(element("li", "", text));
   }
   progress.append(element("span", "spinner"), steps);
@@ -561,7 +679,7 @@ function siteForm() {
   const form = element("form", "check-form site-form");
   form.id = "site-form";
   form.noValidate = true;
-  const label = element("label", "field-label", "A website’s address");
+  const label = element("label", "field-label", "Or type a public address");
   label.htmlFor = "site-url";
   const row = element("div", "site-row");
   const input = element("input", "text-input");
@@ -582,7 +700,7 @@ function siteForm() {
   if (busy) submit.prepend(element("span", "spinner"));
   else submit.append(icon("arrow"));
   row.append(input, submit);
-  const hint = element("p", "field-hint", "Any public page. You get a report; the website is never changed. It opens in a throwaway browser with no access to your files, logins or network. Some sites turn robots away, and Landmark doesn’t try to get round that.");
+  const hint = element("p", "field-hint", "Landmark opens it in a locked-down browser and reports. Sites that block robots need the extension.");
   hint.id = "site-hint";
   form.append(label, row, hint);
   if (state.error?.site) {
@@ -602,9 +720,11 @@ function siteForm() {
 async function checkSite() {
   if (state.pending) return;
   const url = state.siteDraft.trim();
-  const fail = (message) => {
+  const fail = (message, ownBrowser = false) => {
+    state.way = "website";
     state.pending = null;
-    state.error = { caseId: CHECK_PAGE, site: true, message };
+    state.error = { caseId: CHECK_PAGE, site: true,
+      message: ownBrowser ? `${message} Open it in Chrome and click the Landmark extension instead.` : message };
     render();
     liveMessage(message);
     document.querySelector("#site-url")?.focus();
@@ -617,7 +737,7 @@ async function checkSite() {
   try {
     showResult(await request("/api/sites", { url }));
   } catch (error) {
-    fail(error.message);
+    fail(error.message, error.ownBrowser);
   }
 }
 
@@ -660,9 +780,9 @@ async function checkPage() {
   if (state.pending) return;
   const draft = state.checkDraft;
   if (!draft.html.trim()) {
-    state.error = { caseId: CHECK_PAGE, message: "Paste the page’s HTML, choose a file, or use the sample page first." };
+    state.error = { caseId: CHECK_PAGE, message: "Choose a file or a sample first." };
     render();
-    document.querySelector("#check-html")?.focus();
+    document.querySelector("#check-page")?.focus();
     return;
   }
   const filename = /^[\w][\w .-]*\.html?$/i.test(draft.filename || "") ? draft.filename : "page.html";
@@ -786,11 +906,27 @@ async function loadWorkspace() {
     state.engine = data.engine;
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem("landmark.selection")); } catch { /* Ignore stale data. */ }
-    state.caseId = data.cases.find((item) => item.id === saved?.caseId)?.id ?? data.cases[0]?.id ?? null;
+    state.caseId = data.cases.find((item) => item.id === saved?.caseId)?.id ?? CHECK_PAGE;
+    state.way = WAYS.some(([way]) => way === saved?.way) ? saved.way : null;
     state.runId = data.runs.find((run) => run.caseId === state.caseId && run.id === saved?.runId)?.id ?? null;
     if (state.runId) state.fresh.add(state.runId);
     state.view = Object.hasOwn(viewLabels, saved?.view) ? saved.view : "review";
+    // Landmark Lens opens the app at ?run=ID once it has sent a page: show that run.
+    const opened = data.runs.find((run) => run.id === new URLSearchParams(location.search).get("run"));
+    if (opened) {
+      state.caseId = opened.caseId;
+      state.runId = opened.id;
+      state.fresh.add(opened.id);
+      state.view = "review";
+      history.replaceState(null, "", `${location.pathname}#demo`);
+    }
+    if (new URLSearchParams(location.search).has("capture")) {
+      state.caseId = CHECK_PAGE;
+      state.runId = null;
+      state.capture ??= { status: "waiting" };
+    }
     render();
+    if (state.capture?.page) document.querySelector("#capture-title")?.focus();
   } catch (error) {
     const panel = element("section", "loading-surface");
     panel.append(element("h2", "", "Could not load the workspace"), element("p", "muted", error.message));
@@ -804,10 +940,9 @@ async function loadWorkspace() {
   }
 }
 
-caseSelect.addEventListener("change", () => selectCase(caseSelect.value));
 
-const tabNames = ["problem", "how", "demo", "metrics", "proof", "impact"];
-const tabTitles = { problem: "Problem", how: "How it works", demo: "Try it live", metrics: "Metrics", proof: "Does it work?", impact: "Why it matters" };
+const tabNames = ["problem", "how", "demo", "proof", "impact"];
+const tabTitles = { problem: "Problem", how: "How it works", demo: "Try it live", proof: "Evaluation", impact: "Why it matters" };
 const tabVisits = new Map();
 let activeTab = "problem";
 
@@ -822,8 +957,8 @@ function showTab(name, { moveFocus = false } = {}) {
   document.title = `${tabTitles[name]} | Landmark`;
   const visit = (tabVisits.get(name) || 0) + 1;
   tabVisits.set(name, visit);
-  if (name === "metrics") showMetrics();
   if (name === "proof") {
+    showMetrics();
     for (const node of document.querySelectorAll(".stat-value")) {
       const count = Number(node.dataset.count);
       const of = node.dataset.of;
@@ -837,7 +972,8 @@ function showTab(name, { moveFocus = false } = {}) {
 }
 
 function currentTab() {
-  const name = location.hash.slice(1);
+  // The Metrics and Does it work? tabs became one, so old links to #metrics still land on it.
+  const name = location.hash.slice(1) === "metrics" ? "proof" : location.hash.slice(1);
   return tabNames.includes(name) ? name : null;
 }
 
@@ -862,5 +998,20 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 let savedTab = null;
 try { savedTab = sessionStorage.getItem("landmark.tab"); } catch { /* Storage can be disabled. */ }
 showTab(currentTab() || (tabNames.includes(savedTab) ? savedTab : "problem"));
+
+if (CAPTURE_WINDOW) {
+  listenForCapture((page) => {
+    if (state.capture?.status === "checking") return;
+    clearTimeout(state.capture?.timer);
+    state.capture = { status: "received", page };
+    state.caseId = CHECK_PAGE;
+    // The page is here, so a reload of this window shouldn't wait for another.
+    history.replaceState(null, "", `${location.pathname}#demo`);
+    if (activeTab !== "demo") showTab("demo");
+    if (state.cases.length) render();
+    liveMessage(`A page from ${new URL(page.url).hostname} arrived. Check it, or choose Don’t check it.`);
+    document.querySelector("#capture-title")?.focus();
+  });
+}
 
 loadWorkspace();

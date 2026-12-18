@@ -103,12 +103,12 @@ for (const group of document.querySelectorAll(".segmented")) {
 // ---- Tap-to-explain terms -----------------------------------------------------
 
 const terms = {
-  "screen-reader": "Software that reads a page aloud and lets people move through it by headings, links and form fields. Built into every phone and computer: VoiceOver, NVDA, TalkBack.",
-  sie: "Superlinked’s search and ranking engine. Landmark sends it the bug report and asks which repair fits best, and which past Bootstrap fixes look most like this bug.",
-  mcp: "Model Context Protocol, the standard way AI coding assistants call outside tools. Landmark offers itself as one of those tools.",
-  "accessibility-tree": "The version of the page a browser hands to a screen reader: every heading, link and button with its name, role and state. It’s built from the code, not from what’s painted on screen.",
-  chromium: "The open-source browser behind Chrome. Landmark opens the page in it to see exactly what a screen reader would be told.",
-  diff: "The exact lines a fix removes (red) and adds (green). Nothing outside those lines changes.",
+  "screen-reader": "Software that reads a page aloud, and lets people jump by headings, links and fields. Every phone and computer has one.",
+  sie: "Superlinked’s inference engine. Landmark uses it to choose fixes, check names, rank problems and read pages aloud.",
+  mcp: "Model Context Protocol: the standard way AI coding assistants use outside tools, such as Landmark.",
+  "accessibility-tree": "What the browser tells a screen reader: each heading, link and button, with its name. It comes from the code, not the screen.",
+  chromium: "The open-source browser behind Chrome.",
+  diff: "The exact lines a fix removes (red) and adds (green).",
 };
 
 let termCount = 0;
@@ -149,7 +149,7 @@ const stops = [
     name: "Report",
     title: "Someone reports a bug, in plain words",
     body: () => [
-      el("p", {}, "This is all Landmark is given. No code location, no fix."),
+      el("p", {}, "That’s all Landmark gets. No code location, no fix."),
       el("blockquote", { class: "quote" }, "“The checkout form is visible, but navigating by level-one heading skips its title.”"),
     ],
   },
@@ -159,51 +159,51 @@ const stops = [
     body: () => [
       el("p", {}, "Landmark opens the page in ", term("chromium", "Chromium"),
         " and reads its ", term("accessibility-tree", "accessibility tree"),
-        ", the version of the page a screen reader hears. The title is there, but at the wrong level."),
+        ". The title is there, at the wrong level."),
       tree([["heading “Checkout form” [level=2]", "bad"], ["paragraph: Below is an example form…"], ["textbox “First name”"], ["textbox “Last name”"]]),
-      el("p", { class: "stop-aside" }, "No level-one heading anywhere. Bug confirmed, so work continues."),
+      el("p", { class: "stop-aside" }, "No level-one heading. Bug confirmed."),
     ],
   },
   {
     name: "Choose",
     title: "SIE picks the right kind of fix",
     body: () => [
-      el("p", {}, "Landmark knows four kinds of fixes. ", term("sie", "SIE"), " reads the report and picks the one that fits. Here it isn’t a close call."),
+      el("p", {}, term("sie", "SIE"), " reads the report and picks one of four kinds of fix. Not a close call."),
       el("ul", { class: "score-list" },
         ...[["Make the title a level-one heading", 0.9999, true], ["Mark the current page link", 0.0075], ["Mark a disabled tab", 0.0051], ["Name unlabeled buttons", 0.0006]]
           .map(([label, score, best]) => el("li", { style: `--score: ${Math.max(score * 100, 3)}`, title: `Score ${score}`, ...(best ? { "data-best": "true" } : {}) },
             el("span", {}, label), best ? el("strong", {}, "Best match") : el("span", { class: "visually-hidden" }, `score ${score}`)))),
-      el("p", { class: "stop-aside" }, "It also finds past Bootstrap fixes for similar bugs, so a reviewer can see precedent."),
+      el("p", { class: "stop-aside" }, "It also finds similar past Bootstrap fixes."),
     ],
   },
   {
     name: "Agree",
     title: "Three signals have to agree",
     body: () => [
-      el("p", {}, "Before it writes a single line, three separate signals must point to the same fix."),
+      el("p", {}, "Three separate signals must point to the same fix."),
       el("ul", { class: "agree-list" },
         el("li", {}, el("strong", {}, "SIE"), " says: make the title a level-one heading."),
         el("li", {}, el("strong", {}, "The browser"), " says: there is no level-one heading."),
         el("li", {}, el("strong", {}, "The source code"), " says: there’s an ", el("code", {}, "<h2>"), " we can safely change.")),
-      el("p", { class: "stop-aside" }, "If any one disagrees, Landmark stops and asks a person. You can test this on the Try it live tab."),
+      el("p", { class: "stop-aside" }, "If any one disagrees, Landmark stops and asks a person."),
     ],
   },
   {
     name: "Approve",
     title: "A person approves the exact change",
     body: () => [
-      el("p", {}, "Landmark shows the ", term("diff", "diff"), ": one line out, one line in. The page still looks the same."),
+      el("p", {}, "The ", term("diff", "diff"), ": one line out, one line in. The page looks the same."),
       el("pre", { class: "mini-diff" },
         el("span", { class: "del" }, "-  <h2>Checkout form</h2>"), "\n",
         el("span", { class: "add" }, "+  <h1 class=\"h2\">Checkout form</h1>")),
-      el("p", { class: "stop-aside" }, "The approval is locked to this exact change by a fingerprint (a digest). Edit one character and the approval no longer counts."),
+      el("p", { class: "stop-aside" }, "The approval covers this exact change. Edit one character and it no longer counts."),
     ],
   },
   {
     name: "Verify",
     title: "A fresh browser proves it worked",
     body: () => [
-      el("p", {}, "Landmark applies the change to a copy and opens it in a brand-new browser. Every check has to pass."),
+      el("p", {}, "A brand-new browser opens the fixed copy. Every check must pass."),
       el("ul", { class: "check-list" },
         ...["There is now a level-one heading", "The title looks exactly as before", "The form and other headings didn’t change", "Every button still has its name"]
           .map((text) => el("li", {}, text))),
@@ -214,10 +214,10 @@ const stops = [
     name: "Compare",
     title: "It matches what Bootstrap’s experts did",
     body: () => [
-      el("p", {}, "Only after the fix is verified, Landmark compares it with the change Bootstrap’s maintainers actually merged. It never sees their answer beforehand."),
+      el("p", {}, "Only then is it compared with what Bootstrap merged. Landmark never sees their answer first."),
       el("p", { class: "match" }, el("strong", {}, "Identical."), " Same lines as ",
         el("a", { href: "https://github.com/twbs/bootstrap/pull/40619", target: "_blank", rel: "noopener noreferrer" }, "pull request #40619"), "."),
-      el("p", { class: "stop-aside" }, "Then it writes the pull request, with all of this proof attached. Opening it on GitHub for you is coming soon."),
+      el("p", { class: "stop-aside" }, "Then it writes the pull request, with the proof."),
     ],
   },
 ];
@@ -319,16 +319,16 @@ setTimeout(revealTitle, 0);
 // ---- Agent map: the agent's steps as a graph, toured by a travelling dot -------
 
 const agentSteps = {
-  report: { title: "A bug report comes in", text: "Someone describes the problem in plain words. That’s all Landmark needs to start.", quote: "“Navigating by level-one heading skips the checkout title.”" },
-  reproduce: { title: "It reproduces the bug", text: "Landmark opens the page in a real browser and reads it the way a screen reader does. No bug, no change.", heard: ["Checkout form, heading level 2"], tone: "bad" },
-  sie: { title: "Superlinked SIE chooses the fix", text: "SIE ranks Landmark’s repair playbooks against the report and picks the one that fits." },
-  precedents: { title: "It finds how this was fixed before", text: "SIE also searches Bootstrap’s history for similar fixes, so a reviewer can see precedent." },
-  gate: { title: "Three signals must agree", text: "SIE, the browser and the source code each name a fix. They must all match before a single line is written." },
-  refuse: { title: "Unsure? It asks a person", text: "If the signals disagree or the right fix is unclear, Landmark changes nothing and hands the case to a person." },
-  approve: { title: "It writes the fix, and you approve it", text: "Landmark writes the exact code change, here one line. A person reviews it before anything is applied, and the approval is locked to that change." },
-  verify: { title: "A fresh browser proves it", text: "The fixed page is opened in a brand-new browser. The bug is gone and nothing nearby changed.", heard: ["Checkout form, heading level 1"], tone: "good" },
-  compare: { title: "It matches the experts", text: "Only after it’s proven is the fix compared with what Bootstrap’s maintainers merged. Here it’s identical." },
-  pr: { title: "The pull request: coming soon", text: "Today Landmark writes the pull request, with every piece of proof attached, and you download it and open it yourself. Opening it on GitHub for you is coming soon." },
+  report: { title: "A bug report comes in", text: "Someone describes the problem in plain words.", quote: "“Navigating by level-one heading skips the checkout title.”" },
+  reproduce: { title: "It reproduces the bug", text: "It opens the page in a real browser and hears it like a screen reader. No bug, no change.", heard: ["Checkout form, heading level 2"], tone: "bad" },
+  sie: { title: "Superlinked SIE chooses the fix", text: "SIE ranks the known fixes against the report." },
+  precedents: { title: "It finds how this was fixed before", text: "SIE searches Bootstrap’s history for similar fixes." },
+  gate: { title: "Three signals must agree", text: "SIE, the browser and the code must name the same fix." },
+  refuse: { title: "Unsure? It asks a person", text: "If they disagree, nothing changes. A person decides." },
+  approve: { title: "It writes the fix, and you approve it", text: "It writes the exact change, here one line. A person approves it first." },
+  verify: { title: "A fresh browser proves it", text: "A brand-new browser checks it. The bug is gone, nothing else changed.", heard: ["Checkout form, heading level 1"], tone: "good" },
+  compare: { title: "It matches the experts", text: "Once proven, it’s compared with Bootstrap’s merged fix. Identical." },
+  pr: { title: "It writes the pull request", text: "It opens a pull request with the proof. The GitHub Action posts fixes as one-click suggestions (tested locally, not yet on GitHub)." },
 };
 // Each leg of the tour: the dot travels from one step to the next.
 const agentEdges = [
@@ -384,17 +384,20 @@ if (canvas) {
     for (const [from, to, label] of agentEdges) {
       const [ax, ay] = center(nodeOf(from));
       const [bx, by] = center(nodeOf(to));
-      const midY = (ay + by) / 2;
+      // The steps sit on a grid, so each line is straight: across a row or down a column.
       const path = document.createElementNS(svgNS, "path");
-      path.setAttribute("d", `M${ax} ${ay} C ${ax} ${midY}, ${bx} ${midY}, ${bx} ${by}`);
+      path.setAttribute("d", `M${ax} ${ay} L ${bx} ${by}`);
+      const upright = Math.abs(ax - bx) < 2;
       path.setAttribute("class", `edge${to === "refuse" ? " edge-refuse" : ""}${to === "precedents" ? " edge-side" : ""}`);
       edgesSvg.append(path);
       paths.push(path);
       if (label) {
-        const point = path.getPointAtLength(path.getTotalLength() * (to === "refuse" ? 0.72 : 0.5));
+        const point = path.getPointAtLength(path.getTotalLength() * 0.5);
         const text = document.createElementNS(svgNS, "text");
-        text.setAttribute("x", point.x);
-        text.setAttribute("y", point.y - 8);
+        // Beside a line going down, above a line going across.
+        text.setAttribute("x", upright ? point.x + 12 : point.x);
+        text.setAttribute("y", upright ? point.y + 5 : point.y - 8);
+        text.style.textAnchor = upright ? "start" : "middle";
         text.setAttribute("class", `edge-label${to === "refuse" ? " edge-label-refuse" : ""}`);
         text.textContent = label;
         edgesSvg.append(text);
@@ -422,7 +425,7 @@ if (canvas) {
     path.style.strokeDasharray = `${length}`;
     path.style.strokeDashoffset = `${length}`;
     const start = performance.now();
-    const duration = 1100;
+    const duration = 650;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -458,13 +461,13 @@ if (canvas) {
         light("report");
         showDetail("report");
         draw();
-        timer = setTimeout(schedule, 1200);
+        timer = setTimeout(schedule, 800);
         return;
       }
       travel(step);
       step += 1;
       schedule();
-    }, step === 0 ? 900 : 2600);
+    }, step === 0 ? 500 : 1500);
   }
 
   function setPaused(value) {

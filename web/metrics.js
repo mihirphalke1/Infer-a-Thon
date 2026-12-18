@@ -1,13 +1,11 @@
-import { action, element } from "./ui.js";
+import { element } from "./ui.js";
 
-const root = document.querySelector("#metrics-body");
-const announcer = document.querySelector("#announcer");
+const fixingRoot = document.querySelector("#fixing-body");
+const grid = document.querySelector("#fixing-grid");
 let status = null;
-let timer = null;
 
-async function call(method) {
-  const response = await fetch("/api/benchmark", method === "POST"
-    ? { method, headers: { "Content-Type": "application/json" }, body: "{}" } : { cache: "no-store" });
+async function call() {
+  const response = await fetch("/api/benchmark", { cache: "no-store" });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || "The benchmark is not available.");
   return body;
@@ -15,7 +13,7 @@ async function call(method) {
 
 function headline(value, title, text) {
   const item = element("li");
-  item.append(element("strong", "metric-value", value), element("h2", "metric-title", title), element("p", "", text));
+  item.append(element("strong", "metric-value", value), element("h3", "metric-title", title), element("p", "", text));
   return item;
 }
 
@@ -50,83 +48,45 @@ function table(caption, heads, rows) {
   return wrap;
 }
 
-const found = (score) => `${score.found} of ${score.broken}`;
+function when(data) {
+  return element("p", "metric-when", `Saved results, ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date(data.ranAt))}. Took ${Math.round(data.seconds)} seconds.`);
+}
 
-function results(data) {
-  const { finding, fixing, holding, colors } = data;
-  const list = element("ul", "metric-grid");
-  list.append(
-    headline(`${finding.landmark.found} of ${finding.landmark.broken}`, "Problems found",
-      `In W3C’s own test pages, with ${finding.landmark.falseAlarms} false alarms. axe, the usual checker, found ${finding.axe.found} with ${finding.axe.falseAlarms}.`),
-    headline(`${fixing.right} of ${fixing.broken}`, "Labels reconnected correctly",
-      `On ${fixing.pages.length} real Bootstrap pages whose labels we disconnected. The other ${fixing.leftToPerson} were left for a person.`),
-    headline(String(fixing.wrong), "Wrong fixes",
-      `No field was given another field’s name. It also left ${holding.heldBack} of ${holding.total} deliberately unclear forms alone.`),
+function more(summary, ...tables) {
+  const box = element("details", "measure metric-tables");
+  box.append(element("summary", "", summary), ...tables);
+  return box;
+}
+
+// What other checkers don't do: the fixes, each rechecked in a fresh browser.
+function fixingParts(data) {
+  const { fixing, colors } = data;
+  grid.querySelectorAll("[data-saved]").forEach((item) => item.remove());
+  const cards = [
     headline(`${colors.passed} of ${colors.tried}`, "Suggested colors that pass",
-      `Each was put into the page and measured again. axe went from ${colors.axeBefore} hard-to-read texts to ${colors.axeAfter}.`),
-  );
-  const when = new Date(data.ranAt);
-  const note = element("p", "metric-when", `${data === status.live ? "Run just now on this computer" : "Saved results"}, ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(when)}. Took ${Math.round(data.seconds)} seconds.`);
-  return [note, list,
-    table("Finding problems, rule by rule", ["W3C rule", "Landmark found", "axe found", "Landmark false alarms", "axe false alarms"],
-      finding.rules.map((rule) => [rule.name, found(rule.landmark), found(rule.axe), `${rule.landmark.falseAlarms} of ${rule.landmark.fine}`, `${rule.axe.falseAlarms} of ${rule.axe.fine}`])),
-    table("Fixing real pages", ["Bootstrap page", "Labels broken", "Fixed right", "Fixed wrong", "Left to a person", "Anything else broken?", "axe before", "axe after", "Seconds"],
-      fixing.pages.map((page) => [page.page, page.broken, page.right, page.wrong, page.leftToPerson, page.nothingElseBroke ? "No" : "Yes", page.axeBefore, page.axeAfter, page.seconds]))];
+      `Each was put into the page and measured again: ${colors.axeBefore} hard-to-read texts became ${colors.axeAfter}.`),
+  ];
+  cards.forEach((card) => { card.dataset.saved = ""; });
+  grid.append(...cards);
+  return [more("See every page",
+    table("Fixing real pages", ["Bootstrap page", "Labels broken", "Fixed right", "Fixed wrong", "Left to a person", "Anything else broken?", "Seconds"],
+      fixing.pages.map((page) => [page.page, page.broken, page.right, page.wrong, page.leftToPerson, page.nothingElseBroke ? "No" : "Yes", page.seconds])))];
 }
 
 function render() {
-  const running = status.state === "running";
-  const panel = element("section", "metric-run");
-  panel.append(element("h2", "section-title", "Run it yourself, now"),
-    element("p", "section-lead", "This repeats every test in a real browser on this computer, with no internet and nothing pre-recorded. It takes under a minute."));
-  const start = action(running ? "Running the tests…" : "Run the benchmark", "button button-primary", async () => {
-    if (status.state === "running") return;
-    try {
-      status = await call("POST");
-      announcer.textContent = "The benchmark has started.";
-      poll();
-    } catch (error) { status = { ...status, state: "failed", error: error.message }; }
-    render();
-  }, running ? undefined : "arrow");
-  start.id = "run-benchmark";
-  if (running) {
-    start.prepend(element("span", "spinner"));
-    start.setAttribute("aria-disabled", "true");
+  const data = status.recorded;
+  if (!data) {
+    fixingRoot.replaceChildren(element("p", "muted", "No saved results yet. Run make benchmark to make them."));
+    return;
   }
-  panel.append(start);
-  if (running) {
-    const label = element("label", "metric-stage", `${status.stage || "Starting"}${status.total ? `: ${status.done} of ${status.total}` : ""}`);
-    const progress = element("progress", "metric-progress");
-    progress.id = "benchmark-progress";
-    progress.max = status.total || 1;
-    progress.value = status.done;
-    label.htmlFor = progress.id;
-    panel.append(label, progress);
-  }
-  if (status.state === "failed") panel.append(element("p", "error-banner", status.error));
-  const data = status.live || status.recorded;
-  const focused = document.activeElement?.id;
-  root.replaceChildren(panel, ...(data ? results(data) : [element("p", "muted", "No saved results yet. Run the benchmark to see them.")]));
-  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
-}
-
-function poll() {
-  clearTimeout(timer);
-  timer = setTimeout(async () => {
-    try { status = await call("GET"); } catch { poll(); return; }
-    render();
-    if (status.state === "running") poll();
-    else announcer.textContent = status.state === "finished" ? "The benchmark has finished. The results below are new." : status.error;
-  }, 700);
+  fixingRoot.replaceChildren(...fixingParts(data), when(data));
 }
 
 export async function showMetrics() {
-  if (status?.state === "running") return;
   try {
     status = await call("GET");
     render();
-    if (status.state === "running") poll();
   } catch (error) {
-    root.replaceChildren(element("p", "error-banner", error.message));
+    fixingRoot.replaceChildren(element("p", "error-banner", error.message));
   }
 }

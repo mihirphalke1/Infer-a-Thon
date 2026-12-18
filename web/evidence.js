@@ -1,6 +1,6 @@
 import { speakLines } from "./story.js";
 import { axePanel, suggestionPanel } from "./suggestions.js";
-import { action, element, icon, modeLabels, statusLabels, timeElement } from "./ui.js";
+import { action, element, icon, modeLabels, snippet, statusLabels, timeElement } from "./ui.js";
 import { once, prefersReducedMotion, verticalCutReveal } from "./motion.js";
 
 const mappedTags = new Set([
@@ -233,7 +233,7 @@ function screenReaderPanel(run) {
     element("span", "engine-caption", "Chromium accessibility tree"));
   section.append(heading);
   section.append(element("p", "muted panel-note",
-    "The page as assistive technology receives it. A sighted user sees the same page both times; this is what changes for everyone else."));
+    "What a screen reader receives. To sighted users the page looks the same both times."));
   const { removed, added } = screenReaderChanges(run);
   const grid = element("div", "sr-grid");
   const pendingText = run.status === "proposed" ? "Appears after approval, from a fresh browser."
@@ -249,6 +249,70 @@ function screenReaderPanel(run) {
       "Chromium’s snapshot omits aria-current, so the current-page state on the link is added from the browser’s DOM check."));
   }
   return section;
+}
+
+let playing = null;
+
+function stopPlaying() {
+  if (!playing) return;
+  playing.audio?.pause();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  playing.button.textContent = playing.label;
+  playing = null;
+}
+
+// Plays the whole page as a screen reader reads it: SIE's voice when it is set up, the browser's own otherwise.
+async function playPage(button, run, part) {
+  if (playing?.button === button) {
+    stopPlaying();
+    return;
+  }
+  stopPlaying();
+  const state = { button, label: button.textContent };
+  playing = state;
+  button.textContent = "Stop";
+  const base = `/api/runs/${encodeURIComponent(run.id)}`;
+  const suffix = part === "after" ? "-after" : "";
+  const finish = () => { if (playing === state) stopPlaying(); };
+  try {
+    const response = await fetch(`${base}/listen${suffix}`);
+    if (playing !== state) return;
+    if (response.ok) {
+      state.audio = new Audio(URL.createObjectURL(await response.blob()));
+      state.audio.addEventListener("ended", finish);
+      await state.audio.play();
+      return;
+    }
+    const words = await (await fetch(`${base}/words${suffix}`)).json();
+    if (playing !== state || !words.text || !("speechSynthesis" in window)) return finish();
+    // Chrome stops a long utterance part-way, so the page is read in short pieces, one after another.
+    const pieces = words.text.match(/[^.]+(?:\.+|$)/g)?.map((piece) => piece.trim()).filter(Boolean) || [];
+    pieces.forEach((piece, index) => {
+      const utterance = new SpeechSynthesisUtterance(piece);
+      utterance.rate = 1.05;
+      if (index === pieces.length - 1) utterance.onend = finish;
+      utterance.onerror = (event) => { if (event.error !== "interrupted" && event.error !== "canceled") finish(); };
+      window.speechSynthesis.speak(utterance);
+    });
+    if (!pieces.length) finish();
+  } catch {
+    finish();
+  }
+}
+
+function wholePageListen(run) {
+  const row = element("div", "listen-row");
+  const outline = run.screenReader || {};
+  for (const [part, label] of [["before", "Hear the whole page"], ["after", "Hear it after the fix"]]) {
+    if (!outline[part]) continue;
+    const button = element("button", "listen-button", label);
+    button.type = "button";
+    button.addEventListener("click", () => playPage(button, run, part));
+    row.append(button);
+  }
+  row.append(element("p", "muted panel-note",
+    "Read aloud as a screen reader says it, in SIE’s Kokoro voice (your browser’s voice without SIE)."));
+  return row;
 }
 
 function upstreamPanel(run) {
@@ -270,7 +334,7 @@ function upstreamPanel(run) {
   const score = element("p", "upstream-score");
   section.append(verdict);
   section.append(element("p", "muted panel-note",
-    "Checked only after verification. The merged fix is never shown to the ranking, repair or verification steps, so it can confirm Landmark’s work but not shape it."));
+    "Compared only after the fix was proven. Landmark never sees the merged fix before."));
   const details = element("details", "run-report");
   details.append(element("summary", "", "Show Bootstrap’s diff"), codeBlock(audit.diff, "diff"));
   section.append(details);
@@ -283,7 +347,7 @@ function rankingsPanel(run) {
   heading.append(element("h4", "panel-label", "Which fix SIE picked"), element("span", "engine-caption", modeLabels[run.engine] || run.engine));
   section.append(heading);
   section.append(element("p", "muted panel-note",
-    "Which fix applies? SIE scored each repair playbook against the issue report. Landmark proposes a fix only when SIE’s top pick matches the defect Chromium reproduced."));
+    "SIE scored each known fix against the report. Landmark acts only if the top pick matches the bug the browser found."));
   if (!run.rankings?.length) {
     section.append(element("p", "muted empty-evidence", "The ranking engine returned no playbooks."));
     return section;
@@ -426,8 +490,8 @@ function approvalPanel(run, pending, busy, onApprove) {
   const section = element("section", "approval-panel");
   const text = element("div");
   text.append(element("h4", "", "Review and approve"));
-  text.append(element("p", "", "Approving applies the change to a private copy of the page and rechecks it in a fresh browser."));
-  const digest = element("p", "digest-line", "Your approval is locked to this exact change. If anything in it changes, it has to be approved again.");
+  text.append(element("p", "", "Approving applies it to a private copy and rechecks it in a fresh browser."));
+  const digest = element("p", "digest-line", "Your approval covers this exact change only.");
   digest.title = `Digest ${run.digest}`;
   text.append(digest);
   const verifying = pending?.type === "approve";
@@ -514,8 +578,9 @@ function changeLines(diff, limit = 4) {
   };
   for (const line of (diff || "").split("\n")) {
     if (/^(---|\+\+\+)/.test(line)) continue;
-    if (line.startsWith("-")) { if (added.length) close(); removed.push(line.slice(1).trim()); }
-    else if (line.startsWith("+")) added.push(line.slice(1).trim());
+    // Pictures written into the page are shortened, so the change itself stays readable.
+    if (line.startsWith("-")) { if (added.length) close(); removed.push(snippet(line.slice(1).trim())); }
+    else if (line.startsWith("+")) added.push(snippet(line.slice(1).trim()));
     else close();
   }
   close();
@@ -565,7 +630,7 @@ function findingList(findings) {
     row.dataset.kind = finding.kind;
     row.append(element("strong", "", finding.title), element("span", "finding-note", finding.fix));
     if (finding.accepted !== undefined) row.append(element("span", "finding-accepted", "You accepted this suggestion"));
-    if (finding.where) row.append(element("code", "finding-where", finding.where));
+    if (finding.where) row.append(element("code", "finding-where", snippet(finding.where)));
     list.append(row);
   }
   return list;
@@ -584,8 +649,72 @@ function axeLine(run) {
   const total = (result) => result.violations.reduce((sum, item) => sum + item.count, 0);
   const text = run.axe.after
     ? `axe, a separate checker, agrees the page improved: ${total(before)} problems before, ${total(run.axe.after)} after.`
-    : `Second opinion: axe, the checker most teams use, found ${total(before)} on the same page.`;
+    : `axe, the checker most teams use, found ${total(before)} here.`;
   return element("p", "axe-line", run.axe.after && total(run.axe.after) >= total(before) ? `axe, a separate checker, found ${total(before)} before and ${total(run.axe.after)} after.` : text);
+}
+
+const journeyWords = {
+  Checkout: "Blocks paying", Cart: "Blocks the cart", "Sign-in": "Blocks signing in", Search: "Blocks searching",
+  Navigation: "Blocks getting around", Product: "Blocks choosing a product", Content: "In the page content", Footer: "In the footer",
+};
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+function startStep(list, run) {
+  const findings = run.findings || [];
+  const order = run.priority;
+  const byKey = new Map(findings.map((finding) => [finding.key, finding]));
+  const body = [];
+  if (order?.first?.length) {
+    const first = element("ol", "first-list");
+    for (const entry of order.first) {
+      const finding = byKey.get(entry.key);
+      if (!finding) continue;
+      const row = element("li", "first-item");
+      row.dataset.kind = finding.kind;
+      row.append(element("strong", "", finding.title), element("span", "finding-journey", journeyWords[entry.journey] || entry.journey));
+      if (finding.where) row.append(element("code", "finding-where", snippet(finding.where)));
+      first.append(row);
+    }
+    body.push(element("p", "", order.method?.method === "sie"
+      ? "SIE’s GLiClass model ranked them by the task each one blocks."
+      : "Ranked by the task each one blocks, from nearby words."), first);
+  }
+  if (order?.causes?.length) {
+    const top = order.causes.slice(0, 3);
+    const causes = element("ul", "cause-list");
+    for (const group of top) {
+      const title = byKey.get(group.keys[0])?.title || "The same problem";
+      causes.append(element("li", "", `${title}: ${group.count} times, all on ${group.label}.`));
+    }
+    body.push(element("p", "", `${order.summary.grouped} of ${order.summary.problems} problems share a cause. Fix each once:`), causes);
+  }
+  if (run.widgets?.length) {
+    body.push(element("p", "widget-callout",
+      `This page loads ${run.widgets.join(" and ")}, an accessibility overlay. Every problem here was still there with it running.`));
+  }
+  const tested = run.behaviour;
+  if (tested) {
+    const parts = [];
+    if (tested.tabStops) parts.push(`pressed Tab ${tested.tabStops} times`);
+    if (tested.reflow) parts.push("shrank the page to a 320-pixel phone");
+    if (tested.spacing) parts.push("widened the text spacing");
+    if (tested.motion) parts.push("switched on reduced motion");
+    if (tested.forms) parts.push(`sent ${plural(tested.forms, "form")} empty`);
+    if (parts.length) body.push(element("p", "story-calm", `To find these, it ${parts.join(", ")}.`));
+    if (tested.focusByScript) body.push(element("p", "story-calm",
+      `${plural(tested.focusByScript, "control")} may have a focus ring drawn by the site’s scripts, which don’t run in a copy. Not counted: press Tab on the real page to check.`));
+  }
+  const truth = run.truth;
+  if (truth?.status === "abstained") {
+    body.push(element("p", "story-calm", `Names weren’t checked for truth: ${truth.reason}`));
+  } else if (truth) {
+    const checked = [["images", "picture"], ["links", "link"], ["fields", "label"], ["sections", "heading"]]
+      .filter(([name]) => truth.checked[name]).map(([name, word]) => plural(truth.checked[name], word));
+    if (checked.length) body.push(element("p", "story-calm",
+      `SIE checked that ${checked.length > 1 ? `${checked.slice(0, -1).join(", ")} and ${checked.at(-1)}` : checked[0]} say what they are. ${truth.found ? `${plural(truth.found, "name")} looked wrong.` : "None looked wrong."}`
+      + (truth.checked.icons ? ` It named ${truth.named || 0} of ${plural(truth.checked.icons, "unnamed icon button")}, where SIE’s vision model and SigLIP agreed.` : "")));
+  }
+  if (body.length) storyStep(list, "done", order?.first?.length ? "Fix these first" : "What it tested", ...body);
 }
 
 function scanStory(run, pending, busy, onApprove, onApply) {
@@ -595,7 +724,6 @@ function scanStory(run, pending, busy, onApprove, onApply) {
   const findings = run.findings || [];
   const fixable = findings.filter((finding) => finding.fix);
   const person = findings.filter((finding) => finding.person);
-  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
   if (run.status === "failed" && !findings.length) {
     storyStep(list, "stop", "It couldn’t open the page", element("p", "", plain(run.decision)));
     return list;
@@ -603,33 +731,37 @@ function scanStory(run, pending, busy, onApprove, onApply) {
   storyStep(list, "done", "It checked the whole page on its own",
     element("p", "", findings.length
       ? `It found ${plural(findings.length, "problem")}. ${fixable.length ? `It can fix ${fixable.length} safely` : "None has a safe fix"}${person.length ? `, and ${person.length} need${person.length === 1 ? "s" : ""} a person.` : "."}`
-      : "It found none of the problems it looks for. Nothing to fix. Download the report above to keep a record that the page passed."),
-    run.stylesMissing ? element("p", "story-calm", "This page keeps its colors in separate files that weren’t included, so text colors were not checked.") : null,
-    run.unsure?.contrast ? element("p", "", `${plural(run.unsure.contrast, "text")} sit${run.unsure.contrast === 1 ? "s" : ""} on a picture or gradient, where contrast can’t be measured. Check ${run.unsure.contrast === 1 ? "it" : "them"} by eye.`) : null,
-    axeLine(run));
+      : "No problems found. Download the report to keep a record."),
+    run.stylesMissing ? element("p", "story-calm", typeof run.stylesMissing === "number"
+      ? `${plural(run.stylesMissing, "stylesheet")} couldn’t be read from ${run.stylesMissing === 1 ? "its server" : "their servers"}, so text colors were not checked, and sizes may differ from what you saw.`
+      : "Text colors weren’t checked: they live in files that weren’t included.") : null,
+    run.unsure?.contrast ? element("p", "", `${plural(run.unsure.contrast, "text")} couldn’t be measured for contrast, because of a picture, a gradient or an effect that needs the page’s scripts. Check ${run.unsure.contrast === 1 ? "it" : "them"} by eye.`) : null,
+    axeLine(run),
+    run.screenReader?.before ? wholePageListen(run) : null);
+  startStep(list, run);
   if (fixable.length) storyStep(list, "done", run.reportOnly ? `${fixable.length === 1 ? "This has" : `These ${fixable.length} have`} a certain fix` : `It can fix ${fixable.length === 1 ? "this" : `these ${fixable.length}`}`, ...longFindingList(fixable));
   if (person.length) storyStep(list, "person", `${person.length === 1 ? "This needs" : `These ${person.length} need`} a person`,
     element("p", "", run.reportOnly || !["proposed", "blocked"].includes(run.status)
-      ? "Each one comes with a recommended fix for the page’s team to confirm."
-      : "Each one comes with a recommended fix. Use it, change it or skip it. Landmark won’t apply one unless you choose it."),
+      ? "Each has a suggested fix for the page’s team."
+      : "Each has a suggested fix. Nothing is applied unless you choose it."),
     suggestionPanel(run, person, { busy, pending, onApply }),
-    !fixable.length ? element("p", "story-calm", "Nothing was changed. Download the report above to hand these to the page’s team.") : null);
+    !fixable.length ? element("p", "story-calm", "Nothing was changed. Download the report to share it.") : null);
   if (run.reportOnly && findings.length) storyStep(list, "stop", "It stopped here, on purpose",
-    element("p", "", "This is a copy of a live page, so Landmark reports and never edits. To get a fix you can approve, the site’s team can give it the page’s own HTML."));
+    element("p", "", "This is a copy of a live page, so Landmark only reports. For fixes, upload the page’s own HTML."));
   if (run.diff) {
     if (run.status === "proposed") {
       storyStep(list, "wait", fixable.length === 1 ? "It wrote the fix. Approve it?" : "It wrote the fixes. Approve them?",
-        element("p", "", "This is every line Landmark changed. Nothing is applied until you approve."),
+        element("p", "", "Every changed line. Nothing is applied until you approve."),
         changeLines(run.diff, 8), approvalPanel(run, pending, busy, onApprove));
       storyStep(list, pending?.type === "approve" ? "wait" : "todo",
         pending?.type === "approve" ? "Rechecking the page in a fresh browser…" : "Next, it rechecks the page in a fresh browser",
-        element("p", "", "The fixes are saved only if every one works and nothing new breaks."));
+        element("p", "", "Saved only if every fix works and nothing new breaks."));
     } else {
       storyStep(list, "done", fixable.length === 1 ? "It wrote the fix, and you approved it" : "It wrote the fixes, and you approved them", changeLines(run.diff, 8));
       if (run.status === "verified") {
         storyStep(list, "done", "Fixed, and proven in a fresh browser",
-          element("p", "", `All ${plural(run.after.length, "check")} passed: ${fixable.length === 1 ? "the fix works" : "every fix works"} and nothing new broke. Download the fixed page or the pull request above.`),
-          person.length ? element("p", "story-calm", `The pull request also lists the ${plural(person.length, "problem")} left for a person.`) : null);
+          element("p", "", `All ${plural(run.after.length, "check")} passed. Nothing new broke. Download the fixed page or pull request above.`),
+          person.length ? element("p", "story-calm", `The pull request lists the ${plural(person.length, "problem")} left for a person.`) : null);
       } else if (run.status === "failed") {
         storyStep(list, "stop", "A fix didn’t pass the recheck", element("p", "", "Some checks failed, so nothing was saved."));
       }
@@ -677,7 +809,7 @@ function runStory(run, pending, busy, onApprove, onApply) {
 
   if (run.diff) {
     if (run.status === "proposed") {
-      storyStep(list, "wait", "It wrote the fix. Approve it?", element("p", "", "This is the whole code change Landmark wrote. Nothing is applied until you approve it."),
+      storyStep(list, "wait", "It wrote the fix. Approve it?", element("p", "", "The whole change. Nothing is applied until you approve it."),
         changeLines(run.diff), approvalPanel(run, pending, busy, onApprove));
     } else {
       storyStep(list, "done", "It wrote the fix, and you approved it", changeLines(run.diff));
@@ -687,11 +819,11 @@ function runStory(run, pending, busy, onApprove, onApply) {
   if (run.status === "proposed") {
     storyStep(list, pending?.type === "approve" ? "wait" : "todo",
       pending?.type === "approve" ? "Rechecking it in a fresh browser…" : "Next, it rechecks the page in a fresh browser",
-      element("p", "", "The fix is saved only if every check passes."));
+      element("p", "", "Saved only if every check passes."));
   } else if (run.status === "verified") {
     const upstream = run.upstream ? element("p", "story-pick", run.upstream.identical
       ? "It’s the same fix Bootstrap’s maintainers merged." : "It partly matches the fix Bootstrap’s maintainers merged.") : null;
-    storyStep(list, "done", "Fixed, and proven in a fresh browser", element("p", "", "Every check passed, so the fixed page was saved. Download it or the pull request above."),
+    storyStep(list, "done", "Fixed, and proven in a fresh browser", element("p", "", "Every check passed. Download the fixed page or pull request above."),
       heardLine(added, "Now a screen reader says", "after"), upstream);
   } else if (run.status === "failed") {
     storyStep(list, "stop", "The fix didn’t pass the recheck", element("p", "", "Some checks failed, so nothing was saved."));
@@ -731,6 +863,13 @@ export function runPanel(item, run, { pending, busy, onApprove, onApply }) {
     report.append(icon("download"));
     downloads.append(report);
   }
+  if (run.mode === "scan" && run.status !== "failed") {
+    const acr = element("a", "button button-outline", "Draft conformance report");
+    acr.href = `/api/runs/${encodeURIComponent(run.id)}/acr`;
+    acr.download = "";
+    acr.append(icon("download"));
+    downloads.append(acr);
+  }
   heading.append(titleRow);
   if (downloads.childElementCount) heading.append(downloads);
 
@@ -750,8 +889,8 @@ export function runPanel(item, run, { pending, busy, onApprove, onApply }) {
   surface = parts;
   const evidence = element("div", "evidence-download");
   evidence.append(element("p", "", run.mode === "scan"
-    ? "Everything above as one file, for an auditor or an automated check: what the browser found, the exact change and approval if there was one, and every check."
-    : "Everything above as one file, for an auditor or an automated check: what the browser heard, the SIE rankings, the exact change, the approval and every check."), download);
+    ? "Everything above in one file, for an auditor or a script."
+    : "Everything above in one file, for an auditor or a script."), download);
   surface.append(evidence, decision);
   if (run.gate) surface.append(gatePanel(run));
   if (run.report !== item.report) {
@@ -767,12 +906,12 @@ export function runPanel(item, run, { pending, busy, onApprove, onApply }) {
   const scan = run.mode === "scan";
   observations.append(scan
     ? checkPanel("Before: what the browser found", run.before || [], "No checks were recorded.",
-      "What Chromium found in the original page. A red cross is a problem it found.")
+      "A red cross is a problem it found.")
     : checkPanel("Before: the bug, reproduced", run.before || [], "No reproduction checks were recorded.",
-      "What Chromium found in the original HTML. A red cross is the reported bug, confirmed."));
+      "A red cross is the reported bug, confirmed."));
   if (run.status !== "clean") {
     observations.append(checkPanel("After: checked in a fresh browser", run.after || [], afterEmpty,
-      "Fresh Chromium checks after approval. The fix is saved only if every check passes."));
+      "Saved only if every check passes."));
   }
   if (run.after?.length) {
     const passed = run.after.filter((check) => check.passed).length;
@@ -797,7 +936,7 @@ export function runPanel(item, run, { pending, busy, onApprove, onApply }) {
     const diff = element("section", "diff-panel");
     const diffHeader = element("header", "section-row source-header");
     diffHeader.append(element("h4", "panel-label", "HTML diff"), element("code", "file-path", item.sourcePath));
-    diff.append(diffHeader, codeBlock(run.diff, "diff"));
+    diff.append(diffHeader, codeBlock(snippet(run.diff), "diff"));
     surface.append(diff);
   }
   if (run.upstream) surface.append(upstreamPanel(run));

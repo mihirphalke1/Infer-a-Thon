@@ -1,4 +1,4 @@
-import { action, element, icon } from "./ui.js";
+import { action, element, icon, snippet } from "./ui.js";
 
 // What the person has accepted so far, kept by run so a re-render never loses it.
 const chosen = new Map();
@@ -54,7 +54,7 @@ function suggestionRow(run, group, index, { onChange, editable }) {
     ? (group.length > 1 ? `${plural(group.length, "text")} with these colors. For example, ${finding.detail}` : finding.detail)
     : null;
   if (specific) row.append(element("span", "finding-note", specific));
-  if (finding.where) row.append(element("code", "finding-where", finding.where));
+  if (finding.where) row.append(element("code", "finding-where", snippet(finding.where)));
   if (!suggestion) {
     row.append(element("span", "finding-note", finding.person));
     return row;
@@ -64,7 +64,7 @@ function suggestionRow(run, group, index, { onChange, editable }) {
   row.append(advice);
   if (suggestion.current) row.append(swatches(suggestion));
   row.append(element("p", "suggestion-basis", suggestion.value ? `Based on ${suggestion.basis}.` : `${suggestion.basis[0].toUpperCase()}${suggestion.basis.slice(1)}.`));
-  if (finding.person.includes("Landmark tried")) row.append(element("p", "suggestion-basis", "Landmark tried the value you chose, and the browser still reported the problem."));
+  if (finding.person.includes("Landmark tried")) row.append(element("p", "suggestion-basis", "Landmark tried your choice, and the problem was still there."));
   if (!editable || !suggestion.canApply) return row;
 
   const picks = chosen.get(run.id);
@@ -77,7 +77,7 @@ function suggestionRow(run, group, index, { onChange, editable }) {
   accept.checked = picks.has(keys[0]);
   const acceptLabel = element("label", "suggestion-accept", group.length > 1 ? `Use this in all ${group.length} places` : "Use this");
   acceptLabel.htmlFor = id;
-  acceptLabel.append(element("span", "visually-hidden", ` for: ${finding.title}, ${finding.where || suggestion.summary}`.slice(0, 160)));
+  acceptLabel.append(element("span", "visually-hidden", ` for: ${finding.title}, ${snippet(finding.where) || suggestion.summary}`.slice(0, 160)));
   const value = element("input", "text-input");
   value.type = "text";
   value.id = `${id}-value`;
@@ -134,7 +134,7 @@ export function suggestionPanel(run, findings, { busy, pending, onApply }) {
   const all = action("Choose every ready suggestion", "button button-outline", () => {
     for (const finding of findings) {
       const { suggestion } = finding;
-      if (suggestion?.canApply && !suggestion.needsInput && !picks.has(finding.key)) picks.set(finding.key, suggestion.value);
+      if (suggestion?.canApply && !suggestion.needsInput && !suggestion.check && !picks.has(finding.key)) picks.set(finding.key, suggestion.value);
     }
     draw();
     all.focus();
@@ -155,7 +155,7 @@ export function suggestionPanel(run, findings, { busy, pending, onApply }) {
     for (const [title, members] of kinds) {
       const section = element("section", "finding finding-group");
       const heading = element("h5", "suggestion-title", title);
-      if (members.length > 1) heading.append(element("span", "finding-count", `${members.length} places`));
+      if (members.length > 1) heading.append(element("span", "visually-hidden", ", "), element("span", "finding-count", `${members.length} places`));
       section.append(heading);
       const chip = ruleLink(members[0].rule);
       if (chip) section.append(chip);
@@ -181,7 +181,7 @@ export function suggestionPanel(run, findings, { busy, pending, onApply }) {
   if (editable && findings.some((finding) => finding.suggestion?.canApply)) {
     const bar = element("div", "suggestion-bar");
     if (working) apply.prepend(element("span", "spinner"));
-    bar.append(apply, all, element("p", "field-hint", "This only prepares the change. You still approve the exact lines before anything is saved."));
+    bar.append(apply, all, element("p", "field-hint", "You still approve the exact lines before anything is saved."));
     panel.append(groups, bar);
   } else panel.append(groups);
   return panel;
