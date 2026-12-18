@@ -279,7 +279,8 @@ AUDIT = r"""(unnamedButtons) => {
     });
     const inactiveNames = new Set([...document.querySelectorAll('[aria-labelledby]:is([disabled], [aria-disabled="true"])')]
         .flatMap(element => element.getAttribute('aria-labelledby').split(/\s+/)));
-    const inactive = element => element.closest('[disabled], [aria-disabled="true"], [inert], [aria-hidden="true"]')
+    // aria-hidden hides text from screen readers, not from eyes, so it still needs contrast (WCAG 1.4.3).
+    const inactive = element => element.closest('[disabled], [aria-disabled="true"], [inert]')
         || element.closest('label')?.control?.disabled || inactiveNames.has(element.closest('[id]')?.id);
     // See-through text is blended with what is behind it. That is only exact when the see-through
     // part has no background of its own.
@@ -317,18 +318,19 @@ AUDIT = r"""(unnamedButtons) => {
             || box.right + scrollX <= 0 || box.bottom + scrollY <= 0
             || /inset\((50|100)%/.test(style.clipPath) || /rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(style.clip)) continue;
         const chain = lineage(element);
+        const hidden = element.closest('[aria-hidden="true"]');
         const opacity = seeThrough(chain);
         // -webkit-text-fill-color, when set, is the colour really drawn.
         const ink = {...parse(style.webkitTextFillColor && style.webkitTextFillColor !== style.color ? style.webkitTextFillColor : style.color)};
         ink.a *= opacity ?? 1;
         if (ink.a === 0 || chain.some(node => parseFloat(getComputedStyle(node).opacity) === 0)) continue;
         // Nobody designs text at a tenth of its strength. It is waiting for a script to fade it in.
-        if (chain.some(node => parseFloat(getComputedStyle(node).opacity) <= 0.1)) { contrastUnsure += 1; continue; }
+        if (chain.some(node => parseFloat(getComputedStyle(node).opacity) <= 0.1)) { if (!hidden) contrastUnsure += 1; continue; }
         // A filter or blend mode (such as "brightness(0) invert(1)") changes the colour that is drawn, so the
         // colour the page asks for isn't the one people see. Landmark can't work that out, so it doesn't guess.
         if (chain.some(node => { const look = getComputedStyle(node);
                 return /(brightness|contrast|invert|grayscale|sepia|saturate|hue-rotate)\(/.test(look.filter) || look.mixBlendMode !== 'normal'; })
-            || /text/.test(style.backgroundClip || style.webkitBackgroundClip || '')) { contrastUnsure += 1; continue; }
+            || /text/.test(style.backgroundClip || style.webkitBackgroundClip || '')) { if (!hidden) contrastUnsure += 1; continue; }
         const size = parseFloat(style.fontSize);
         const needed = size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5;
         const judge = background => {
@@ -342,9 +344,11 @@ AUDIT = r"""(unnamedButtons) => {
         range.selectNodeContents(nodes[0]);
         const behind = painted(element, range);
         if (behind === undefined) continue;
-        if (behind === null || opacity === null || style.textShadow !== 'none') { contrastUnsure += 1; continue; }
+        if (behind === null || opacity === null || style.textShadow !== 'none') { if (!hidden) contrastUnsure += 1; continue; }
         const result = judge(behind);
         if (result.ratio >= needed) continue;
+        // Hidden text drawn in its own background color is meant to be invisible, not hard to read.
+        if (result.ratio < 1.05 && hidden) continue;
         if (contrast.length >= LIMIT) { contrastCapped = true; break; }
         const list = color => [color.r, color.g, color.b].map(Math.round);
         contrast.push({index, ...identify(element), text: own.slice(0, 80), ratio: Math.floor(result.ratio * 100) / 100,
