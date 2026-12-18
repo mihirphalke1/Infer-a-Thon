@@ -1,0 +1,79 @@
+{
+  "what": "Whole-page checks (benchmark/pages) sent to the hosted API, measured locally",
+  "date": "2026-12-14",
+  "machine": "one laptop: 10 CPU cores, 24 GB memory, Postgres 17 on the same machine",
+  "command": "python loadtest/run.py --api URL --key KEY --jobs 8xW --concurrency 2xW, with W workers (landmark-service worker)",
+  "each check": "Chromium inspection, keyboard walk, zoom, spacing and motion tests, axe, fix rehearsal; SIE off",
+  "results": [
+    {
+      "workers": 1,
+      "jobs": 8,
+      "failed": 0,
+      "pagesPerMinute": 19.5,
+      "medianSeconds": 5.31,
+      "p95Seconds": 7.24
+    },
+    {
+      "workers": 2,
+      "jobs": 16,
+      "failed": 0,
+      "pagesPerMinute": 35.7,
+      "medianSeconds": 6.84,
+      "p95Seconds": 7.5
+    },
+    {
+      "workers": 4,
+      "jobs": 32,
+      "failed": 0,
+      "pagesPerMinute": 56.7,
+      "medianSeconds": 8.12,
+      "p95Seconds": 9.22
+    },
+    {
+      "workers": 8,
+      "jobs": 64,
+      "failed": 0,
+      "pagesPerMinute": 70.6,
+      "medianSeconds": 13.34,
+      "p95Seconds": 14.39
+    }
+  ],
+  "reading": "Throughput grows with workers until the laptop's cores run out (8 workers on 10 cores). On Cloud Run each worker has its own CPUs, so we expect it to keep growing there; that has not been measured, because the service is not deployed.",
+  "notDeployed": "Landmark is ready to deploy on Google Cloud Run (deploy/cloudrun/deploy.sh) but has not been deployed: we had no cloud credits.",
+  "containers": {
+    "what": "The same image Cloud Run would run, under docker compose: Postgres 17, the API and W worker containers (2 GB each), Docker Desktop with 10 CPUs and 7.75 GB",
+    "command": "SIE_API_KEY= docker compose up -d --scale worker=W; python loadtest/run.py --api http://127.0.0.1:8080 --key KEY --jobs 24 --concurrency 8",
+    "each check": "as above; SIE off. Waiting times include queueing: 8 pages are sent at once, so with one worker most of them wait for the others",
+    "results": [
+      {
+        "workers": 1,
+        "jobs": 24,
+        "failed": 0,
+        "pagesPerMinute": 13.1,
+        "medianSeconds": 36.38,
+        "p95Seconds": 37.31
+      },
+      {
+        "workers": 2,
+        "jobs": 24,
+        "failed": 0,
+        "pagesPerMinute": 27.1,
+        "medianSeconds": 17.31,
+        "p95Seconds": 17.91
+      },
+      {
+        "workers": 4,
+        "jobs": 24,
+        "failed": 0,
+        "pagesPerMinute": 47.2,
+        "medianSeconds": 8.67,
+        "p95Seconds": 10.1
+      }
+    ],
+    "found while testing": [
+      "Two containers starting together could both try to create the tables; Postgres refused one and a worker stopped. Fixed with an advisory lock, and containers now restart on failure.",
+      "With SIE on, a page's truth check took about a minute on SIE Serverless because calls ran one after another and busy answers were retried. The checks now run side by side, three reranks at a time, with longer retries: 31 s became about 10 s on the largest test page."
+    ]
+  },
+  "withSIE": "SIE adds time that isn't Landmark's and doesn't use the workers' CPUs. With every truth check switched on (links and headings included, LANDMARK_TRUTH_EXPERIMENTAL=1), the largest test page took about 10 seconds of SIE Serverless time; the default checks (pictures on live pages, label clashes) make fewer calls. The journey classifier is one call a page."
+}

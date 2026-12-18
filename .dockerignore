@@ -1,0 +1,12 @@
+.git
+.venv
+.landmark
+**/__pycache__
+node_modules
+submission
+scripts
+tests
+*.sarif
+landmark*.json
+landmark.md
+.env
