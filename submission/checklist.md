@@ -16,7 +16,8 @@ Everything below is local and uncommitted until the team commits and pushes it.
 ### Not done, and we say so
 
 - [ ] Ready to deploy on Cloud Run, but the deploy hasn't been run. The script was checked with `DRY_RUN=1` only.
-- [ ] The GitHub Action and GitHub App haven't run on GitHub. They were tested locally with signed test events. Mihir still has to register the App.
+- [x] The GitHub Action ran on a test repository on 19 Dec 2026: 13 problems and one suggestion; committing it fixed 11, and the rerun left 2 for a person. Save screenshots of the comment and the green run as evidence.
+- [ ] The GitHub App hasn't run on GitHub. It was tested locally with signed test events. Mihir still has to register the App.
 
   **To run the Action (do this last):**
   1. Commit and push this branch, including `action.yml`.

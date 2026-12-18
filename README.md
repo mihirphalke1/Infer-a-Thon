@@ -166,7 +166,7 @@ The sites came from shops, news, government and universities. Some refused autom
 - **The picture check misses some swaps** (35 of 85), usually between pictures that look alike, such as two shoes.
 - **The behaviour tests have no public benchmark yet.** They are tested on pages we wrote, in the test suite, and were run on live sites by hand.
 - **The service hasn't run on the cloud.** The load test is containers on one laptop.
-- **The GitHub Action and App haven't run on GitHub yet.** The CLI they call, the SARIF, the suggestion comments and the webhook handling are tested locally with recorded events. The App needs registering on GitHub first.
+- **The GitHub Action has run on one test repository, the App hasn't run on GitHub.** On 19 Dec 2026 the Action checked our demo page in a pull request: 13 problems and one suggestion. Committing the suggestion fixed 11; the rerun left 2 for a person. It needs `runs-on: ubuntu-24.04`, because Playwright 1.58 can't install Chromium on Ubuntu 26.04. The App's webhook handling is tested locally with recorded events, and the App needs registering first.
 - **Landmark Lens was tested in Chromium driven by a script, on our own test page.** It hasn't been tried on amazon.com yet. Lens hasn't been published to the Chrome Web Store; load it unpacked.
 - **No automated tool proves a page is accessible.** Landmark covers common problems only. It doesn't replace testing with people who use assistive technology, and its reports are not certificates.
 
