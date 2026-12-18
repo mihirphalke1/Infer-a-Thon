@@ -305,7 +305,7 @@ function wayPanel(way) {
     panel.append(fileForm());
   } else {
     for (const [label, command] of [
-      ["Add it to Claude Code (MCP)", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp"],
+      ["Add it to Claude Code (MCP)", "claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo landmark-mcp"],
     ]) {
       const block = element("div", "command");
       const code = element("pre", "command-text");

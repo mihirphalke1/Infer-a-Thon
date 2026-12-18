@@ -186,8 +186,8 @@ The sites came from shops, news, government and universities. Some refused autom
 Landmark is also an [MCP](https://modelcontextprotocol.io) server, so an agent such as Claude Code or Cursor can check a page while writing it. With [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
-uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp --setup   # once, downloads Chromium
-claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon landmark-mcp
+uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo landmark-mcp --setup   # once, downloads Chromium
+claude mcp add landmark -- uvx --from git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo landmark-mcp
 ```
 
 Or, from a copy of this repository after `make setup`:
