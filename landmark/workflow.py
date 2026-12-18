@@ -181,8 +181,10 @@ class Workflow:
         if (not isinstance(payload, dict) or not all(isinstance(payload.get(name), str) for name in ("url", "html"))
                 or not re.match(r"https?://", payload["url"])):
             raise WorkflowError(400, "Send the page's address and HTML.")
-        # An older bookmark left its own "Landmark is reading this page" note in the copy.
-        payload = {**payload, "html": re.sub(r'<div id="landmark-capture-note"[^>]*>[^<]*</div>', "", payload["html"])}
+        # An older bookmark left its own "Landmark is reading this page" note in the copy, and the person's
+        # password manager or spell checker marks up their copy of the page. Neither is part of the site.
+        html = re.sub(r'<div id="landmark-capture-note"[^>]*>[^<]*</div>', "", payload["html"])
+        payload = {**payload, "html": _EXTENSION_TAGS.sub("", _EXTENSION_MARKS.sub("", html))}
         styles = payload.get("styles") if isinstance(payload.get("styles"), dict) else {}
         styles = {str(address)[:2000]: text for address, text in list(styles.items())[:200] if isinstance(text, str)}
         try:
@@ -212,23 +214,32 @@ class Workflow:
         """Check a whole page without a bug report and propose every safe fix at once."""
         return self._scan(self._case(case_id), {})
 
-    def apply_suggestions(self, run_id, choices):
-        """Turn the suggestions a person accepted, plus the safe fixes, into a new proposal to approve."""
+    def apply_suggestions(self, run_id, choices, skip=None):
+        """Turn the suggestions a person accepted, plus the safe fixes they kept, into a new proposal to approve.
+
+        ``skip`` lists the safe fixes the person unticked. Those parts of the page stay as they are."""
         previous = self._entry(run_id)[0]
         if previous.get("mode") != "scan" or previous["status"] not in ("proposed", "blocked") or previous.get("reportOnly"):
             raise WorkflowError(409, "Suggestions can only be applied to a page check that is still open.")
-        if (not isinstance(choices, dict) or not choices or len(choices) > 1000
-                or not all(isinstance(key, str) and isinstance(value, str) for key, value in choices.items())):
-            raise WorkflowError(400, "Choose at least one suggestion to apply.")
+        skip = [] if skip is None else skip
+        if (not isinstance(choices, dict) or len(choices) > 1000
+                or not all(isinstance(key, str) and isinstance(value, str) for key, value in choices.items())
+                or not isinstance(skip, list) or len(skip) > 1000 or not all(isinstance(key, str) for key in skip)):
+            raise WorkflowError(400, "Send the suggestions you chose and the fixes you left out.")
+        certain = {finding["key"] for finding in previous.get("findings") or [] if "fix" in finding or finding.get("skipped")}
+        if not set(skip) <= certain:
+            raise WorkflowError(400, "Only a certain fix can be left out.")
+        if not choices and set(skip) == set(previous.get("skipped") or []):
+            raise WorkflowError(400, "Choose a suggestion, or untick a fix, first.")
         offered = {finding["key"]: finding.get("suggestion") for finding in previous.get("findings") or []}
         cleaned = {}
         for key, value in choices.items():
             cleaned[key] = suggest.clean_choice(offered.get(key), value)
             if cleaned[key] is None:
                 raise WorkflowError(400, "One of the suggestions has a value that can’t be used. Check it and try again.")
-        return self._scan(self._case(previous["caseId"]), cleaned, previous)
+        return self._scan(self._case(previous["caseId"]), cleaned, previous, skipped=frozenset(skip))
 
-    def _scan(self, case, accepted, previous=None, observed=None, styles=None):
+    def _scan(self, case, accepted, previous=None, observed=None, styles=None, skipped=frozenset()):
         source = case["html"]
         if not _bounded_text(source, MAX_PAGE_SOURCE_BYTES):
             raise WorkflowError(400, "Provide a page of at most 5 MB.")
@@ -255,9 +266,14 @@ class Workflow:
                 run["stylesMissing"] = styles["missing"] if styles else True
                 _event(run, "Chromium", (f"{styles['missing']} of the page’s stylesheets couldn’t be read, so colors were not checked."
                                          if styles else "The page keeps its styles in separate files that weren’t supplied, so colors were not checked."))
-            findings, patched, details = scan.plan(source, baseline, reproduced, accepted)
+            findings, patched, details = scan.plan(source, baseline, reproduced, accepted, skipped=skipped)
+            if skipped:
+                run["skipped"] = sorted(skipped)
+                run["basedOn"] = previous["id"]
+                _event(run, "Choices", f"A person left out {len(skipped)} of the certain fix{'es' if len(skipped) != 1 else ''}. "
+                                       "Those parts of the page stay as they are.")
             if accepted:
-                findings, patched, details, refused = self._rehearse(source, baseline, reproduced, accepted)
+                findings, patched, details, refused = self._rehearse(source, baseline, reproduced, accepted, skipped)
                 run["basedOn"] = previous["id"]
                 count = len((details or {}).get("applied", []))
                 _event(run, "Suggestions", f"A person accepted {len(accepted)} suggestion{'s' if len(accepted) != 1 else ''}. "
@@ -368,11 +384,11 @@ class Workflow:
             _event(run, "Chromium", str(exc))
             return None
 
-    def _rehearse(self, source, baseline, reproduced, accepted):
+    def _rehearse(self, source, baseline, reproduced, accepted, skipped=frozenset()):
         """Try the accepted suggestions in Chromium first, so one that has no effect can't sink the rest."""
         accepted, important, refused = dict(accepted), set(), []
         for _ in range(3):
-            findings, patched, details = scan.plan(source, baseline, reproduced, accepted, important)
+            findings, patched, details = scan.plan(source, baseline, reproduced, accepted, important, skipped)
             applied = (details or {}).get("applied", [])
             if not applied:
                 break
@@ -619,7 +635,9 @@ def _truth_detail(summary):
     calls = summary["calls"]
     named = summary.get("named") or 0
     named = len(named) if isinstance(named, dict) else named
-    return (f"Checked whether names are true for {_joined(parts) or 'nothing it could check'}, with "
+    if not parts and not checked.get("icons"):
+        return "Found no picture descriptions to check, so SIE wasn’t called."
+    return (f"Checked whether names are true for {_joined(parts) or 'no named elements'}, with "
             f"{calls['encode']} Encode, {calls['score']} Score and {calls['generate']} Generate calls. "
             f"{summary['found']} name{'s' if summary['found'] != 1 else ''} looked wrong."
             + (f" Looked at {checked['icons']} icon button{'s' if checked['icons'] != 1 else ''} with no name and suggested "
@@ -633,6 +651,13 @@ def _precedent_detail(found):
     top = found["results"][0]
     return (f'SIE searched {found["corpusSize"]} merged Bootstrap accessibility PRs. '
             f'Closest precedent: #{top["pr"]} {top["title"]}.')
+
+
+# Attributes and elements that browser extensions add to the page someone has open.
+_EXTENSION_MARKS = re.compile(
+    r'\s(?:data-(?:dashlane|lastpass|com-onepassword|bitwarden|np)-[\w-]+|data-gramm[\w-]*|data-gr-ext-installed'
+    r'|data-new-gr-c-s-check-loaded|data-ms-editor|data-kwimpalastatus)(?:="[^"]*"|=\'[^\']*\')?')
+_EXTENSION_TAGS = re.compile(r'<(grammarly-[\w-]+)\b[^>]*>.*?</\1>', re.S)
 
 
 def _proposal_digest(run, proposal):

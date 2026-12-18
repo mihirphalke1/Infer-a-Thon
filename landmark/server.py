@@ -234,9 +234,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if (match := RUN_ROUTE.fullmatch(path)) and match[2] == "suggestions":
             body = self._body(SUGGESTION_LIMIT)
-            if set(body) != {"choices"}:
-                raise WorkflowError(400, "Provide the accepted suggestions only.")
-            self._json(201, workflow.apply_suggestions(match[1], body["choices"]))
+            if "choices" not in body or not set(body) <= {"choices", "skip"}:
+                raise WorkflowError(400, "Provide the accepted suggestions, and the fixes to leave out.")
+            self._json(201, workflow.apply_suggestions(match[1], body["choices"], body.get("skip")))
             return
         if (match := RUN_ROUTE.fullmatch(path)) and match[2] == "approve":
             body = self._body(BODY_LIMIT)

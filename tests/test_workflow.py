@@ -159,6 +159,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("landmark-capture-note", case["html"])
         self.assertIn("<h1>Shop</h1>", case["html"])
 
+    def test_marks_from_the_persons_own_extensions_are_not_part_of_the_page(self):
+        workflow = self.workflow(inspector=Mock(return_value={"audit": {}, **heading_browser_state(repaired=True)}))
+        workflow._observe = lambda run, source, observed: observed
+        workflow.second_opinion = lambda *args, **kwargs: None
+        page = ('<!doctype html><html lang="en"><head><title>Shop</title></head><body data-gr-ext-installed="">'
+                '<h1>Shop</h1><input name="email" placeholder="Email" data-dashlane-rid="b8406d01"'
+                ' data-dashlane-classification="email"><grammarly-desktop-integration></grammarly-desktop-integration>'
+                '</body></html>')
+        case, _ = workflow.check_capture({"url": "https://shop.example.com/", "html": page})
+        for mark in ("dashlane", "data-gr-", "grammarly"):
+            self.assertNotIn(mark, case["html"])
+        self.assertIn('placeholder="Email"', case["html"])
+
     def test_a_capture_needs_an_address_and_html(self):
         workflow = self.workflow()
         for payload in (None, {"url": "https://example.com/"}, {"url": "file:///etc/passwd", "html": "<p>x</p>"},

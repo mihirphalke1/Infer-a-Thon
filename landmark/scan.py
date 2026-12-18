@@ -194,11 +194,12 @@ def _title_edit(source, elements, value):
     return at, at, f"<title>{escape(value)}</title>"
 
 
-def plan(source, state, reproduced, accepted=None, important=()):
+def plan(source, state, reproduced, accepted=None, important=(), skipped=()):
     """Return (findings, patched source or None, proposal details).
 
     ``accepted`` maps finding keys to the values a person chose for them. Keys in ``important``
-    need ``!important`` because the page's stylesheet would otherwise win.
+    need ``!important`` because the page's stylesheet would otherwise win. Keys in ``skipped`` are
+    certain fixes the person left out: they go back to the person's list and the page keeps them as they are.
     """
     audit = state.get("audit") or {}
     accepted = accepted or {}
@@ -248,6 +249,10 @@ def plan(source, state, reproduced, accepted=None, important=()):
                    "title": "A form field has no name",
                    "detail": "A screen reader reads this field without saying what it’s for"
                              + (f" (“{described}”)." if described else ".")}
+        if candidate and finding["key"] in skipped:
+            finding.update(person=f"You left this fix out. It would connect the visible label “{text}” to its field.", skipped=True)
+            findings.append(finding)
+            continue
         if candidate:
             label, element, _ = candidate
             field_id = element.attrs.get("id") or _slug(text, taken)
@@ -377,7 +382,9 @@ def plan(source, state, reproduced, accepted=None, important=()):
         title, detail, fix = _PLAYBOOK_FINDINGS[playbook]
         finding = {"key": playbook, "kind": playbook, "title": title, "detail": detail, "where": ""}
         candidate = propose_repairs(patched).get(playbook)
-        if candidate is not None:
+        if candidate is not None and playbook in skipped:
+            finding.update(person=f"You left this fix out. {fix}", skipped=True)
+        elif candidate is not None:
             patched = candidate
             playbooks.append(playbook)
             finding["fix"] = fix

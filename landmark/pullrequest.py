@@ -119,6 +119,8 @@ def _advice(finding):
     suggestion = finding.get("suggestion")
     if "fix" in finding:
         return f' Fix: {finding["fix"]}'
+    if finding.get("skipped"):
+        return f' {finding["person"]}'
     return f' Recommended: {suggestion["summary"]}' if suggestion else ""
 
 

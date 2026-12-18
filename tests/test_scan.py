@@ -295,6 +295,16 @@ class ChromiumPageCheckTests(unittest.TestCase):
         self.assertFalse(any("overlays" in item for item in found), found)
         self.assertTrue(any("real" in item for item in found), found)
 
+    def test_faint_text_hidden_from_screen_readers_still_needs_contrast(self):
+        # aria-hidden hides text from screen readers, not from eyes. Text drawn in its own background
+        # color is invisible, so it isn't hard to read.
+        from landmark import browser
+
+        audit = browser.inspect('<!DOCTYPE html><html lang="en"><title>Steps</title><main>'
+                                '<ol aria-hidden="true"><li><span style="color:#f3441d;font-size:12px">01</span> Eval</li></ol>'
+                                '<p aria-hidden="true" style="color:#fff;background:#fff">Invisible words</p></main></html>')["audit"]
+        self.assertEqual([(item["text"], item["ratio"]) for item in audit["contrast"]], [("01", 3.71)])
+
     def test_a_second_link_to_the_same_product_can_skip_the_tab_order(self):
         # Shops repeat the product link on the price and keep only one in the Tab order, so keyboard
         # users don't hear every product three times. That's a recommended pattern, not a problem.
@@ -406,6 +416,31 @@ class ChromiumPageCheckTests(unittest.TestCase):
         self.assertIn('alt="Riverside Library"', workflow.get_source(proposed["id"]))
         self.assertEqual(verified["findingsAfter"], [])
         self.assertEqual(verified["axe"]["after"]["violations"], [])
+
+    def test_a_certain_fix_the_person_unticks_is_left_out_and_the_rest_are_proven(self):
+        workflow, run = self.check(SAMPLE)
+        label = next(finding for finding in run["findings"] if finding["kind"] == "label" and "fix" in finding)
+        kept = sum("fix" in finding for finding in run["findings"]) - 1
+        proposed = workflow.apply_suggestions(run["id"], {}, [label["key"]])
+        self.assertEqual((proposed["status"], proposed["basedOn"], proposed["skipped"]), ("proposed", run["id"], [label["key"]]))
+        left = next(finding for finding in proposed["findings"] if finding["key"] == label["key"])
+        self.assertTrue(left["skipped"])
+        self.assertNotIn("fix", left)
+        self.assertEqual(sum("fix" in finding for finding in proposed["findings"]), kept)
+        # Ticking it again, before approving, brings the fix back.
+        again = workflow.apply_suggestions(proposed["id"], {}, [])
+        self.assertEqual(sum("fix" in finding for finding in again["findings"]), kept + 1)
+        verified = workflow.approve(proposed["id"], proposed["digest"])
+        self.assertEqual(verified["status"], "verified", [check for check in verified["after"] if not check["passed"]])
+        self.assertNotIn('<label for="full-name">', workflow.get_source(proposed["id"]))
+        self.assertIn("You left this fix out", workflow.pull_request(proposed["id"]))
+
+    def test_only_a_certain_fix_can_be_left_out(self):
+        workflow, run = self.check(SAMPLE)
+        person = next(finding["key"] for finding in run["findings"] if "person" in finding)
+        for skip in (["made-up"], [person], "label:0", [3]):
+            with self.subTest(skip=skip), self.assertRaises(WorkflowError):
+                workflow.apply_suggestions(run["id"], {}, skip)
 
     def test_values_that_were_never_offered_or_are_not_safe_are_refused(self):
         workflow, run = self.check(SAMPLE)
