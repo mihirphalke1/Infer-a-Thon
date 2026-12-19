@@ -199,8 +199,6 @@ Every number here has a file or a command that repeats it. Where we could, someo
 
 The sites came from shops, news, government and universities. Some refused automated visits (Etsy, Nike, Zara and others); Landmark didn't try to get round that. Copies of other people's pages are kept out of this repository.
 
-![The benchmark results, on the Evaluation tab](evaluation/evidence/metrics.png)
-
 ### What these numbers don't show
 
 - **We tuned on the W3C cases.** Our first run found 33 of 44, with 5 false alarms. We improved the checks using those mistakes, so 41 of 44 means "passes these tests". It doesn't predict the score on a website it has never seen.
@@ -320,7 +318,7 @@ curl -H "Authorization: Bearer KEY" -H "Content-Type: application/json" -d '{"ur
 - **The GitHub App.** A team installs it once and every repository is covered, with no workflow file. When a preview site deploys (on Vercel, Netlify and others), the App checks the running app, so it works for React, Next.js or any framework, and puts a tick or cross on the commit. The code is written and tested with signed events; it needs registering and the hosted service deployed.
 - **Lens on the hosted service.** Today Lens sends pages to your own Landmark, so it needs no key. We'll add a key box to its settings and send pages to the hosted `/v1/captures`, for teams that don't want to install anything. The service side is built.
 - **Fixes in React files, not just HTML.** The first step, tracing each element on screen to its line of code, works: 96% of elements traced on shadcn-admin. Next, the browser finds the problem, the trace names the `.tsx` line, and a rebuild proves the fix.
-- **Cloud Run**, once there are credits.
+- **Cloud Run**.
 
 ## Project files
 
