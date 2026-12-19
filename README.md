@@ -2,7 +2,7 @@
 
 **The accessibility check a website runs before it goes live.** Landmark uses your page the way disabled people do, checks with Superlinked SIE that what the page says is true, tells you what to fix first, and writes the fixes it can prove. A person approves every change, and a fresh browser proves it.
 
-Made by **Team Sunshine**: [Mihir Phalke](https://github.com/mihirphalke1) and [Aakanksha Singh](https://github.com/aakanksha-singh-hub), KJSCE, for Infer-a-Thon Track 2 (Agentic Engineering).
+Made by **Team Sunshine**: [Mihir Phalke](https://github.com/mihirphalke1) and [Aakanksha Singh](https://github.com/aakanksha-singh-hub), for Infer-a-Thon Track 2 (Agentic Engineering).
 
 ![Landmark checking a page: each problem that needs a person comes with a recommended fix to accept or change](submission/evidence/overview.png)
 
@@ -355,7 +355,7 @@ Runs are saved in `.landmark/` here, or `~/.landmark` when installed. Set `LANDM
 
 ## Team
 
-**Team Sunshine**, KJSCE
+**Team Sunshine**,
 
 - **Mihir Phalke**, [@mihirphalke1](https://github.com/mihirphalke1)
 - **Aakanksha Singh**, [@aakanksha-singh-hub](https://github.com/aakanksha-singh-hub)
