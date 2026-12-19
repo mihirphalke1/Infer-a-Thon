@@ -115,7 +115,7 @@ def check(axe_path, scheme="light"):
         fits("website way")
         page.locator(".back-action").click()
 
-        # Your terminal or agent: the Claude Code command first, then the repository for the terminal and CI.
+        # Terminal, CI or agent: the Claude Code command first, then the repository for the terminal and CI.
         page.locator("#way-terminal").click()
         expect(page.locator(".command-text")).to_have_count(4)  # 3 for the agent, then the workflow
         expect(page.locator(".command-text").nth(0)).to_contain_text("landmark-mcp --setup")

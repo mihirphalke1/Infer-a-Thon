@@ -112,7 +112,7 @@ make setup PYTHON=python3.12
 make dev
 ```
 
-Open http://127.0.0.1:4173 and choose **Try it live**. There are three ways in: **A website** (the Chrome extension), **An HTML file**, and **Your terminal or agent**.
+Open http://127.0.0.1:4173 and choose **Try it live**. There are three ways in: **A website** (the Chrome extension), **An HTML file**, and **Terminal, CI or agent**.
 
 Checking pages needs no key. To add the SIE parts (the truth check, fix-first ranking and the voice), start it with `SIE_API_KEY=<your key> make dev`, using a key from [console.superlinked.com](https://console.superlinked.com).
 

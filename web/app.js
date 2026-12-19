@@ -232,7 +232,7 @@ function pageCard(item, pending) {
 const WAYS = [
   ["website", "A website", "Use the Chrome extension on any site you have open.", "globe"],
   ["file", "An HTML file", "Upload a page. Landmark fixes it and proves the fix.", "file"],
-  ["terminal", "Your terminal or agent", "Run it from the command line, CI or Claude Code.", "terminal"],
+  ["terminal", "Terminal, CI or agent", "Run it from the command line, GitHub pull requests, Claude Code or Codex.", "terminal"],
 ];
 
 function openWay(way) {
