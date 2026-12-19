@@ -83,6 +83,7 @@ function render() {
 }
 
 export async function showMetrics() {
+  if (!fixingRoot) return; // the fixing section was taken off the Evaluation tab
   try {
     status = await call("GET");
     render();

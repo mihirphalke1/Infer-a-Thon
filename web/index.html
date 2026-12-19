@@ -205,7 +205,7 @@
           </div>
           <figure class="two-ways">
             <div class="two-ways-head">
-              <h2 class="two-ways-title">One checkout page, two ways</h2>
+              <h2 class="two-ways-title">One shop page, two ways</h2>
               <div class="segmented" role="group" aria-label="Show the page as">
                 <button type="button" data-way="seen" aria-pressed="true">Seen</button>
                 <button type="button" data-way="heard" aria-pressed="false">Heard</button>
@@ -213,27 +213,37 @@
             </div>
             <div class="way way-seen" data-way-panel="seen">
               <div class="lens-frame" data-lens tabindex="0" role="group" aria-label="Magnifier over the page. Move it with the arrow keys.">
-              <div class="mock-page" aria-label="What a sighted visitor sees: a large Checkout form title above First name and Last name fields." role="img">
-                <span class="mock-title">Checkout form</span>
-                <span class="mock-lead"></span><span class="mock-lead short"></span>
-                <span class="mock-row"><span class="mock-field"><span>First name</span></span><span class="mock-field"><span>Last name</span></span></span>
-                <span class="mock-button">Continue to checkout</span>
+              <div class="mock-page mock-shop" aria-label="What a sighted visitor sees: a photo of a steel bottle, its name and price of 699 rupees, a heart button to save it, a View link, a card number field and a Pay button with a card icon." role="img">
+                <span class="mock-product">
+                  <span class="mock-photo"><svg viewBox="0 0 40 64" width="34" height="56" aria-hidden="true" focusable="false"><rect x="14" y="2" width="12" height="8" rx="2"/><path d="M12 10h16l3 8v40a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V18z"/></svg></span>
+                  <span class="mock-info">
+                    <span class="mock-name">Steel bottle</span>
+                    <span class="mock-price">₹699</span>
+                    <span class="mock-actions"><span class="mock-icon"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></span><span class="mock-link">View</span></span>
+                  </span>
+                </span>
+                <span class="mock-pay"><span class="mock-card">Card number</span><span class="mock-button mock-icon-button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span></span>
               </div>
               </div>
               <p class="lens-hint">Hover, or use the arrow keys, to magnify.</p>
-              <p class="way-note">Looks right: a big, clear title.</p>
+              <p class="way-note">Looks right: a bottle, its price, a heart to save it and a card button to pay.</p>
             </div>
             <div class="way way-heard" data-way-panel="heard" hidden>
               <ol class="transcript" id="problem-transcript">
-                <li data-bad="true">Checkout form, heading level 2</li>
-                <li>Below is an example form built entirely with Bootstrap’s form controls</li>
-                <li>First name, edit text</li>
-                <li>Last name, edit text</li>
+                <li data-bad="true">image, Black baseball cap</li>
+                <li>heading level 3, Steel bottle</li>
+                <li>₹699</li>
+                <li data-bad="true">button</li>
+                <li data-bad="true">image</li>
+                <li>link, View</li>
+                <li>edit text, Card number</li>
+                <li data-bad="true">button</li>
+                <li data-bad="true">image</li>
               </ol>
               <button type="button" class="listen-button" data-listen="problem-transcript">Listen</button>
-              <p class="way-note">Screen reader users jump to the main heading, level 1. This page has none, so they miss the checkout.</p>
+              <p class="way-note">The bottle is described as a cap. The heart and the pay button have no names, so a blind shopper hears only “button”. Which one pays?</p>
             </div>
-            <figcaption>A real bug from Bootstrap, a popular website toolkit, fixed in <a href="https://github.com/twbs/bootstrap/pull/40619" target="_blank" rel="noopener noreferrer">pull request #40619</a>.</figcaption>
+            <figcaption>Landmark’s demo shop page, broken on purpose the way many real shops are. The Heard list is what Chrome gives a screen reader, line for line.</figcaption>
           </figure>
         </div>
       </section>
@@ -348,15 +358,34 @@
           </div>
           <section class="more-block scores" aria-labelledby="scores-title">
             <h2 id="scores-title" class="section-title">The standard scores</h2>
-                        <h3 class="sub-title">What each test used</h3>
+            <details class="measure test-used">
+              <summary>What each test used</summary>
             <ol class="test-sets">
               <li><h4>1. Finding problems</h4><p>120 test pages from <a href="https://act-rules.github.io/" target="_blank" rel="noopener noreferrer">W3C’s ACT Rules</a> for 7 rules: 44 broken, 76 fine. W3C marks which is which.</p></li>
               <li><h4>2. Fixing labels</h4><p>6 Bootstrap 5.3 pages with all 146 labels disconnected: <a href="https://getbootstrap.com/docs/5.3/examples/checkout/" target="_blank" rel="noopener noreferrer">checkout</a>, <a href="https://getbootstrap.com/docs/5.3/forms/checks-radios/" target="_blank" rel="noopener noreferrer">checks-radios</a>, <a href="https://getbootstrap.com/docs/5.3/forms/floating-labels/" target="_blank" rel="noopener noreferrer">floating-labels</a>, <a href="https://getbootstrap.com/docs/5.3/forms/layout/" target="_blank" rel="noopener noreferrer">form-layout</a>, <a href="https://getbootstrap.com/docs/5.3/forms/input-group/" target="_blank" rel="noopener noreferrer">input-group</a>, <a href="https://getbootstrap.com/docs/5.3/forms/validation/" target="_blank" rel="noopener noreferrer">validation</a>. Bootstrap’s own code is the answer. Plus 12 forms where the right label can’t be known, so any fix would be a guess.</p></li>
               <li><h4>3. Flags on real websites</h4><p>21 popular home pages that played no part in tuning Landmark. A person checked every flag on the live site.</p>
                 <details class="site-list"><summary>The 21 websites</summary><p><a href="https://www.dropbox.com" target="_blank" rel="noopener noreferrer">dropbox.com</a>, <a href="https://slack.com" target="_blank" rel="noopener noreferrer">slack.com</a>, <a href="https://wordpress.org" target="_blank" rel="noopener noreferrer">wordpress.org</a>, <a href="https://www.cloudflare.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a>, <a href="https://www.ted.com" target="_blank" rel="noopener noreferrer">ted.com</a>, <a href="https://www.harvard.edu" target="_blank" rel="noopener noreferrer">harvard.edu</a>, <a href="https://www.mit.edu" target="_blank" rel="noopener noreferrer">mit.edu</a>, <a href="https://www.coursera.org" target="_blank" rel="noopener noreferrer">coursera.org</a>, <a href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer">khanacademy.org</a>, <a href="https://www.duolingo.com" target="_blank" rel="noopener noreferrer">duolingo.com</a>, <a href="https://www.atlassian.com" target="_blank" rel="noopener noreferrer">atlassian.com</a>, <a href="https://www.hubspot.com" target="_blank" rel="noopener noreferrer">hubspot.com</a>, <a href="https://www.zoom.com" target="_blank" rel="noopener noreferrer">zoom.com</a>, <a href="https://www.samsung.com" target="_blank" rel="noopener noreferrer">samsung.com</a>, <a href="https://www.uber.com" target="_blank" rel="noopener noreferrer">uber.com</a>, <a href="https://www.india.gov.in" target="_blank" rel="noopener noreferrer">india.gov.in</a>, <a href="https://about.gitlab.com" target="_blank" rel="noopener noreferrer">about.gitlab.com</a>, <a href="https://www.docker.com" target="_blank" rel="noopener noreferrer">docker.com</a>, <a href="https://www.nationalgeographic.com" target="_blank" rel="noopener noreferrer">nationalgeographic.com</a>, <a href="https://www.theverge.com" target="_blank" rel="noopener noreferrer">theverge.com</a>, <a href="https://www.nhs.uk" target="_blank" rel="noopener noreferrer">nhs.uk</a></p></details></li>
             </ol>
-            <h3 class="sub-title">The counts</h3>
-            <div class="confusion-grid">
+            </details>
+            <h3 class="sub-title">The scores</h3>
+            <dl class="score-terms">
+              <div><dt>Precision</dt><dd>When Landmark flags or fixes something, how often it’s right.</dd></div>
+              <div><dt>Recall</dt><dd>Of everything it should catch or fix, how much it does.</dd></div>
+              <div><dt>F1</dt><dd>One number that balances the two. 100% is perfect on both.</dd></div>
+            </dl>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Precision, recall and F1 for each test">
+              <table class="metric-table score-table">
+                <caption>Worked out from the counts below</caption>
+                <thead><tr><th scope="col">Test</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1. Finding problems</th><td>100%</td><td>93%</td><td>96%</td></tr>
+                  <tr><th scope="row">2. Fixing labels</th><td>100%</td><td>90%</td><td>95%</td></tr>
+                  <tr><th scope="row">3. Flags on real websites</th><td>94%</td><td>Needs an answer key</td><td>Needs an answer key</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 class="sub-title counts-title">The counts</h3>
+            <div class="confusion-grid counts-small">
               <div class="table-scroll" tabindex="0" role="region" aria-label="Counts for finding problems">
                 <table class="metric-table confusion">
                   <caption>1. Finding problems</caption>
@@ -380,41 +409,6 @@
               </div>
             </div>
             <p class="table-note">Real websites have no answer key, so nobody knows what Landmark missed there. Test 3 measures precision only. 3 more sites refused automated browsers, and 1 didn’t load.</p>
-            <h3 class="sub-title">The scores</h3>
-            <dl class="score-terms">
-              <div><dt>Precision</dt><dd>When Landmark flags or fixes something, how often it’s right.</dd></div>
-              <div><dt>Recall</dt><dd>Of everything it should catch or fix, how much it does.</dd></div>
-              <div><dt>F1</dt><dd>One number that balances the two. 100% is perfect on both.</dd></div>
-            </dl>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Precision, recall and F1 for each test">
-              <table class="metric-table score-table">
-                <caption>Worked out from the counts above</caption>
-                <thead><tr><th scope="col">Test</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">1. Finding problems</th><td>100%</td><td>93%</td><td>96%</td></tr>
-                  <tr><th scope="row">2. Fixing labels</th><td>100%</td><td>90%</td><td>95%</td></tr>
-                  <tr><th scope="row">3. Flags on real websites</th><td>94%</td><td>Needs an answer key</td><td>Needs an answer key</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="more-block" aria-labelledby="fixing-title">
-            <h2 id="fixing-title" class="section-title">It writes fixes, and proves them</h2>
-            <p class="section-lead">Other checkers stop at a list. Landmark writes the fix and proves it.</p>
-            <ul class="metric-grid" id="fixing-grid">
-              <li><strong class="metric-value">3 of 3</strong><h3 class="metric-title">Real bugs fixed like the experts</h3><p>Each matched Bootstrap’s merged fix, which Landmark never saw. A fourth had no clear fix, so it asked a person.</p></li>
-            </ul>
-            <div id="fixing-body"><p class="muted">Loading the results…</p></div>
-          </section>
-
-          <section class="more-block" aria-labelledby="different-title">
-            <h2 id="different-title" class="section-title">What other checkers don’t do</h2>
-                        <ul class="different-list">
-              <li><h3>It writes the fix, and proves it</h3><p>132 labels fixed and 0 wrong, each one checked again in a fresh browser.</p></li>
-              <li><h3>It checks that words are true</h3><p>It caught 91 of 135 descriptions that belonged to another picture.</p></li>
-              <li><h3>It knows when to stop</h3><p>When the fix can’t be known, it asks a person: 12 of 12 such forms left alone.</p></li>
-            </ul>
           </section>
 
           <section class="more-block" aria-labelledby="sie-proof-title">
@@ -432,16 +426,16 @@
                 <p>We took 67 real Bootstrap bug reports and asked each method to pick, from 290 merged fixes, the one that solved it. GitHub links each report to its fix, so we didn’t grade the answers ourselves. Keyword search (BM25) put the right fix first 56.7% of the time, and in the top five 79.1%. SIE with Arctic embeddings and a Qwen3 reranker, the setup Landmark uses live, put it first 70.1% of the time, and in the top five 91.0%.</p>
               </details>
             </section>
-            <section class="bench" aria-labelledby="pictures-title">
-              <h3 id="pictures-title" class="bench-title">Catches descriptions that don’t match the picture</h3>
-              <p class="bench-note">We moved 135 real descriptions onto the wrong picture. SIE caught 91. It also flagged 14 pictures we hadn’t touched, and 10 of those were real mistakes on the live sites, such as a black shoe rack described as a white storage unit.</p>
-              <details class="measure">
-                <summary>How we measured this</summary>
-                <p>218 pictures with their own descriptions from 24 websites. We swapped 135 descriptions, between pictures on one page or from another site. SigLIP scores each picture against its description. Caught 91 of 135 (recall 67%); 14 of 218 untouched pictures flagged, which a person then checked: 10 real mistakes, 2 vague, 2 false alarms. <a href="https://github.com/mihirphalke1/Infer-a-Thon/blob/mentoring-demo/evaluation/swap-review.json" target="_blank" rel="noopener noreferrer">See the review</a>.</p>
-                <details class="site-list"><summary>The 24 websites</summary><p><a href="https://bombas.com" target="_blank" rel="noopener noreferrer">bombas.com</a>, <a href="https://mamaearth.in" target="_blank" rel="noopener noreferrer">mamaearth.in</a>, <a href="https://theme-dawn-demo.myshopify.com" target="_blank" rel="noopener noreferrer">theme-dawn-demo.myshopify.com</a>, <a href="https://www.bbc.com" target="_blank" rel="noopener noreferrer">bbc.com</a>, <a href="https://www.decathlon.in" target="_blank" rel="noopener noreferrer">decathlon.in</a>, <a href="https://www.gov.uk" target="_blank" rel="noopener noreferrer">gov.uk</a>, <a href="https://www.harvard.edu" target="_blank" rel="noopener noreferrer">harvard.edu</a>, <a href="https://www.lenskart.com" target="_blank" rel="noopener noreferrer">lenskart.com</a>, <a href="https://www.nasa.gov" target="_blank" rel="noopener noreferrer">nasa.gov</a>, <a href="https://www.puma.com/in/en" target="_blank" rel="noopener noreferrer">puma.com/in/en</a>, <a href="https://www.theguardian.com/international" target="_blank" rel="noopener noreferrer">theguardian.com/international</a>, <a href="https://www.who.int" target="_blank" rel="noopener noreferrer">who.int</a>, <a href="https://en.wikipedia.org/wiki/Web_accessibility" target="_blank" rel="noopener noreferrer">en.wikipedia.org/wiki/Web_accessibility</a>, <a href="https://stripe.com" target="_blank" rel="noopener noreferrer">stripe.com</a>, <a href="https://www.allbirds.com" target="_blank" rel="noopener noreferrer">allbirds.com</a>, <a href="https://www.boat-lifestyle.com" target="_blank" rel="noopener noreferrer">boat-lifestyle.com</a>, <a href="https://www.fabindia.com" target="_blank" rel="noopener noreferrer">fabindia.com</a>, <a href="https://www.gymshark.com" target="_blank" rel="noopener noreferrer">gymshark.com</a>, <a href="https://www.ikea.com/in/en/" target="_blank" rel="noopener noreferrer">ikea.com/in/en</a>, <a href="https://www.mozilla.org/en-US/" target="_blank" rel="noopener noreferrer">mozilla.org/en-US</a>, <a href="https://www.patagonia.com" target="_blank" rel="noopener noreferrer">patagonia.com</a>, <a href="https://www.python.org" target="_blank" rel="noopener noreferrer">python.org</a>, <a href="https://www.thesouledstore.com" target="_blank" rel="noopener noreferrer">thesouledstore.com</a>, <a href="https://www.wildcraft.com" target="_blank" rel="noopener noreferrer">wildcraft.com</a></p></details>
-              </details>
-            </section>
           </div>
+          </section>
+
+          <section class="more-block" aria-labelledby="different-title">
+            <h2 id="different-title" class="section-title">What other checkers don’t do</h2>
+                        <ul class="different-list">
+              <li><h3>It writes the fix, and proves it</h3><p>132 labels fixed and 0 wrong, each one checked again in a fresh browser.</p></li>
+              <li><h3>It checks that words are true</h3><p>It caught 91 of 135 descriptions that belonged to another picture.</p></li>
+              <li><h3>It knows when to stop</h3><p>When the fix can’t be known, it asks a person: 12 of 12 such forms left alone.</p></li>
+            </ul>
           </section>
 
           <section class="metric-run" aria-labelledby="rerun-title">

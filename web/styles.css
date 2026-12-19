@@ -811,6 +811,21 @@ summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mock-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.78rem; }
 .mock-field::after { height: 30px; border: 1px solid var(--line-dark); border-radius: 5px; background: var(--surface); content: ""; }
 .mock-button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 6px; color: var(--on-fill); background: var(--fill); font-size: 0.85rem; font-weight: 700; text-align: center; }
+.mock-shop { align-items: stretch; gap: 14px; }
+.mock-product { display: flex; gap: 14px; align-items: center; }
+.mock-photo { display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 8px; background: var(--fill-deep); }
+.mock-photo svg { fill: var(--surface); stroke: var(--line-dark); stroke-width: 1.5; }
+.mock-info { display: flex; flex-direction: column; gap: 4px; }
+.mock-name { font-size: 1.15rem; font-weight: 700; }
+.mock-price { color: var(--muted); font-size: 0.9rem; }
+.mock-actions { display: flex; gap: 12px; align-items: center; }
+.mock-icon { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-dark); border-radius: 50%; }
+.mock-icon svg { fill: none; stroke: var(--ink); stroke-width: 2; }
+.mock-link { font-size: 0.85rem; font-weight: 600; text-decoration: underline; }
+.mock-pay { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.mock-card { padding: 8px 10px; border: 1px solid var(--line-dark); border-radius: 5px; color: var(--muted); font-size: 0.8rem; }
+.mock-icon-button { display: grid; place-items: center; width: auto; margin: 0; padding: 7px 16px; }
+.mock-icon-button svg { fill: none; stroke: var(--on-fill); stroke-width: 2; }
 .way-note { margin-top: 12px; color: var(--ink); font-size: 0.95rem; line-height: 1.5; }
 .transcript { display: grid; gap: 4px; padding: 14px; border-radius: 8px; background: var(--fill-deep); list-style: none; }
 .transcript li { padding: 7px 10px; border-radius: 5px; color: var(--on-fill-warm); font-family: var(--mono); font-size: 0.88rem; line-height: 1.4; transition: background 150ms ease, color 150ms ease; }
@@ -2324,3 +2339,10 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .table-note { max-width: 72ch; margin: 18px 0 6px; color: var(--muted); }
 .table-note a { color: var(--ink); }
 .extension-note { margin: 4px 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+
+/* Evaluation: the counts sit under the summary, smaller. */
+.test-used { margin-bottom: 18px; }
+.counts-small { gap: 12px; }
+.counts-small .metric-table { font-size: 0.85rem; }
+.counts-small .metric-table td { padding: 8px 10px; font-size: 1.1rem; }
+.counts-small .metric-table td span { font-size: 0.72rem; }
