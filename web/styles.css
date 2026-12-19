@@ -2204,6 +2204,12 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .different-list li { padding: 20px 22px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
 .different-list h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .different-list p { margin: 0; color: var(--muted); line-height: 1.55; }
+.safety-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.safety-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: start; border: 1px solid var(--line); box-shadow: none; transition: border-color 160ms ease; }
+.safety-list li:hover { border-color: var(--accent-ink); }
+.safety-list h3, .safety-list p { grid-column: 2; }
+.safety-icon { grid-row: span 2; width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: var(--surface-2); fill: none; stroke: var(--accent-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .safety-list li { transition: none; } }
 /* Evaluation: two clearly different heading levels. Each main section starts like a chapter, with a rule
    and room above and a larger serif title; the headings inside it use the sans face, smaller, in the accent colour. */
 [data-tab="proof"] .more-block, [data-tab="proof"] .metric-run { margin-top: clamp(56px, 8vw, 96px); }
@@ -2289,6 +2295,17 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .command-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
 .command-step::marker { font-weight: 700; }
 .command-step-label { grid-column: 1 / -1; }
+.agent-choice { grid-column: 1 / -1; justify-self: start; }
+.way-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; }
+.agent-choice button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.command-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.command-yaml code { white-space: pre; }
+.command-hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.92rem; }
+.command-hint code, .command-text code { word-break: break-all; }
+.command-hint code { font-size: 0.88em; }
+.command-yaml code { word-break: normal; }
+.command-sub { grid-column: 1 / -1; margin: 10px 0 0; font-weight: 650; }
+.command-buttons { display: grid; gap: 8px; align-self: center; }
 .command-step-label { margin: 0; font-weight: 600; }
 .command-note { grid-column: 1 / -1; margin: 0; color: var(--muted, inherit); font-size: 0.92rem; }
 .command-link { justify-self: start; font-weight: 650; color: var(--ink); text-underline-offset: 3px; }

@@ -104,7 +104,11 @@ def check(axe_path, scheme="light"):
         # A website: only the extension, with its steps. There is no address box.
         page.locator("#way-website").click()
         expect(page.locator("#way-title")).to_be_focused()
-        expect(page.locator(".way-steps li")).to_have_count(4)
+        expect(page.locator(".way-steps li")).to_have_count(6)
+        expect(page.locator(".way-steps a.command-link").first).to_have_attribute("href", re.compile(r"archive/refs/heads/mentoring-demo\.zip$"))
+        expect(page.locator(".way-steps a.command-link").nth(1)).to_have_attribute("href", re.compile(r"github\.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo"))
+        expect(page.locator(".way-steps .command-text")).to_have_count(1)
+        expect(page.locator(".way-steps .command-text")).to_have_text("make setup PYTHON=python3.12 && make dev")
         expect(page.locator(".way-website .extension-note")).to_contain_text("Chrome Web Store")
         assert page.locator("#site-url").count() == 0
         audit("website way")
@@ -113,12 +117,26 @@ def check(axe_path, scheme="light"):
 
         # Your terminal or agent: the Claude Code command first, then the repository for the terminal and CI.
         page.locator("#way-terminal").click()
-        expect(page.locator(".command-text")).to_have_count(3)
+        expect(page.locator(".command-text")).to_have_count(4)  # 3 for the agent, then the workflow
         expect(page.locator(".command-text").nth(0)).to_contain_text("landmark-mcp --setup")
         expect(page.locator(".command-text").nth(1)).to_contain_text("claude mcp add landmark")
         expect(page.locator(".command-text").nth(1)).to_contain_text("@mentoring-demo")
         expect(page.locator(".command-prompts")).to_have_count(0)
-        expect(page.locator(".command-link")).to_have_attribute("href", re.compile(r"github\.com/mihirphalke1/Infer-a-Thon"))
+        expect(page.locator(".agent-choice button[aria-pressed=true]")).to_have_text("Claude Code")
+        page.locator(".agent-choice button", has_text="Codex").click()  # the same steps for Codex
+        expect(page.locator(".command-text").nth(1)).to_contain_text("codex mcp add landmark")
+        expect(page.locator(".command-text").nth(2)).to_have_text("codex mcp list")
+        audit("terminal way, Codex")
+        page.locator(".agent-choice button", has_text="Claude Code").click()
+        expect(page.locator(".command-yaml")).to_contain_text("runs-on: ubuntu-24.04")
+        expect(page.locator(".command-yaml")).to_contain_text("paths: .")
+        expect(page.locator(".command-hint")).to_have_count(1)
+        expect(page.locator(".command-link").nth(1)).to_have_attribute("href", re.compile(r"#quick-start$"))
+        with page.expect_download() as download:
+            page.locator("#download-workflow").click()
+        assert download.value.suggested_filename == "landmark.yml"
+        expect(page.locator(".command-link").first).to_have_attribute("href", re.compile(r"archive/refs/heads/mentoring-demo\.zip$"))
+        expect(page.locator(".command-link").nth(1)).to_have_attribute("href", re.compile(r"github\.com/mihirphalke1/Infer-a-Thon"))
         audit("terminal way")
         fits("terminal way")
         page.locator(".back-action").click()

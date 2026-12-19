@@ -5,6 +5,8 @@ import { showMetrics } from "./metrics.js";
 import { listenForCapture } from "./ownbrowser.js";
 import { seeItView } from "./seeit.js";
 
+let agentChoice = "claude"; // Claude Code or Codex, kept across re-renders
+
 const MISLEADING_REPORT = "Screen reader users cannot find the main title of this page when jumping by headings.";
 const workspace = document.querySelector("#workspace");
 const workArea = document.querySelector("#work-area");
@@ -295,17 +297,51 @@ function wayPanel(way) {
   panel.append(backAction(), title);
   if (way === "website") {
     const steps = element("ol", "way-steps");
-    for (const text of ["Open chrome://extensions and turn on Developer mode.",
-      "Choose Load unpacked, then the extension folder inside Landmark.",
-      "Open any website, sign in if you need to, and click the Landmark icon.",
-      "The report opens here. The website is never changed."]) steps.append(element("li", "", text));
+    const copyable = (label, text) => {
+      const box = element("div", "way-copy");
+      const code = element("pre", "command-text");
+      code.append(element("code", "", text));
+      const copy = action("", "button button-outline copy-button", async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          liveMessage("Copied.");
+          copy.querySelector("span").textContent = "Copied";
+        } catch {
+          liveMessage("Copying isn’t allowed here. Select the text instead.");
+        }
+      });
+      copy.append(icon("copy"), element("span", "", "Copy"));
+      copy.setAttribute("aria-label", `Copy: ${label}`);
+      box.append(code, copy);
+      return box;
+    };
+    const zip = element("a", "command-link", "Download Landmark (.zip)");
+    zip.href = "https://github.com/mihirphalke1/Infer-a-Thon/archive/refs/heads/mentoring-demo.zip";
+    const repoLink = element("a", "command-link", "the repository on GitHub");
+    repoLink.href = "https://github.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo#readme";
+    repoLink.target = "_blank";
+    repoLink.rel = "noopener noreferrer";
+    repoLink.append(element("span", "visually-hidden", " (opens in a new tab)"));
+    for (const parts of [
+      [zip, " and unzip it. The code is also on ", repoLink, "."],
+      ["Start Landmark on your computer: in the unzipped folder, run this. It needs Python 3.12. Skip it if this page is already open at 127.0.0.1:4173.",
+        copyable("start Landmark", "make setup PYTHON=python3.12 && make dev")],
+      ["Open chrome://extensions and turn on Developer mode."],
+      ["Choose Load unpacked, then the extension folder inside the unzipped folder."],
+      ["Open any website, sign in if you need to, click the Landmark icon, then Check this page."],
+      ["The report opens here, in Landmark on 127.0.0.1:4173. The website is never changed."],
+    ]) {
+      const item = element("li");
+      item.append(...parts);
+      steps.append(item);
+    }
     panel.append(element("p", "extension-note", "For now, add the extension by hand. It will be on the Chrome Web Store later."), steps,
       element("p", "field-hint way-limit", "The extension only reports. It sees the page as your browser shows it, not the code behind it, so it can’t write fixes. For fixes, give Landmark the page’s HTML file."));
   } else if (way === "file") {
     panel.append(fileForm());
   } else {
     const source = "git+https://github.com/mihirphalke1/Infer-a-Thon@mentoring-demo";
-    const commandRow = (label, command) => {
+    const commandRow = (label, command, hint) => {
       const row = element("li", "command-step");
       const code = element("pre", "command-text");
       code.append(element("code", "", command));
@@ -321,25 +357,116 @@ function wayPanel(way) {
       copy.append(icon("copy"), element("span", "", "Copy"));
       copy.setAttribute("aria-label", `Copy: ${label}`);
       row.append(element("p", "command-step-label", label), code, copy);
+      if (hint) {
+        const note = element("p", "command-hint");
+        note.append(...[].concat(hint));
+        row.append(note);
+      }
       return row;
     };
+    // Claude Code or Codex: the same server, added with each tool's own command.
+    const agents = {
+      claude: { name: "Claude Code", add: `claude mcp add landmark -- uvx --from ${source} landmark-mcp`, list: "claude mcp list",
+        check: "Check it’s connected. It should say landmark: ✓ Connected." },
+      codex: { name: "Codex", add: `codex mcp add landmark -- uvx --from ${source} landmark-mcp`, list: "codex mcp list",
+        check: "Check it’s listed. Codex gives a server 10 seconds to start, so do the download step first." },
+    };
     const block = element("div", "command");
+    const chooser = element("div", "segmented agent-choice");
+    chooser.setAttribute("role", "group");
+    chooser.setAttribute("aria-label", "Your coding agent");
     const steps = element("ol", "command-steps");
-    steps.append(
-      commandRow("Download the browser Landmark checks in. Once only.", `uvx --from ${source} landmark-mcp --setup`),
-      commandRow("Add Landmark to Claude Code.", `claude mcp add landmark -- uvx --from ${source} landmark-mcp`),
-      commandRow("Check it’s connected. It should say landmark: ✓ Connected.", "claude mcp list"));
-    block.append(element("p", "command-label", "Add it to Claude Code (MCP)"), steps,
+    const label = element("p", "command-label");
+    const show = (key) => {
+      agentChoice = key;
+      const agent = agents[key];
+      label.textContent = `Add it to ${agent.name} (MCP)`;
+      for (const option of chooser.querySelectorAll("button")) option.setAttribute("aria-pressed", String(option.dataset.agent === key));
+      steps.replaceChildren(
+        commandRow("Download the browser Landmark checks in. Once per computer.", `uvx --from ${source} landmark-mcp --setup`),
+        commandRow(`Add Landmark to ${agent.name}.`, agent.add),
+        commandRow(agent.check, agent.list));
+    };
+    for (const [key, agent] of Object.entries(agents)) {
+      const option = action(agent.name, "", () => show(key));
+      option.dataset.agent = key;
+      chooser.append(option);
+    }
+    show(agentChoice);
+    block.append(label, chooser, steps,
       element("p", "command-note", "Sites that block robots can’t be checked this way. Use the extension in your own browser."));
     panel.append(block);
+
+    // The same checks from a terminal, and in CI.
+    const workflow = `name: landmark
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mihirphalke1/Infer-a-Thon@mentoring-demo
+        with:
+          paths: .
+          fail-on: blocking
+`;
     const repo = element("div", "command");
-    const link = element("a", "command-link", "Open the repository on GitHub");
-    link.href = "https://github.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo#readme";
+    const links = element("p", "command-links");
+    const zip = element("a", "command-link", "Download Landmark (.zip)");
+    zip.href = "https://github.com/mihirphalke1/Infer-a-Thon/archive/refs/heads/mentoring-demo.zip";
+    const link = element("a", "command-link", "Open the README");
+    link.href = "https://github.com/mihirphalke1/Infer-a-Thon/tree/mentoring-demo#quick-start";
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.append(element("span", "visually-hidden", " (opens in a new tab)"));
-    repo.append(element("p", "command-label", "Use it in a terminal or CI"), link,
-      element("p", "command-note", "The README has the setup, the landmark check command and the GitHub Action. In CI, only new problems fail the build."));
+    links.append(zip, link);
+    const readme = element("p", "command-note", "Unzip it, then follow the Quick start in the README.");
+
+    const github = element("ol", "command-steps");
+    const step = (text) => {
+      const item = element("li", "command-step");
+      item.append(element("p", "command-step-label", text));
+      return item;
+    };
+    const fileStep = element("li", "command-step");
+    const code = element("pre", "command-text command-yaml");
+    code.append(element("code", "", workflow));
+    const buttons = element("div", "command-buttons");
+    const copy = action("", "button button-outline copy-button", async () => {
+      try {
+        await navigator.clipboard.writeText(workflow);
+        liveMessage("Copied.");
+        copy.querySelector("span").textContent = "Copied";
+      } catch {
+        liveMessage("Copying isn’t allowed here. Select the text instead.");
+      }
+    });
+    copy.append(icon("copy"), element("span", "", "Copy"));
+    copy.setAttribute("aria-label", "Copy the workflow file");
+    const save = action("", "button button-outline copy-button", () => {
+      const file = element("a");
+      file.href = URL.createObjectURL(new Blob([workflow], { type: "text/yaml" }));
+      file.download = "landmark.yml";
+      file.click();
+      setTimeout(() => URL.revokeObjectURL(file.href), 1000);
+      liveMessage("Downloaded landmark.yml.");
+    });
+    save.append(icon("download"), element("span", "", "Download"));
+    save.setAttribute("aria-label", "Download the workflow file, landmark.yml");
+    save.id = "download-workflow";
+    buttons.append(copy, save);
+    fileStep.append(element("p", "command-step-label", "Name it .github/workflows/landmark.yml and paste this in."), code, buttons,
+      element("p", "command-hint", "Hint: it checks every HTML page in your repository."));
+    github.append(step("In your repository on github.com, choose Add file → Create new file."), fileStep,
+      step("Commit it. Every pull request now gets Landmark’s comment, with one-click fixes."));
+
+    repo.append(element("p", "command-label", "Use it in a terminal or CI"),
+      element("p", "command-sub", "On your computer"), links, readme,
+      element("p", "command-sub", "On GitHub, for every pull request"),
+      element("p", "command-note", "Nothing to download. Add one file to your repository:"), github);
     panel.append(repo);
   }
   return panel;

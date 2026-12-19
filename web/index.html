@@ -274,31 +274,19 @@
               <li><span class="compare-step">When unsure</span><span class="compare-old">Ship it anyway</span><span class="compare-new">It stops and asks a person</span></li>
             </ul>
           </section>
-          <section class="more-block" aria-labelledby="terminal-title">
-            <h2 id="terminal-title" class="section-title">Three ways to run it, same checks</h2>
-            <ul class="ways">
-              <li><svg class="way-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Terminal, CI or Claude Code</h3><p><code>landmark check</code> on a file, folder or address. The GitHub Action runs it on every pull request.</p></li>
-              <li><svg class="way-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M4.2 16.5l4.8-2.8M19.8 16.5L15 13.7"/></svg><h3>Landmark Lens, in Chrome</h3><p>Checks the tab you’re on, logged in. Works on sites that block robots.</p></li>
-              <li><svg class="way-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><h3>An HTML file, here</h3><p>Upload it on <a href="#demo">Try it live</a>. Landmark fixes it and proves the fix.</p></li>
+          <section class="more-block" aria-labelledby="safety-title">
+            <h2 id="safety-title" class="section-title">Safety</h2>
+            <p class="section-lead">Landmark is built so that a wrong guess never reaches your page.</p>
+            <ul class="different-list safety-list">
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg><h3>No code from a model</h3><p>The fixes it writes come from fixed rules, not from AI. A model only drafts words, such as a picture description, and a person confirms them.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><h3>Only proven fixes</h3><p>Every fix is tried in a fresh browser first. If a check fails or something new breaks, nothing is saved.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 12h6"/></svg><h3>It stops instead of guessing</h3><p>When it can’t know the answer, such as what a button does, it asks a person. If SIE is down or unsure, it says so and changes nothing.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><h3>A person approves every change</h3><p>Your approval covers the exact lines shown, nothing else. Coding assistants can’t approve their own fixes by default.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><h3>Small, separate model calls</h3><p>Each SIE call is separate and remembers nothing. Models score small pieces one at a time, such as one picture and its description. The one exception: Hear the whole page sends the page’s spoken words to the voice model.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Live sites are only read</h3><p>Checking a website never changes it. Forms are sent empty and never submitted, and every request that isn’t a read is blocked.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><h3>Hidden instructions and personal details</h3><p>Page text is screened for instructions aimed at AI agents before an agent sees it. Personal details are removed from saved reports.</p></li>
+              <li><svg class="safety-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg><h3>Runs where your code is</h3><p>Checks run on your computer or in your own CI. Without an SIE key, nothing leaves them. With one, only those small pieces go to SIE.</p></li>
             </ul>
-            <p class="section-lead terminal-lead">Real output on our test shop, without SIE.</p>
-            <div class="terminal" data-terminal>
-              <div class="terminal-bar"><span class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="terminal-name">landmark</span><button type="button" class="terminal-replay">Play it again</button></div>
-              <pre class="terminal-screen" tabindex="0" role="region" aria-label="Terminal output"><code><span class="t-line t-command">$ landmark check web/samples/sports-shop.html</span>
-<span class="t-line">  checked web/samples/sports-shop.html: 14 problems</span>
-<span class="t-line"> </span>
-<span class="t-line t-head">Landmark 2.0.0 checked 1 page and found 14 problems.</span>
-<span class="t-line">     6  A button has no name</span>
-<span class="t-line">     5  Some text is hard to read</span>
-<span class="t-line">     1  A form field has only a placeholder</span>
-<span class="t-line">     1  You can’t see where the keyboard is</span>
-<span class="t-line">     1  A target is too small to tap</span>
-<span class="t-line"> </span>
-<span class="t-line t-head">Fix first on web/samples/sports-shop.html:</span>
-<span class="t-line">  [Checkout] A button has no name: &lt;button class="checkout-btn pay-now" type="submit"&gt;</span>
-<span class="t-line">  [Checkout] A form field has only a placeholder: &lt;input type="text" name="card-number" placeholder="Card number"&gt;</span>
-<span class="t-line">  [Search] A button has no name: &lt;button class="search-toggle" style="width:30px;height:30px"&gt;</span></code></pre>
-            </div>
           </section>
 
           <section class="more-block" aria-labelledby="rules-title">
@@ -513,8 +501,8 @@ cd Infer-a-Thon &amp;&amp; make setup
           <section class="roadmap" aria-labelledby="next-title">
             <h2 id="next-title" class="impact-heading">Coming next</h2>
             <ul class="next-list">
-              <li>Run the GitHub Action and App on real repositories. Tested locally so far.</li>
-              <li>Launch the hosted service on Google Cloud Run. It’s ready to deploy.</li>
+              <li>The GitHub App: check every preview deployment and put the result on the pull request, with no workflow file to add.</li>
+              <li>Fixes in React files, not just HTML. The first step, tracing each element on screen to its line of code, is tested locally.</li>
             </ul>
           </section>
           <section class="more-block" aria-labelledby="helps-title">
