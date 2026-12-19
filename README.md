@@ -355,7 +355,7 @@ Runs are saved in `.landmark/` here, or `~/.landmark` when installed. Set `LANDM
 
 ## Team
 
-**Team Sunshine**,
+**Team Sunshine**
 
 - **Mihir Phalke**, [@mihirphalke1](https://github.com/mihirphalke1)
 - **Aakanksha Singh**, [@aakanksha-singh-hub](https://github.com/aakanksha-singh-hub)
