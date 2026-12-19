@@ -2297,10 +2297,6 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .file-form .file-pick { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
 .file-form .file-pick .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .file-form .file-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
-.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sample-chip { padding: 8px 14px; border: 1px solid var(--line-dark); border-radius: 999px; color: var(--ink); background: var(--surface); font: inherit; font-size: 0.9rem; cursor: pointer; }
-.sample-chip:hover { background: var(--surface-2); }
-.sample-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .file-status { color: var(--muted); }
 .paste-html > summary { width: fit-content; color: var(--accent-ink); cursor: pointer; }
 .paste-html > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }

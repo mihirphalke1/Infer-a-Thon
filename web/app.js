@@ -490,26 +490,6 @@ function fileForm() {
     render();
     document.querySelector("#check-page")?.focus();
   });
-  const loadSample = (filename, pageTitle) => async () => {
-    try {
-      const response = await fetch(`/samples/${filename}`, { cache: "no-store" });
-      if (!response.ok) throw new Error(String(response.status));
-      state.checkDraft = { title: pageTitle, html: await response.text(), filename };
-      render();
-      liveMessage(`Loaded ${pageTitle}. Press Check my page.`);
-      document.querySelector("#check-page")?.focus();
-    } catch {
-      liveMessage("The sample page could not be loaded.");
-    }
-  };
-  const samples = element("div", "samples");
-  samples.append(element("span", "muted", "Or try a sample:"));
-  for (const [filename, pageTitle, id] of [["sports-shop.html", "Sports shop", "load-shop"],
-    ["newsletter.html", "Newsletter signup", "load-sample"], ["aakanksha-portfolio.html", "Aakanksha’s portfolio", "load-portfolio"]]) {
-    const button = action(pageTitle, "sample-chip", loadSample(filename, pageTitle));
-    button.id = id;
-    samples.append(button);
-  }
   const ready = state.checkDraft.html.trim();
   const status = element("p", "file-status", ready
     ? `Ready: ${state.checkDraft.filename} (${Math.max(1, Math.round(state.checkDraft.html.length / 1024))} KB)`
@@ -535,7 +515,7 @@ function fileForm() {
   html.addEventListener("input", () => { state.checkDraft = { ...state.checkDraft, html: html.value, filename: "page.html" }; });
   paste.append(element("summary", "", "Paste HTML instead"), htmlLabel, html);
   const pick = element("div", "check-actions");
-  pick.append(fileLabel, file, samples);
+  pick.append(fileLabel, file);
   const go = element("div", "check-actions");
   go.append(status, submit);
   form.append(pick, paste, go, element("p", "field-hint", "Up to 5 MB. A page with scripts gets a report instead of fixes."));
