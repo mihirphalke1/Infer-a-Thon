@@ -1,3 +1,4 @@
+from pathlib import Path
 """Fix-first order, root causes, hearing a page, CI output, the conformance draft and the overlay detector.
 None of these tests calls SIE or opens a browser."""
 
@@ -93,6 +94,19 @@ class CiTests(unittest.TestCase):
         self.assertEqual(len(comments), 1)
         self.assertIn("```suggestion\nfixed\n```", comments[0]["body"])
         self.assertEqual(left, [far])
+
+    def test_a_folder_with_no_pages_fails_instead_of_passing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "node_modules").mkdir()
+            (Path(folder) / "node_modules" / "skipped.html").write_text("<p>Not ours</p>")
+            with self.assertRaises(SystemExit) as stopped:
+                cli.main(["check", folder])
+            self.assertIn("No HTML files found", str(stopped.exception.code))
+            self.assertIn("http://localhost:4173 --local", str(stopped.exception.code))
+            with self.assertRaises(SystemExit) as stopped:
+                cli.main(["check", str(Path(folder) / "missing")])
+            self.assertIn("doesn’t exist", str(stopped.exception.code))
 
     def test_problems_that_need_a_person_get_a_comment_on_their_line(self):
         unnamed = {**finding("button", "b", '<button class="pay" type="submit">'), "person": "Only a person knows what the button does.",

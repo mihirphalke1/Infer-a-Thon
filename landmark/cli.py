@@ -117,6 +117,16 @@ def check(arguments, out=sys.stdout):
     workdir = tempfile.mkdtemp(prefix="landmark-check-")
     workflow = _workflow(workdir)
     pages = []
+    for target in arguments.targets:
+        # A wrong folder must not pass as "0 problems": in CI that is a green tick for nothing checked.
+        if re.match(r"https?://", target):
+            continue
+        if not Path(target).exists():
+            sys.exit(f"{target} doesn’t exist. Point Landmark at a folder of HTML pages or an .html file.")
+        if Path(target).is_dir() and not any(True for _ in _html_files([target])):
+            sys.exit(f"No HTML files found in {target}. Point Landmark at the folder with your pages. "
+                     "For a React or Vue app, check the running site instead, such as "
+                     "landmark check http://localhost:4173 --local after npm run preview.")
     files = list(_html_files([target for target in arguments.targets if not re.match(r"https?://", target)]))
     for path in files:
         html = path.read_text(encoding="utf-8", errors="replace")
