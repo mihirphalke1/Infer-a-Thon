@@ -2346,3 +2346,4 @@ body { font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1; font-optical-sizing:
 .counts-small .metric-table { font-size: 0.85rem; }
 .counts-small .metric-table td { padding: 8px 10px; font-size: 1.1rem; }
 .counts-small .metric-table td span { font-size: 0.72rem; }
+.score-example { display: block; margin-top: 4px; color: var(--ink); font-family: var(--mono); font-size: 0.85rem; }

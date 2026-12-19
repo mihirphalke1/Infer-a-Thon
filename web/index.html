@@ -369,9 +369,9 @@
             </details>
             <h3 class="sub-title">The scores</h3>
             <dl class="score-terms">
-              <div><dt>Precision</dt><dd>When Landmark flags or fixes something, how often it’s right.</dd></div>
-              <div><dt>Recall</dt><dd>Of everything it should catch or fix, how much it does.</dd></div>
-              <div><dt>F1</dt><dd>One number that balances the two. 100% is perfect on both.</dd></div>
+              <div><dt>Precision</dt><dd>Real problems found ÷ everything it flagged. High precision means few false alarms. <span class="score-example">Test 1: 41 ÷ 41 = 100%</span></dd></div>
+              <div><dt>Recall</dt><dd>Real problems caught ÷ all the real problems. <span class="score-example">Test 1: 41 ÷ 44 = 93%</span></dd></div>
+              <div><dt>F1</dt><dd>One score combining the two. It’s high only when both are high. <span class="score-example">Test 1: 96%</span></dd></div>
             </dl>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Precision, recall and F1 for each test">
               <table class="metric-table score-table">
