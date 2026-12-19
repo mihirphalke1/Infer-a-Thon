@@ -74,7 +74,7 @@ class StandardScoresTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parent.parent
         page = (root / "web" / "index.html").read_text()
-        section = page[page.index('id="scores-title"'):page.index('id="fixing-title"')]
+        section = page[page.index('id="scores-title"'):page.index('id="sie-proof-title"')]
         saved = lambda name: json.loads((root / "evaluation" / name).read_text())
         percent = lambda value: f"{round(value * 100)}%"
 
@@ -119,16 +119,14 @@ class StandardScoresTests(unittest.TestCase):
         # The picture check, now shown with what SIE adds.
         pictures = saved("swap.json")["pictures"]
         caught, swapped = pictures["caught"] + pictures["foreignCaught"], pictures["swapped"] + pictures["foreign"]
-        sie = page[page.index('id="sie-proof-title"'):]
-        self.assertIn(f"We moved {swapped} real descriptions onto the wrong picture. SIE caught {caught}.", sie)
-        self.assertIn(f"It also flagged {pictures['original']} pictures", sie)
-        different = page[page.index('id="different-title"'):page.index('id="sie-proof-title"')]
+        different = page[page.index('id="different-title"'):page.index('id="rerun-title"')]
+        self.assertIn(f"It caught {caught} of {swapped} descriptions that belonged to another picture.", different)
         self.assertIn(f"{fixing['right']} labels fixed and {fixing['wrong']} wrong", different)
         self.assertIn(f"caught {caught} of {swapped} descriptions", different)
         self.assertIn(f"{holding['heldBack']} of {holding['total']} such forms", different)
         self.assertNotIn("axe", page[page.index('id="proof-title"'):page.index('data-tab="impact"')])
         for url in saved("swap.json")["pages"]["first"] + saved("swap.json")["pages"]["second"]:
-            self.assertIn(f'href="{url}"', sie)
+            self.assertIn(f'href="{url}"', different)
         ranks = saved("history-results-serverless.json")["results"]
         self.assertIn(f"<strong>{percent(ranks['bm25']['recall@1'])}</strong> <span>Keyword search", page)
         self.assertIn(f"<strong>{percent(ranks['sieDense+Qwen/Qwen3-Reranker-0.6B']['recall@1'])}</strong> <span>Landmark with Superlinked SIE", page)

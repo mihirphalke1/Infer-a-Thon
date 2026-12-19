@@ -13,7 +13,7 @@
 
 ## Final evidence
 
-- [Three upstream histories](../../cases/NOTICE.md) and [four actual live-case receipts](../../submission/evidence/live-runs.json)
-- [Local input with agreeing and conflicting reports](../../submission/evidence/import-and-hold.json)
+- [Three upstream histories](../../cases/NOTICE.md) and [four actual live-case receipts](../../evaluation/evidence/live-runs.json)
+- [Local input with agreeing and conflicting reports](../../evaluation/evidence/import-and-hold.json)
 - [Live-vs-lexical benchmark](../../evaluation/results.json), [raw SIE captures](../../evidence/sie/reranks.json) and [release QA](QA.md)
-- [Timed demo](../../submission/demo.mp4), [five-slide PDF](../../submission/landmark-pitch.pdf) and [local submission checklist](../../submission/checklist.md)
+- Timed demo, five-slide PDF and local submission checklist
