@@ -76,7 +76,7 @@ def check(axe_path, scheme="light"):
             page.locator("body").press("ArrowRight")
             expect(page.locator(f'.tab-panel[data-tab="{tab}"] h1')).to_be_visible()
             if tab == "proof":
-                expect(page.locator(".metric-grid").first).to_be_visible()
+                expect(page.locator(".score-terms").first).to_be_visible()
             if tab != "demo":
                 audit(f"pitch {tab}")
             if tab == "how":
@@ -143,7 +143,7 @@ def check(axe_path, scheme="light"):
 
         # An HTML file: check a sample, approve the fix, and see it proved.
         page.locator("#way-file").click()
-        page.locator("#load-sample").click()
+        page.locator("#check-file").set_input_files(str(Path(__file__).resolve().parents[1] / "web" / "samples" / "newsletter.html"))
         expect(page.locator(".file-status")).to_contain_text("newsletter.html")
         audit("page check form")
         page.locator("#check-page").focus()
@@ -194,7 +194,7 @@ def check(axe_path, scheme="light"):
         # The same page again, this time accepting Landmark's suggestions before approving.
         page.locator(".back-action").click()
         page.locator("#way-file").click()
-        page.locator("#load-sample").click()
+        page.locator("#check-file").set_input_files(str(Path(__file__).resolve().parents[1] / "web" / "samples" / "newsletter.html"))
         expect(page.locator("#check-html")).not_to_have_value("")
         page.locator("#check-page").click()
         expect(page.locator("#apply-suggestions")).to_be_disabled(timeout=30000)
@@ -213,7 +213,7 @@ def check(axe_path, scheme="light"):
         expect(page.locator(".result-badge")).to_have_text("Verified", timeout=60000)
         audit("suggestions verified")
         page.goto(f"{origin}/#metrics")  # the old address still opens Evaluation
-        expect(page.locator(".metric-grid").first).to_be_visible()
+        expect(page.locator(".score-terms").first).to_be_visible()
         fits("metrics")
         browser.close()
     return {"browser": "Chromium via Playwright", "flow":"pitch tabs, Seen/Heard toggle, route explorer and term notes, the three ways in, the extension steps, the Claude Code command and repository link, whole-page check of the sample page with keyboard approval and verification, JSON/HTML download, See it, reload, past checks, accepted suggestions with one certain fix left out, saved metrics",
