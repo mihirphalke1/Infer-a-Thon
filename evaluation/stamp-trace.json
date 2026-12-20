@@ -1,0 +1,141 @@
+{
+ "app": "shadcn-admin (MIT, github.com/satnaing/shadcn-admin)",
+ "checkedOn": "2026-12-19",
+ "how": "Each page loaded once in Chromium at 1280 by 900, from the production build with the stamp plugin. Only elements shown on screen are counted. Nothing is clicked, so menus and dialogs that open on a click are not counted.",
+ "total": {
+  "elements": 2788,
+  "exactLine": 1673,
+  "anyLine": 2677,
+  "exactLineShare": 0.6,
+  "anyLineShare": 0.96
+ },
+ "pages": [
+  {
+   "page": "/",
+   "elements": 205,
+   "exactLine": 129,
+   "anyLine": 198
+  },
+  {
+   "page": "/apps",
+   "elements": 239,
+   "exactLine": 166,
+   "anyLine": 235
+  },
+  {
+   "page": "/chats",
+   "elements": 207,
+   "exactLine": 119,
+   "anyLine": 203
+  },
+  {
+   "page": "/help-center",
+   "elements": 89,
+   "exactLine": 50,
+   "anyLine": 85
+  },
+  {
+   "page": "/settings",
+   "elements": 189,
+   "exactLine": 100,
+   "anyLine": 183
+  },
+  {
+   "page": "/settings/account",
+   "elements": 177,
+   "exactLine": 92,
+   "anyLine": 172
+  },
+  {
+   "page": "/settings/appearance",
+   "elements": 204,
+   "exactLine": 116,
+   "anyLine": 197
+  },
+  {
+   "page": "/settings/display",
+   "elements": 194,
+   "exactLine": 93,
+   "anyLine": 183
+  },
+  {
+   "page": "/settings/notifications",
+   "elements": 215,
+   "exactLine": 106,
+   "anyLine": 202
+  },
+  {
+   "page": "/tasks",
+   "elements": 401,
+   "exactLine": 258,
+   "anyLine": 397
+  },
+  {
+   "page": "/users",
+   "elements": 413,
+   "exactLine": 282,
+   "anyLine": 409
+  },
+  {
+   "page": "/sign-in",
+   "elements": 43,
+   "exactLine": 29,
+   "anyLine": 39
+  },
+  {
+   "page": "/sign-in-2",
+   "elements": 44,
+   "exactLine": 30,
+   "anyLine": 40
+  },
+  {
+   "page": "/sign-up",
+   "elements": 49,
+   "exactLine": 33,
+   "anyLine": 45
+  },
+  {
+   "page": "/forgot-password",
+   "elements": 23,
+   "exactLine": 15,
+   "anyLine": 19
+  },
+  {
+   "page": "/otp",
+   "elements": 37,
+   "exactLine": 25,
+   "anyLine": 31
+  },
+  {
+   "page": "/401",
+   "elements": 12,
+   "exactLine": 6,
+   "anyLine": 8
+  },
+  {
+   "page": "/403",
+   "elements": 12,
+   "exactLine": 6,
+   "anyLine": 8
+  },
+  {
+   "page": "/404",
+   "elements": 12,
+   "exactLine": 6,
+   "anyLine": 8
+  },
+  {
+   "page": "/500",
+   "elements": 12,
+   "exactLine": 6,
+   "anyLine": 8
+  },
+  {
+   "page": "/503",
+   "elements": 11,
+   "exactLine": 6,
+   "anyLine": 7
+  }
+ ],
+ "commit": "de00d9aecf83d50a2aba9770fdf25c4811b39281"
+}

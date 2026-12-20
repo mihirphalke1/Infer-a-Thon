@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
 import unittest
+import unittest.mock
 from unittest.mock import Mock
 
 from landmark.browser import BrowserUnavailable, inspect
@@ -91,6 +92,93 @@ class WorkflowTests(unittest.TestCase):
         run = self.workflow(inspector=inspector).analyze("checkout")
         self.assertEqual(run["status"], "failed")
         self.assertIsNone(run["digest"])
+
+    def test_see_it_shows_the_checked_page_and_after_approval_the_fixed_one(self):
+        workflow = self.workflow()
+        proposal = workflow.analyze("checkout")
+        self.assertEqual(workflow.view(proposal["id"]), self.cases["checkout"]["html"])
+        with self.assertRaises(WorkflowError) as refused:
+            workflow.view(proposal["id"], after=True)
+        self.assertEqual(refused.exception.status, 409)
+        workflow.approve(proposal["id"], proposal["digest"])
+        self.assertIn("<h1", workflow.view(proposal["id"], after=True))
+        with self.assertRaises(WorkflowError):
+            workflow.view("not-a-run")
+
+    def test_reading_the_words_never_asks_for_speech(self):
+        workflow = self.workflow()
+        run = workflow.analyze("checkout")
+        workflow._entry = lambda run_id: ({**run, "screenReader": {"before": '- heading "Checkout form" [level=2]'}}, None)
+        with unittest.mock.patch("landmark.speech.speak") as speak:
+            text, audio = workflow.listen(run["id"], "before", speak=False)
+        speak.assert_not_called()
+        self.assertIn("Checkout form", text)
+        self.assertIsNone(audio)
+
+    def test_speech_that_failed_is_tried_again_and_speech_that_worked_is_kept(self):
+        workflow = self.workflow()
+        run = workflow.analyze("checkout")
+        workflow._entry = lambda run_id: ({**run, "screenReader": {"before": '- heading "Checkout form" [level=2]'}}, None)
+        with unittest.mock.patch("landmark.speech.speak", side_effect=[RuntimeError("too big"), b"RIFF"]) as speak:
+            self.assertIsNone(workflow.listen(run["id"], "before")[1])
+            self.assertEqual(workflow.listen(run["id"], "before")[1], b"RIFF")
+            self.assertEqual(workflow.listen(run["id"], "before")[1], b"RIFF")
+        self.assertEqual(speak.call_count, 2)
+
+    def test_a_capture_reads_stylesheets_the_bookmark_could_not_and_names_the_rest(self):
+        workflow = self.workflow(inspector=Mock(return_value={"audit": {}, **heading_browser_state(repaired=True)}))
+        workflow._observe = lambda run, source, observed: observed
+        workflow.second_opinion = lambda *args, **kwargs: None
+        page = ('<!doctype html><html lang="en"><head><title>Shop</title>'
+                '<link rel="stylesheet" href="/own.css"><link rel="stylesheet" href="https://cdn.example.com/nav.css">'
+                '<link rel="stylesheet" href="https://cdn.example.com/gone.css"></head><body><h1>Shop</h1></body></html>')
+        asked = []
+
+        def fetch(addresses):
+            asked.extend(addresses)
+            return {"https://cdn.example.com/nav.css": ".nav { color: white }"}
+
+        with unittest.mock.patch("landmark.stylesheets.fetch", fetch):
+            case, run = workflow.check_capture({"url": "https://shop.example.com/", "html": page,
+                                                "styles": {"https://shop.example.com/own.css": "h1 { color: navy }"}})
+        self.assertEqual(asked, ["https://cdn.example.com/nav.css", "https://cdn.example.com/gone.css"])
+        self.assertIn("h1 { color: navy }", case["html"])
+        self.assertIn(".nav { color: white }", case["html"])
+        self.assertIn('<link rel="stylesheet" href="https://cdn.example.com/gone.css">', case["html"])
+        self.assertEqual(run["stylesMissing"], 1)
+        self.assertTrue(any("read 1 from its public address" in event["detail"] for event in run["events"]))
+
+    def test_the_bookmarks_own_note_is_not_part_of_the_page(self):
+        workflow = self.workflow(inspector=Mock(return_value={"audit": {}, **heading_browser_state(repaired=True)}))
+        workflow._observe = lambda run, source, observed: observed
+        workflow.second_opinion = lambda *args, **kwargs: None
+        page = ('<!doctype html><html lang="en"><head><title>Shop</title></head><body><h1>Shop</h1>'
+                '<div id="landmark-capture-note" role="status" style="position:fixed">Landmark is reading this page…</div>'
+                '</body></html>')
+        case, _ = workflow.check_capture({"url": "https://shop.example.com/", "html": page})
+        self.assertNotIn("landmark-capture-note", case["html"])
+        self.assertIn("<h1>Shop</h1>", case["html"])
+
+    def test_marks_from_the_persons_own_extensions_are_not_part_of_the_page(self):
+        workflow = self.workflow(inspector=Mock(return_value={"audit": {}, **heading_browser_state(repaired=True)}))
+        workflow._observe = lambda run, source, observed: observed
+        workflow.second_opinion = lambda *args, **kwargs: None
+        page = ('<!doctype html><html lang="en"><head><title>Shop</title></head><body data-gr-ext-installed="">'
+                '<h1>Shop</h1><input name="email" placeholder="Email" data-dashlane-rid="b8406d01"'
+                ' data-dashlane-classification="email"><grammarly-desktop-integration></grammarly-desktop-integration>'
+                '</body></html>')
+        case, _ = workflow.check_capture({"url": "https://shop.example.com/", "html": page})
+        for mark in ("dashlane", "data-gr-", "grammarly"):
+            self.assertNotIn(mark, case["html"])
+        self.assertIn('placeholder="Email"', case["html"])
+
+    def test_a_capture_needs_an_address_and_html(self):
+        workflow = self.workflow()
+        for payload in (None, {"url": "https://example.com/"}, {"url": "file:///etc/passwd", "html": "<p>x</p>"},
+                        {"url": "javascript:alert(1)", "html": "<p>x</p>"}):
+            with self.assertRaises(WorkflowError) as refused:
+                workflow.check_capture(payload)
+            self.assertEqual(refused.exception.status, 400)
 
     def test_parallel_approvals_publish_one_proof(self):
         ready = Barrier(2, timeout=5)

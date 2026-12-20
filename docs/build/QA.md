@@ -15,7 +15,7 @@ Verified locally on Apple Silicon, Python 3.12 and Playwright 1.58.0. All exampl
 | Accessibility | axe-core 4.10.3 found zero WCAG 2/2.1 A/AA rule violations in six states. No page errors. Widths of 320, 390, 768 and 1280 CSS pixels had no page overflow. Desktop, phone and proof screenshots were visually inspected |
 | Pitch | Independently rendered every page of the local five-slide PDF and checked its numbers against run evidence |
 
-[Live receipts](../../submission/evidence/live-runs.json) · [Fresh input and conflicting report](../../submission/evidence/import-and-hold.json) · [Retrieval results](../../evaluation/results.json) · [UI audit](../../submission/evidence/interface-qa.json)
+[Live receipts](../../evaluation/evidence/live-runs.json) · [Fresh input and conflicting report](../../evaluation/evidence/import-and-hold.json) · [Retrieval results](../../evaluation/results.json) · [UI audit](../../evaluation/evidence/interface-qa.json)
 
 ## Independent review and fixes
 
@@ -27,7 +27,7 @@ The judge review used provisional weights and scored the pre-release build 80/10
 
 ## Recorded demonstration
 
-The 111.28-second MP4 contains a real local browser session and synthesized English narration. FFmpeg decoded the video and audio, and extracted the timed English caption stream. Sampled frames show the workbench, proposed diff, verification results and history. The media file is 4,314,572 bytes. [Watch the demo](../../submission/demo.mp4)
+The 111.28-second MP4 contains a real local browser session and synthesized English narration. FFmpeg decoded the video and audio, and extracted the timed English caption stream. Sampled frames show the workbench, proposed diff, verification results and history. The media file is 4,314,572 bytes. Watch the demo
 
 ## December 7 live SIE integration check
 
@@ -38,4 +38,4 @@ Sent two previously unrecorded reports about the same pagination excerpt through
 | Focused page link lacks the current-page announcement | Pagination | Proposed the edit, waited for approval, then passed three fresh Chromium checks. The downloaded HTML matched the receipt hash. |
 | Level-one heading navigation skips the form title | Heading | The browser reproduced a pagination defect. Landmark withheld the patch. |
 
-A separate disposable workbench pointed at an unreachable live endpoint also held a bundled case. No ranking or diff was produced. At 0:38, the local demo recording visibly shows the live model name, scores and proposed repair. [Deadline check receipts](../../submission/evidence/sie-integration-check.json) · [Demo](../../submission/demo.mp4)
+A separate disposable workbench pointed at an unreachable live endpoint also held a bundled case. No ranking or diff was produced. At 0:38, the local demo recording visibly shows the live model name, scores and proposed repair. [Deadline check receipts](../../evaluation/evidence/sie-integration-check.json) · Demo

@@ -36,8 +36,15 @@ class Element:
 
 
 class Markup(HTMLParser):
-    def __init__(self, source):
+    """Exact element positions. Strict by default: any unclosed or stray tag marks the markup invalid.
+
+    With lenient=True, an end tag closes any elements left open inside it, the way browsers treat
+    implied end tags, so element positions and nesting stay usable on real-world pages.
+    """
+
+    def __init__(self, source, lenient=False):
         super().__init__(convert_charrefs=True)
+        self.lenient = lenient
         self.lines = [0, *(match.end() for match in re.finditer("\n", source))]
         self.elements = []
         self.stack = []
@@ -74,7 +81,10 @@ class Markup(HTMLParser):
     def handle_endtag(self, tag):
         if not self.stack or self.stack[-1].tag != tag:
             self.valid = False
-            return
+            if not (self.lenient and any(element.tag == tag for element in self.stack)):
+                return
+            while self.stack[-1].tag != tag:
+                self.stack.pop()
         self.stack.pop().closing = self.source_position()
 
 
@@ -114,8 +124,10 @@ def _heading(source, elements):
     if len(headings) != 1 or not any(element.tag == "form" for element in content):
         return None
     title = headings[0]
+    # Every form must follow the title, so the title introduces the page's forms
+    # (a checkout often has a small promo-code form beside the main one).
     forms = [node for node in content if node.tag == "form"]
-    if len(forms) != 1 or forms[0].start <= title.start:
+    if not forms or any(form.start <= title.start for form in forms):
         return None
     # A title may be wrapped in a neutral layout container or an introductory header.
     # Prior substantive content or a nested landmark makes its relationship ambiguous.

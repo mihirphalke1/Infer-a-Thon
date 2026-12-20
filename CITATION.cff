@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use Landmark or its benchmark, please cite it.
+title: Landmark
+abstract: Finds accessibility problems in web pages, fixes the certain ones, and proves each fix in a fresh browser.
+type: software
+authors:
+  - family-names: Phalke
+    given-names: Mihir
+  - family-names: Singh
+    given-names: Aakanksha
+version: 2.0.0
+license: MIT
+repository-code: https://github.com/mihirphalke1/Infer-a-Thon

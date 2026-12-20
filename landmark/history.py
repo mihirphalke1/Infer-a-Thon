@@ -19,9 +19,8 @@ import math
 from pathlib import Path
 
 from . import sie
+from .paths import ROOT
 
-
-ROOT = Path(__file__).resolve().parents[1]
 CORPUS_PATH = ROOT / "evidence" / "history" / "bootstrap-a11y.json"
 INDEX_PATH = ROOT / "evidence" / "history" / "index.json"
 RECORDING_PATH = ROOT / "evidence" / "history" / "recorded.json"

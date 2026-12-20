@@ -1,0 +1,22 @@
+{
+  "what": "Every untouched picture the truth check flagged at margin 0.08 on the 24 sites, looked at by a person (Landmark's team, 14 Dec 2026). Pictures were checked against what they show.",
+  "margin": 0.08,
+  "flagged": 14,
+  "verdicts": {"wrong on the site": 10, "vague but not wrong": 2, "false alarm": 2},
+  "items": [
+    {"site": "boat-lifestyle.com", "alt": "Mobile 3 8302b174 443d 40eb …", "verdict": "wrong on the site", "why": "a file name, not a description"},
+    {"site": "boat-lifestyle.com", "alt": "For Work", "verdict": "vague but not wrong", "why": "a category name over a photo of a man wearing earbuds"},
+    {"site": "decathlon.in", "alt": "Christmas_MB_AA_9_AMI_AMI", "verdict": "wrong on the site", "why": "an internal banner code over a sale banner"},
+    {"site": "decathlon.in", "alt": "Servicing Homepage Mini Banner App - Cycles", "verdict": "wrong on the site", "why": "the picture is waterproof shoes"},
+    {"site": "decathlon.in", "alt": "Servicing Homepage Mini Banner App - Racket", "verdict": "wrong on the site", "why": "the picture is running tights"},
+    {"site": "decathlon.in", "alt": "Servicing Homepage Mini Banner App - Assisted Shopping", "verdict": "wrong on the site", "why": "the picture is a down jacket"},
+    {"site": "harvard.edu", "alt": "A satellite dish in front of the night sky", "verdict": "wrong on the site", "why": "the picture is the moon over the Washington monuments"},
+    {"site": "ikea.com/in", "alt": "[unpopulated]", "verdict": "wrong on the site", "why": "a template placeholder"},
+    {"site": "ikea.com/in", "alt": "White metal LENNART storage unit with 3 drawers on wheels.", "verdict": "wrong on the site", "why": "the picture is a black shoe rack"},
+    {"site": "ikea.com/in", "alt": "A for cookies/pale yellow pale blue BETTHAJ tin with lid", "verdict": "false alarm", "why": "a tin is in the picture, among candles and ornaments"},
+    {"site": "ikea.com/in", "alt": "[unpopulated]", "verdict": "wrong on the site", "why": "a template placeholder"},
+    {"site": "lenskart.com", "alt": "Meller Project 03 Nature", "verdict": "vague but not wrong", "why": "a collection name over a model wearing sunglasses"},
+    {"site": "who.int", "alt": "A health worker prepares vaccination materials", "verdict": "false alarm", "why": "the picture is a health worker vaccinating a child, close enough"},
+    {"site": "wildcraft.com", "alt": "MTE5", "verdict": "wrong on the site", "why": "an encoded id, not a description"}
+  ]
+}

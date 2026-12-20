@@ -1,0 +1,30 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 3 * * *"  # every day at 9:00 in India, so a browser or system change is noticed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Ubuntu blocks the feature Chromium's sandbox needs. Allow it, rather than turning the sandbox off.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests
+        env:
+          LANDMARK_TEST_CHROMIUM: "1"
+      - run: python -m scripts.check_ui
+      - run: python -m landmark.benchmark --check
+      - run: pip install build && python -m build --wheel && pip install dist/*.whl && cd / && landmark-mcp --help

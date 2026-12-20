@@ -1,0 +1,1112 @@
+{
+ "source": "https://act-rules.github.io/testcases.json",
+ "cases": [
+  {
+   "id": "95935dc40a7a",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/95935dc40a7a9d307aa385102365364fc866845f.html",
+   "html": "<!DOCTYPE html> <button>My button</button>"
+  },
+  {
+   "id": "770a924ca441",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/770a924ca441324dd186a5a58d705af40393504a.html",
+   "html": "<!DOCTYPE html> <input type=\"submit\" value=\"Submit\" />"
+  },
+  {
+   "id": "a332f002fb7a",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/a332f002fb7a207cc9739fe4fb9538adfc0d6ede.html",
+   "html": "<!DOCTYPE html> <button aria-label=\"My button\"></button>"
+  },
+  {
+   "id": "0e280108dbf0",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/0e280108dbf0bd9a9f7790c0b1ad55d67de653ff.html",
+   "html": "<!DOCTYPE html> <span role=\"button\" aria-label=\"My button\"></span>"
+  },
+  {
+   "id": "55660f4bda3d",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/55660f4bda3d09bcb71301ab8c592d5108a3a03e.html",
+   "html": "<!DOCTYPE html> <button disabled>Delete</button>"
+  },
+  {
+   "id": "3b85f76d3bb6",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 6",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/3b85f76d3bb6a9266944e3d90c8ffe0fda73df02.html",
+   "html": "<!DOCTYPE html> <html>\n\t<style>\n\t\t.notInPage {\n\t\t\tposition: absolute;\n\t\t\tleft: -9999px;\n\t\t\ttop: -9999px;\n\t\t}\n\t</style>\n\t<body>\n\t\t<button class=\"notInPage\">Save</button>\n\t</body>\n</html>"
+  },
+  {
+   "id": "e324dcb57f82",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Passed Example 7",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/e324dcb57f827bee2cba21d3569f7c26ce95c092.html",
+   "html": "<!DOCTYPE html> <input type=\"reset\" />"
+  },
+  {
+   "id": "b88ccd4e62da",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/b88ccd4e62da6d3999cadbb5ee82cbc45d74aea9.html",
+   "html": "<!DOCTYPE html> <button></button>"
+  },
+  {
+   "id": "2cdab52387d5",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/2cdab52387d512235f9436b643790d557af98994.html",
+   "html": "<!DOCTYPE html> <button type=\"button\" value=\"read more\"></button>"
+  },
+  {
+   "id": "99ac6ead86e4",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/99ac6ead86e4807f2e84d715619295a7b4600187.html",
+   "html": "<!DOCTYPE html> <span role=\"button\"></span>"
+  },
+  {
+   "id": "769ced9081ad",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/769ced9081ad29edae23727078f6fde475906222.html",
+   "html": "<!DOCTYPE html> <html>\n\t<style>\n\t\t.notInPage {\n\t\t\tposition: absolute;\n\t\t\tleft: -9999px;\n\t\t\ttop: -9999px;\n\t\t}\n\t</style>\n\t<body>\n\t\t<button class=\"notInPage\" value=\"delete\"></button>\n\t</body>\n</html>"
+  },
+  {
+   "id": "dd67d60b965d",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/97a4e1/dd67d60b965d8304888ade8e4619de6b08e705ca.html",
+   "html": "<!DOCTYPE html> <button role=\"none\"></button>"
+  },
+  {
+   "id": "3251186b0dde",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Inapplicable Example 1",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/97a4e1/3251186b0dde2577c5bd3c8760ff60416051d6a4.html",
+   "html": "<!DOCTYPE html> <input type=\"image\" value=\"download\" alt=\"Download\" />"
+  },
+  {
+   "id": "45f7495ab9a9",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Inapplicable Example 2",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/97a4e1/45f7495ab9a98fdba22655c1c5c3f61adce0a3b7.html",
+   "html": "<!DOCTYPE html> <button style=\"display: none;\"></button>"
+  },
+  {
+   "id": "abfff53dac0f",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Inapplicable Example 3",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/97a4e1/abfff53dac0f85dab8d6f30a1f4d89d25efa0219.html",
+   "html": "<!DOCTYPE html> <button role=\"link\">take me somewhere</button>"
+  },
+  {
+   "id": "577ffff2ede7",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Inapplicable Example 4",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/97a4e1/577ffff2ede7faace8ac10e77e14e3bbb442fbd5.html",
+   "html": "<!DOCTYPE html> <div>Press Here</div>"
+  },
+  {
+   "id": "6f944bcb8ab6",
+   "rule": "97a4e1",
+   "ruleName": "Button has non-empty accessible name",
+   "title": "Inapplicable Example 5",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/97a4e1/6f944bcb8ab65f381d1c080f639de43242efb7f5.html",
+   "html": "<!DOCTYPE html> <button role=\"none\" disabled></button>"
+  },
+  {
+   "id": "3b4e297ca20e",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/3b4e297ca20e30ab0d1bbf68edd6218a3263ca5d.html",
+   "html": "<!DOCTYPE html> <label>\n\tfirst name\n\t<input />\n</label>"
+  },
+  {
+   "id": "e71ccce6c575",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/e71ccce6c5750132902bdaeccd223da5619cf2a0.html",
+   "html": "<!DOCTYPE html> <div>last name</div>\n<input aria-label=\"last name\" disabled />"
+  },
+  {
+   "id": "5797606738d1",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/5797606738d1d693408ce8fb6b72569b6e1d8f4c.html",
+   "html": "<!DOCTYPE html> <label for=\"country\">Country</label>\n<select id=\"country\">\n\t<option>England</option>\n\t<option>Scotland</option>\n\t<option>Wales</option>\n\t<option>Northern Ireland</option>\n</select>"
+  },
+  {
+   "id": "2c3a5a5c4e47",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/2c3a5a5c4e47396e58151dc6fe2f9f44f33d03a6.html",
+   "html": "<!DOCTYPE html> <div id=\"country\">Country</div>\n<textarea aria-labelledby=\"country\"></textarea>"
+  },
+  {
+   "id": "026ffbf28c6b",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/026ffbf28c6b07d062f6e2b1839199c84f633575.html",
+   "html": "<!DOCTYPE html> <input placeholder=\"Your search query\" /> <button type=\"submit\">search</button>"
+  },
+  {
+   "id": "349a744f30b0",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 6",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/349a744f30b0601acbf12f43a7b8443c0018d903.html",
+   "html": "<!DOCTYPE html> <div>Country</div>\n<div aria-label=\"country\" role=\"combobox\" aria-disabled=\"true\">England</div>"
+  },
+  {
+   "id": "e860f8badc29",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Passed Example 7",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/e086e5/e860f8badc29cd5db9b60050f73c395a0a8de519.html",
+   "html": "<!DOCTYPE html> <div role=\"checkbox\">I agree to the terms and conditions.</div>"
+  },
+  {
+   "id": "2531f5fa4a4c",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/2531f5fa4a4c2f8f357de91cc8a54e244fd1e3d1.html",
+   "html": "<!DOCTYPE html> <div>last name</div>\n<input />"
+  },
+  {
+   "id": "41595c4b33d1",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/41595c4b33d1b0f57d8acddf80fcdb3f45e50259.html",
+   "html": "<!DOCTYPE html> <input disabled />"
+  },
+  {
+   "id": "84e492b81cec",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/84e492b81cec73eb4b9996290cc34fb01a911d0c.html",
+   "html": "<!DOCTYPE html> <input aria-label=\" \" />"
+  },
+  {
+   "id": "ac208d5116ef",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/ac208d5116efc2a0fb06d2a414cd8a600a5b3723.html",
+   "html": "<!DOCTYPE html> <div id=\"country\"></div>\n<select aria-labelledby=\"country\">\n\t<option>England</option>\n</select>"
+  },
+  {
+   "id": "1547b7ef694c",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/1547b7ef694cffb1d6c097c593fedcc5c4a9a18a.html",
+   "html": "<!DOCTYPE html> <label>\n\tfirst name\n\t<div role=\"textbox\"></div>\n</label>"
+  },
+  {
+   "id": "5891d23a51ac",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 6",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/5891d23a51ac07d7b85d2b469f970637d45a6382.html",
+   "html": "<!DOCTYPE html> <label for=\"firstname\">first name</label>\n<div role=\"textbox\" id=\"firstname\"></div>"
+  },
+  {
+   "id": "a9ff16fec8b9",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Failed Example 7",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/e086e5/a9ff16fec8b977eb20b51b2150574b06bb81a177.html",
+   "html": "<!DOCTYPE html> <div role=\"textbox\">first name</div>"
+  },
+  {
+   "id": "b33d341ade65",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Inapplicable Example 1",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/e086e5/b33d341ade65ba30970c4fa4fe30ce8d1dd70867.html",
+   "html": "<!DOCTYPE html> <input aria-label=\"firstname\" style=\"display:none;\" />"
+  },
+  {
+   "id": "8380e12e7ec9",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Inapplicable Example 2",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/e086e5/8380e12e7ec9301447fc5ff381c069e7affc6c1d.html",
+   "html": "<!DOCTYPE html> <input disabled aria-hidden=\"true\" aria-label=\"firstname\" />"
+  },
+  {
+   "id": "09b08d811784",
+   "rule": "e086e5",
+   "ruleName": "Form field has non-empty accessible name",
+   "title": "Inapplicable Example 3",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/e086e5/09b08d811784ac228154dd08863441b11222a597.html",
+   "html": "<!DOCTYPE html> <select role=\"none\" disabled>\n\t<option value=\"volvo\">Volvo</option>\n\t<option value=\"saab\">Saab</option>\n\t<option value=\"opel\">Opel</option>\n</select>"
+  },
+  {
+   "id": "9e6fd0d4112a",
+   "rule": "b5c3f8",
+   "ruleName": "HTML page has lang attribute",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/b5c3f8/9e6fd0d4112ad490218f17263e36ec33f8adb8db.html",
+   "html": "<!DOCTYPE html> <html lang=\"en\"></html>"
+  },
+  {
+   "id": "2f3f2c774ba3",
+   "rule": "b5c3f8",
+   "ruleName": "HTML page has lang attribute",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/b5c3f8/2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484.html",
+   "html": "<!DOCTYPE html> <html></html>"
+  },
+  {
+   "id": "71b6d84f72e6",
+   "rule": "b5c3f8",
+   "ruleName": "HTML page has lang attribute",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/b5c3f8/71b6d84f72e6a65150e8bf82a6b3f8ad090dea39.html",
+   "html": "<!DOCTYPE html> <html lang=\"\"></html>"
+  },
+  {
+   "id": "1b7bd1aaf282",
+   "rule": "b5c3f8",
+   "ruleName": "HTML page has lang attribute",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/b5c3f8/1b7bd1aaf28209779a14e227ed6b04602f3988b4.html",
+   "html": "<!DOCTYPE html> <html lang=\" \"></html>"
+  },
+  {
+   "id": "474d1225bab2",
+   "rule": "b5c3f8",
+   "ruleName": "HTML page has lang attribute",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/b5c3f8/474d1225bab283228455fbee4f7df67f1ec21ace.html",
+   "html": "<!DOCTYPE html> <html xml:lang=\"en\"></html>"
+  },
+  {
+   "id": "6fdbb34a1afc",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/2779a5/6fdbb34a1afc74db4c8f9423e3b04361de5c2eb1.html",
+   "html": "<!DOCTYPE html> <html>\n\t<title>This page has a title</title>\n</html>"
+  },
+  {
+   "id": "1533146d80e1",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/2779a5/1533146d80e1436c93eb9aae92e509027b329113.html",
+   "html": "<!DOCTYPE html> <html>\n\t<title>This page gives a title to an iframe</title>\n\t<iframe src=\"/test-assets/sc2-4-2-title-page-without-title.html\"></iframe>\n</html>"
+  },
+  {
+   "id": "ae8bead0eb2b",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/2779a5/ae8bead0eb2ba7b474b56f3253549974eefa469b.html",
+   "html": "<!DOCTYPE html> <html>\n\t<head>\n\t\t<title>Title of the page.</title>\n\t</head>\n\t<body>\n\t\t<title>Title of the page.</title>\n\t</body>\n</html>"
+  },
+  {
+   "id": "2d775d11ea50",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/2779a5/2d775d11ea501f97cf182fa8091373ebaddc7b9a.html",
+   "html": "<!DOCTYPE html> <html>\n\t<body>\n\t\t<title>Title of the page.</title>\n\t</body>\n</html>"
+  },
+  {
+   "id": "efb8841af811",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/2779a5/efb8841af81101bafdce67d4b7cf1893f300073b.html",
+   "html": "<!DOCTYPE html> <html>\n\t<head>\n\t\t<title>Title of the page.</title>\n\t</head>\n\t<body>\n\t\t<title></title>\n\t</body>\n</html>"
+  },
+  {
+   "id": "608ba7121512",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/2779a5/608ba7121512d21500aac49678407bb9f2f42c05.html",
+   "html": "<!DOCTYPE html> <html>\n\t<h1>this page has no title</h1>\n</html>"
+  },
+  {
+   "id": "40e536cc7e24",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/2779a5/40e536cc7e242b50eba02f75b08a322cbcacfd4d.html",
+   "html": "<!DOCTYPE html> <html>\n\t<title></title>\n</html>"
+  },
+  {
+   "id": "c57827350f8a",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/2779a5/c57827350f8a82aa11cebdce3ac5e7f8a536bc0f.html",
+   "html": "<!DOCTYPE html> <html>\n\t<iframe src=\"/test-assets/sc2-4-2-title-page-with-title.html\"></iframe>\n</html>"
+  },
+  {
+   "id": "55c70bff5756",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/2779a5/55c70bff5756ba6287b4f3096baf6ffcc22cac23.html",
+   "html": "<!DOCTYPE html> <html>\n\t<head>\n\t\t<title></title>\n\t</head>\n\t<body>\n\t\t<title>Title of the page.</title>\n\t</body>\n</html>"
+  },
+  {
+   "id": "3e323dce6270",
+   "rule": "2779a5",
+   "ruleName": "HTML page has non-empty title",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/2779a5/3e323dce62702058007bf2e045076f03a6c62c21.html",
+   "html": "<!DOCTYPE html> <html>\n\t<title> </title>\n</html>"
+  },
+  {
+   "id": "3d88001b930f",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/3d88001b930f22492878469bdcf7589f3aa3094d.html",
+   "html": "<!DOCTYPE html> <img alt=\"W3C logo\" src=\"/test-assets/shared/w3c-logo.png\" />"
+  },
+  {
+   "id": "601fd846212e",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/601fd846212e9d6ad950112168fdf047049002d9.html",
+   "html": "<!DOCTYPE html> <div\n\trole=\"img\"\n\taria-label=\"W3C logo\"\n\tstyle=\"width:72px; height:48px; background-image: url(/test-assets/shared/w3c-logo.png)\"\n></div>"
+  },
+  {
+   "id": "8c00e249b0d8",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/8c00e249b0d8cbbb17b01a5e7d9d482a1214207b.html",
+   "html": "<!DOCTYPE html> <div style=\"display: none\" id=\"img-label\">W3C logo</div>\n<div\n\trole=\"img\"\n\taria-labelledby=\"img-label\"\n\tstyle=\"width:72px; height:48px; background-image: url(/test-assets/shared/w3c-logo.png)\"\n></div>"
+  },
+  {
+   "id": "f64a0c37568f",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/f64a0c37568ff76357b62b98e733638245445409.html",
+   "html": "<!DOCTYPE html> <img title=\"W3C logo\" src=\"/test-assets/shared/w3c-logo.png\" />"
+  },
+  {
+   "id": "d9fbc7c66b6d",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/d9fbc7c66b6d5bf00173952211353dd3ebfa21d1.html",
+   "html": "<!DOCTYPE html> <img alt=\"\" src=\"/test-assets/shared/background.png\" />"
+  },
+  {
+   "id": "dd1237d16760",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 6",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/dd1237d1676032dd2e89531f7c0c5c76abeb19aa.html",
+   "html": "<!DOCTYPE html> <img role=\"presentation\" style=\"width:72px; height:48px; background-image: url(/test-assets/shared/background.png)\" />"
+  },
+  {
+   "id": "d0f14d0af325",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 7",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/d0f14d0af325e5884f505681ae2de654a3fb2ae6.html",
+   "html": "<!DOCTYPE html> <img role=\"none\" src=\"/test-assets/shared/background.png\" />"
+  },
+  {
+   "id": "3a62cd2f89ce",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Passed Example 8",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/3a62cd2f89ce3ba11c288c38ae5ae10c168ff15b.html",
+   "html": "<!DOCTYPE html> <div style=\"margin-left:-9999px;\">\n\t<img alt=\"\" src=\"/test-assets/shared/background.png\" />\n</div>"
+  },
+  {
+   "id": "7bf5216283e6",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/7bf5216283e689e97550c18f5bcab90a8e65cf2d.html",
+   "html": "<!DOCTYPE html> <img src=\"/test-assets/shared/w3c-logo.png\" />"
+  },
+  {
+   "id": "0ff974acaa04",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/0ff974acaa04b13774d731e66b0ac93335325e38.html",
+   "html": "<!DOCTYPE html> <div role=\"img\" style=\"width:72px; height:48px; background-image: url(/test-assets/shared/w3c-logo.png)\"></div>"
+  },
+  {
+   "id": "d08f71c9a0b6",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/d08f71c9a0b65d318a9d442f5fb0e8b21c7cd2e5.html",
+   "html": "<!DOCTYPE html> <div style=\"margin-left:-9999px;\"><img src=\"/test-assets/shared/w3c-logo.png\" /></div>"
+  },
+  {
+   "id": "58427934e664",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/58427934e6646e0c93e1bf97a1634df1d75f7e9c.html",
+   "html": "<!DOCTYPE html> <img src=\"/test-assets/shared/w3c-logo.png\" alt=\" \" />"
+  },
+  {
+   "id": "b4d009c69c53",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/23a2a8/b4d009c69c53db00b6e096513ac9150f6e9b6e61.html",
+   "html": "<!DOCTYPE html> <img role=\"none\" tabindex=\"0\" src=\"/test-assets/shared/w3c-logo.png\" />"
+  },
+  {
+   "id": "dca0fbd99628",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Inapplicable Example 1",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/23a2a8/dca0fbd9962861f98bb8c61a6f379dcee50f436f.html",
+   "html": "<!DOCTYPE html> <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\">\n\t<circle cx=\"50\" cy=\"50\" r=\"40\" stroke=\"green\" stroke-width=\"4\" fill=\"yellow\" />\n</svg>"
+  },
+  {
+   "id": "a2afba5afe05",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Inapplicable Example 2",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/23a2a8/a2afba5afe05069ed1b017dc95f41be560d82796.html",
+   "html": "<!DOCTYPE html> <div\n\trole=\"img\"\n\taria-hidden=\"true\"\n\tstyle=\"width:72px; height:48px; background-image: url(/test-assets/shared/w3c-logo.png)\"\n></div>"
+  },
+  {
+   "id": "58f2fc4ecaee",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Inapplicable Example 3",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/23a2a8/58f2fc4ecaee890180b53ec4e4afa24834ebd8a2.html",
+   "html": "<!DOCTYPE html> <img src=\"/test-assets/shared/w3c-logo.png\" aria-hidden=\"true\" />"
+  },
+  {
+   "id": "1a5b1327fd34",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Inapplicable Example 4",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/23a2a8/1a5b1327fd34c16cff7c5a1e5ad54425a49c1fb8.html",
+   "html": "<!DOCTYPE html> <div style=\"display: none\">\n\t<img src=\"/test-assets/shared/w3c-logo.png\" />\n</div>"
+  },
+  {
+   "id": "0f773d7c780f",
+   "rule": "23a2a8",
+   "ruleName": "Image has non-empty accessible name",
+   "title": "Inapplicable Example 5",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/23a2a8/0f773d7c780fa768eaba86aff6392d3e8dd7f239.html",
+   "html": "<!DOCTYPE html> <div style=\"visibility: hidden\">\n\t<img src=\"/test-assets/shared/w3c-logo.png\" />\n</div>"
+  },
+  {
+   "id": "34c82462f976",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/34c82462f976ebaaa5f68fc0f3f519832614e182.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"> Web Accessibility Initiative (WAI) </a>"
+  },
+  {
+   "id": "abce4c2053a6",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/abce4c2053a6182bae072108d2a879caecc9c25f.html",
+   "html": "<!DOCTYPE html> <div role=\"link\" onclick=\"openLink(event)\" onkeyup=\"openLink(event)\" tabindex=\"0\">\n\tWeb Accessibility Initiative (WAI)\n</div>\n<script>\n\tfunction openLink(event) {\n\t\tif (event.type === 'click' || ['Enter', ' '].includes(event.key)) {\n\t\t\twindow.location.href = 'https://www.w3.org/WAI/'\n\t\t}\n\t}\n</script>"
+  },
+  {
+   "id": "c94621492b61",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/c94621492b6195e264171aa7132198c46cfdf12b.html",
+   "html": "<!DOCTYPE html> <button role=\"link\" onclick=\"window.location.href='https://www.w3.org/WAI/'\">Click me for WAI!</button>"
+  },
+  {
+   "id": "0d7a7862c5b4",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/0d7a7862c5b414c272f1713c341d821f5249a15d.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"\n\t><img src=\"/test-assets/shared/w3c-logo.png\" aria-label=\"Web Accessibility Initiative\"\n/></a>"
+  },
+  {
+   "id": "03653844ceb8",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/03653844ceb8f6cd95af81672123ea98323ce5c8.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" title=\"Web Accessibility Initiative\"\n\t><img src=\"/test-assets/shared/w3c-logo.png\" alt=\"\"\n/></a>"
+  },
+  {
+   "id": "a14f9d3d1d69",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 6",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/a14f9d3d1d69e75cb990c1cb8951f2d70730e450.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" title=\"Web Accessibility Initiative\"/></a>"
+  },
+  {
+   "id": "2917b821f0e3",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 7",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/2917b821f0e317de992cad191ed67aeedb9f34c9.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"\n\t><img src=\"/test-assets/shared/w3c-logo.png\" alt=\"\" />Web Accessibility Initiative (WAI)</a\n>"
+  },
+  {
+   "id": "014295a8bd72",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 8",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/014295a8bd7213fdbd69bc1c8ee44c48268370ec.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" aria-labelledby=\"id1\"/></a>\n<div id=\"id1\">Web Accessibility Initiative (WAI)</div>"
+  },
+  {
+   "id": "2c58ea9a68f5",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 9",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/2c58ea9a68f5bf34cabb07059af1a533be96c720.html",
+   "html": "<!DOCTYPE html> <html>\n\t<style>\n\t\t.offScreenLink {\n\t\t\tposition: absolute;\n\t\t\tleft: -9999px;\n\t\t\ttop: -9999px;\n\t\t}\n\t</style>\n\t<body>\n\t\t<a class=\"offScreenLink\" href=\"https://www.w3.org/WAI\">Web Accessibility Initiative (WAI)</a>\n\t</body>\n</html>"
+  },
+  {
+   "id": "1752fb0c94ce",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 10",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/1752fb0c94ce17c6557a7e498c6e9a87c6a943ea.html",
+   "html": "<!DOCTYPE html> <img src=\"/test-assets/c487ae/planets.jpg\" width=\"145\" height=\"126\" alt=\"Planets\" usemap=\"#planetmap\" />\n\n<map name=\"planetmap\">\n\t<area shape=\"rect\" coords=\"0,0,30,100\" href=\"sun.htm\" alt=\"Sun\" />\n</map>"
+  },
+  {
+   "id": "9f56c77f4e79",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Passed Example 11",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/c487ae/9f56c77f4e790b52f176c5e2e582112af17ce658.html",
+   "html": "<!DOCTYPE html> See [<a href=\"https://act-rules.github.io/\" role=\"doc-biblioref\">ACT rules</a>]"
+  },
+  {
+   "id": "113298e42bd5",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/113298e42bd5a240371affac3747a470c617610b.html",
+   "html": "<!DOCTYPE html> <a href=\"http://www.w3.org/WAI\"></a>"
+  },
+  {
+   "id": "43516ed62806",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/43516ed6280651bc0bb5c4fe83ba5312bca2b58b.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" alt=\"\"/></a>"
+  },
+  {
+   "id": "679a7f5c037a",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/679a7f5c037a7080108928ea74e3792cc9818490.html",
+   "html": "<!DOCTYPE html> <a href=\"http://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" role=\"presentation\"/></a>"
+  },
+  {
+   "id": "d2e2cc0d8464",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/d2e2cc0d8464668b150ed39373c350e5c35f59d2.html",
+   "html": "<!DOCTYPE html> <a href=\"http://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" role=\"none\"/></a>"
+  },
+  {
+   "id": "51db96f8a86e",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/51db96f8a86e965c58617540df61b15b8ba2aee3.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" title=\"\"/></a>"
+  },
+  {
+   "id": "e1c9b4f7702d",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 6",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/e1c9b4f7702d04de31ba52d5af5c63dd6863804a.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" aria-labelledby=\"id1\"/></a>\n<div id=\"id1\"></div>"
+  },
+  {
+   "id": "2bdb0351ae2e",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 7",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/2bdb0351ae2e82f05cfa15198ca0a353974f6278.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\"><img src=\"/test-assets/shared/w3c-logo.png\" aria-labelledby=\"id1\"/></a>"
+  },
+  {
+   "id": "a139aa4402ef",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 8",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/a139aa4402ef782bf321751276333b10aafd8e26.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" style=\"left: -9999px; position: absolute;\">\n\t<img src=\"/test-assets/shared/w3c-logo.png\" />\n</a>"
+  },
+  {
+   "id": "7453d6a6491d",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 9",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/7453d6a6491ddfe546eabb9f9cf1f01a96b9a805.html",
+   "html": "<!DOCTYPE html> <img src=\"/test-assets/c487ae/planets.jpg\" width=\"145\" height=\"126\" alt=\"Planets\" usemap=\"#planetmap\" />\n\n<map name=\"planetmap\">\n\t<area shape=\"rect\" coords=\"0,0,82,126\" href=\"sun.htm\" />\n</map>"
+  },
+  {
+   "id": "8130b961773d",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 10",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/8130b961773da8671837e6a633ca879d1edd28d0.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" role=\"none\"> </a>"
+  },
+  {
+   "id": "8b39de5e0117",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Failed Example 11",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/c487ae/8b39de5e01179f2ca0b55e8aae65a18766530003.html",
+   "html": "<!DOCTYPE html> See [<a href=\"https://act-rules.github.io/\" role=\"doc-biblioref\"\n\t><img src=\"https://github.com/act-rules/act-rules.github.io/blob/develop/test-assets/shared/act-logo.png\" alt=\"\"/></a\n>]"
+  },
+  {
+   "id": "29ffa0e6146d",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 1",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/29ffa0e6146d74fec095b5217c7cd3c77fca7cd3.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" role=\"button\">\n\tWeb Accessibility Initiative (WAI)\n</a>"
+  },
+  {
+   "id": "55c9081c7a24",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 2",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/55c9081c7a24fe6a4f2119a2478edfa367d4d50d.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" style=\"display: none;\"><img src=\"/test-assets/shared/w3c-logo.png\"/></a>"
+  },
+  {
+   "id": "3f2f50564e6e",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 3",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/3f2f50564e6ef948e2268d37673d907fa26bbfd1.html",
+   "html": "<!DOCTYPE html> <a href=\"https://www.w3.org/WAI\" style=\"visibility: hidden;\">Some text</a>"
+  },
+  {
+   "id": "ba1314efa0c4",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 4",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/ba1314efa0c467d0c23fa9234cbb65222121500a.html",
+   "html": "<!DOCTYPE html> <a aria-hidden=\"true\" href=\"https://www.w3.org/WAI\">\n\tWeb Accessibility Initiative (WAI)\n</a>"
+  },
+  {
+   "id": "5116f124fc04",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 5",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/5116f124fc0436a5aed081a2a58362b9eb408575.html",
+   "html": "<!DOCTYPE html> <area shape=\"rect\" coords=\"0,0,82,126\" />"
+  },
+  {
+   "id": "ea39aebd180d",
+   "rule": "c487ae",
+   "ruleName": "Link has non-empty accessible name",
+   "title": "Inapplicable Example 6",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/c487ae/ea39aebd180dea8f516b21f6f1978c9266f94bba.html",
+   "html": "<!DOCTYPE html> <a />"
+  },
+  {
+   "id": "197c12643bd3",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 1",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/197c12643bd300777222da7115d0339d131903f2.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #333; background: #FFF;\">\n\tSome text in a human language\n</p>"
+  },
+  {
+   "id": "e9a5aad9a241",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 2",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/e9a5aad9a2416a190840e583fbf3d52e247843aa.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #333; background: linear-gradient(to right, #FFF, #00F); width: 500px;\">\n\tSome text in a human language\n</p>"
+  },
+  {
+   "id": "b84e9e1a57fc",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 3",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/b84e9e1a57fce9aeba150ee3b3f9284c6a86620b.html",
+   "html": "<!DOCTYPE html> <p\n\tstyle=\"color: #CCC; height:50px; padding-top:15px; background: #000 no-repeat -20px -20px url('/test-assets/contrast/black-hole.jpeg');\"\n>\n\tBlack hole sun\n</p>"
+  },
+  {
+   "id": "b09119e2816b",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 4",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/b09119e2816b6b59ed986cf7659cbfb0834ae42a.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #000; background: #737373; text-shadow: white 0 0 3px\">\n\tSome text in a human language\n</p>"
+  },
+  {
+   "id": "3501cb730383",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 5",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/3501cb7303834d272bc333b973995e9a9ae0f0e8.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #000; font-size:18pt; background: #666;\">\n\tSome text in a human language\n</p>"
+  },
+  {
+   "id": "cc241e39eb8d",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 6",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/cc241e39eb8d5bfa5052139f5d702d0c0ec6c2b8.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #000; font-size:14pt; font-weight:700; background: #666;\">\n\tSome text in English\n</p>"
+  },
+  {
+   "id": "0b212e48dbb2",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 7",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/0b212e48dbb2517256ee6f8235ad550ac8d5ba64.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #000; background: #666;\">\n\t----=====++++++++___________***********%%%%%%%%%%%±±±±@@@@@@@@\n</p>"
+  },
+  {
+   "id": "d23607da2466",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 8",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/d23607da24667a20e95fe4384d7f335a8ec30987.html",
+   "html": "<!DOCTYPE html> <p>Some text in a human language</p>"
+  },
+  {
+   "id": "1934f556cad7",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Passed Example 9",
+   "expected": "passed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/1934f556cad7387ea81f1d59ab137ce3034abb23.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #CCC; background: #fff;\" id=\"p\"></p>\n<script>\n\tconst shadowRoot = document.getElementById('p').attachShadow({ mode: 'open' })\n\tshadowRoot.innerHTML = '<span style=\"color: #333;\">Some text in English</span>'\n</script>"
+  },
+  {
+   "id": "25998b873747",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 1",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/25998b8737470e28b6a3de8bb775f1d7acc81008.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #AAA; background: white;\">\n\tSome text in English\n</p>"
+  },
+  {
+   "id": "76cfbf9680b3",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 2",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/76cfbf9680b3ecc83029d8eefc6e037bd5075fab.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #AAA; background: linear-gradient(to right, #FFF, #00F); width: 300px\">\n\tSome text in English\n</p>"
+  },
+  {
+   "id": "11ec274fc1fd",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 3",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/11ec274fc1fdac1792436368e7ad1b25bfa50370.html",
+   "html": "<!DOCTYPE html> <p\n\tstyle=\"color: #555; height:50px; padding-top:20px; background: black no-repeat -20px -20px url('/test-assets/contrast/black-hole.jpeg');\"\n>\n\tBlack hole sun\n</p>"
+  },
+  {
+   "id": "732a99485735",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 4",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/732a994857350f2e945ddd88e8767819a29e720f.html",
+   "html": "<!DOCTYPE html> <p style=\"color: rgba(0,0,0,.3); background: #FFF\">\n\tSome text in English\n</p>"
+  },
+  {
+   "id": "71886cad3662",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 5",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/71886cad36622fb466cf3177a341ade74322f0fe.html",
+   "html": "<!DOCTYPE html> <div style=\"background: #FFF\">\n\t<p style=\"color: #000; opacity: .3\">\n\t\tSome text in English\n\t</p>\n</div>"
+  },
+  {
+   "id": "6f8fa71c663c",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 6",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/6f8fa71c663ca8e52324a3dddbd4a2d60140dba1.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #aaa; background: #fff;\" id=\"p\"></p>\n<script>\n\tconst shadowRoot = document.getElementById('p').attachShadow({ mode: 'open' })\n\tshadowRoot.textContent = 'Some text in English'\n</script>"
+  },
+  {
+   "id": "e1094dcd0697",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 7",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/e1094dcd0697b11e6228556c7c4da9703786e3d2.html",
+   "html": "<!DOCTYPE html> <style>\n\t#backgroundSplit {\n\t\tcolor: rgba(90, 90, 90, 0.8);\n\t\tbackground-position: top 0 left 0;\n\t\tbackground-image: linear-gradient(90deg, transparent, transparent 3.3em, black 3.3em, black 6em);\n\t\tpadding: 0 1em;\n\t}\n</style>\n<span id=\"backgroundSplit\">\n\tHello world\n</span>"
+  },
+  {
+   "id": "8edb54199f19",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Failed Example 8",
+   "expected": "failed",
+   "url": "https://act-rules.github.io/testcases/afw4f7/8edb54199f19f6b983aafe6dfd04a4710f23c3ea.html",
+   "html": "<!DOCTYPE html> <p style=\"color: #333; background: #FFF;\">\n\tHelvetica is a widely used sans-serif typeface developed in 1957 by Max Miedinger and Eduard Hoffmann.\n</p>\n<p style=\"font-family: helvetica; background: #EEE; color: #777;\">\n\tThe quick brown fox jumps over the lazy dog.\n</p>"
+  },
+  {
+   "id": "d7d54e8d50c7",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 1",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/d7d54e8d50c76c96d2fcaa14fe1fc4b9d0e09186.html",
+   "html": "<!DOCTYPE html> <p style=\"display: none\">Some invisible text in English</p>"
+  },
+  {
+   "id": "d8f7599e8226",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 2",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/d8f7599e8226f12a4414539f655bf6b36fa15f10.html",
+   "html": "<!DOCTYPE html> <p style=\"position:absolute; top: -999em\">Some invisible text in English</p>"
+  },
+  {
+   "id": "b4cc947734c2",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 3",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/b4cc947734c2d828a5e7c493ee58970c3b48f4d0.html",
+   "html": "<!DOCTYPE html> <p style=\"color: white; background: white;\" aria-hidden=\"true\">Hidden text - U U D D L R L R B A S</p>"
+  },
+  {
+   "id": "abd1c7e94b8e",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 4",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/abd1c7e94b8e3cafce76bfccaa15fcd5d9c3bc70.html",
+   "html": "<!DOCTYPE html> <svg>\n\t<text x=\"0\" y=\"15\">I love SVG!</text>\n</svg>"
+  },
+  {
+   "id": "c8eeb76fd716",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 5",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/c8eeb76fd7164dcaf7289ace90352bd5d2611c44.html",
+   "html": "<!DOCTYPE html> <p>\n\t<img scr=\"/test-assets/contrast/example.png\" alt=\"example\" />\n</p>"
+  },
+  {
+   "id": "ae9c5ac94554",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 6",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/ae9c5ac945546b60ea8bb7bba64680da26dfe7e4.html",
+   "html": "<!DOCTYPE html> <button>My button!</button>"
+  },
+  {
+   "id": "778de4bebc6f",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 7",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/778de4bebc6fc6e3086f5acec2749b697146bead.html",
+   "html": "<!DOCTYPE html> <div role=\"button\">My button!</div>"
+  },
+  {
+   "id": "28a2fa1fbe14",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 8",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/28a2fa1fbe147515d4abd03996e6d481616282da.html",
+   "html": "<!DOCTYPE html> <label style=\"color:#888; background: white;\">\n\tMy name\n\t<input type=\"text\" disabled />\n</label>"
+  },
+  {
+   "id": "9573b85ae25b",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 9",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/9573b85ae25b158899fcba32685475efe8e97a96.html",
+   "html": "<!DOCTYPE html> <label id=\"my_pets_name\" style=\"color:#888; background: white;\">\n\tMy pet's name\n</label>\n<div\n\trole=\"textbox\"\n\taria-labelledby=\"my_pets_name\"\n\taria-disabled=\"true\"\n\tstyle=\"height:20px; width:100px; border:1px solid black;\"\n>\n\ttest\n</div>"
+  },
+  {
+   "id": "772b21825f27",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 10",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/772b21825f272c3983e4c8e55757209e41200a08.html",
+   "html": "<!DOCTYPE html> <fieldset disabled style=\"color:#888; background: white;\">\n\t<label>\n\t\tMy name\n\t\t<input />\n\t</label>\n</fieldset>"
+  },
+  {
+   "id": "54ecd88ef150",
+   "rule": "afw4f7",
+   "ruleName": "Text has minimum contrast",
+   "title": "Inapplicable Example 11",
+   "expected": "inapplicable",
+   "url": "https://act-rules.github.io/testcases/afw4f7/54ecd88ef15080bb65a4ab322fda9f3316527fe3.html",
+   "html": "<!DOCTYPE html> <div role=\"group\" aria-disabled=\"true\" style=\"color:#888; background: white;\">\n\t<label>\n\t\tMy name\n\t\t<input />\n\t</label>\n</div>"
+  }
+ ]
+}

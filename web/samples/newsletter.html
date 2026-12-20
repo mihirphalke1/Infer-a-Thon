@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Riverside Library newsletter</title>
+<style>
+body { margin: 0; color: #222; background: #fff; font-family: Georgia, serif; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #ddd; }
+main { max-width: 520px; margin: 32px auto; padding: 0 24px; }
+h2, .h2 { margin: 0 0 8px; font-size: 2rem; font-weight: 700; }
+.note { color: #aaaaaa; font-size: 14px; }
+label { display: block; margin-top: 14px; font-weight: bold; }
+input, select { display: block; width: 100%; margin-top: 4px; padding: 8px; }
+button { margin-top: 18px; padding: 10px 18px; }
+footer { padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" width="120" height="40">
+  <a href="#search"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" fill="none" stroke="#222"/></svg></a>
+</header>
+<main>
+  <div class="intro">
+    <h2>Join the library newsletter</h2>
+    <p class="note">New books, events and opening hours, once a month.</p>
+  </div>
+  <form>
+    <label>Full name</label>
+    <input type="text" name="name">
+    <label>Email address</label>
+    <input type="email" id="email" name="email">
+    <label>Favourite genre</label>
+    <select name="genre"><option>Mystery</option><option>History</option><option>Poetry</option></select>
+    <input type="text" name="postcode" placeholder="Postcode">
+    <button type="submit">Sign up</button>
+  </form>
+</main>
+<footer><p class="note">Riverside Public Library</p></footer>
+</body>
+</html>

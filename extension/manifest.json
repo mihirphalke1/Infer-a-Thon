@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Landmark Lens",
+  "version": "1.0.0",
+  "description": "Check the page you're on for accessibility problems: what blocks people, what to fix first, and whether descriptions are true.",
+  "action": {"default_title": "Check this page with Landmark", "default_popup": "popup.html"},
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "icons": {"128": "icon.png"}
+}

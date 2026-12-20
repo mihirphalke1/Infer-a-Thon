@@ -8,9 +8,8 @@ import os
 from pathlib import Path
 
 from . import sie
+from .paths import ROOT
 
-
-ROOT = Path(__file__).resolve().parents[1]
 MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 SERVERLESS_MODEL = "Qwen/Qwen3-Reranker-0.6B"  # SIE Serverless does not host the MiniLM reranker
 MODEL_REVISION = "c5ee24cb16019beea0893ab7796b1df96625c6b8"

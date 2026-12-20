@@ -1,0 +1,41 @@
+# The whole service on one machine: Postgres, the API and as many workers as you like.
+#   docker compose up --build --scale worker=4
+#   docker compose exec api landmark-service keys create me
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: landmark
+      POSTGRES_PASSWORD: landmark
+      POSTGRES_DB: landmark
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "landmark"]
+      interval: 2s
+      retries: 30
+  api:
+    build: .
+    command: ["landmark-service", "api"]
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    environment:
+      DATABASE_URL: postgresql://landmark:landmark@db:5432/landmark
+    depends_on:
+      db: {condition: service_healthy}
+  worker:
+    build: .
+    command: ["landmark-service", "worker"]
+    restart: unless-stopped
+    healthcheck: {disable: true}  # workers serve no HTTP; the image's check is for the API
+    environment:
+      DATABASE_URL: postgresql://landmark:landmark@db:5432/landmark
+      # Compose reads SIE_API_KEY from your shell or the .env file next to this file. Leave it empty to run without SIE.
+      SIE_API_KEY: ${SIE_API_KEY:-}
+    depends_on:
+      db: {condition: service_healthy}
+    deploy:
+      replicas: 2
+      resources:
+        limits: {memory: 2g}
+volumes:
+  db:

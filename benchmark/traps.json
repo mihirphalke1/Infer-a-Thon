@@ -1,0 +1,14 @@
+[
+ {"name": "One label between two text fields", "html": "<form><input type=\"text\" name=\"a\"><label>Name</label><input type=\"text\" name=\"b\"></form>"},
+ {"name": "Two labels around one field", "html": "<form><label>First</label><input type=\"text\" name=\"a\"><label>Second</label></form>"},
+ {"name": "Two labels before one field", "html": "<form><label>Name</label><label>Required</label><input type=\"text\" name=\"a\"></form>"},
+ {"name": "Text between the label and the field", "html": "<form><label>Amount</label> in rupees <input type=\"text\" name=\"a\"></form>"},
+ {"name": "Another element between them", "html": "<form><label>Amount</label><span>INR</span><input type=\"text\" name=\"a\"></form>"},
+ {"name": "Label and field in different boxes", "html": "<form><div><label>City</label></div><div><input type=\"text\" name=\"a\"></div></form>"},
+ {"name": "Label already used by another field", "html": "<form><label for=\"x\">City</label><input type=\"text\" name=\"a\"><input type=\"text\" id=\"x\"></form>"},
+ {"name": "Empty label", "html": "<form><label> </label><input type=\"text\" name=\"a\"></form>"},
+ {"name": "Radio group with a label missing in the middle", "html": "<form><input type=\"radio\" name=\"a\"><label>Yes</label><input type=\"radio\" name=\"a\"><input type=\"radio\" name=\"a\"><label>Maybe</label></form>"},
+ {"name": "Group title written as a label", "html": "<form><label>Plan</label><input type=\"radio\" name=\"p\"><label>Basic</label><input type=\"radio\" name=\"p\"><label>Pro</label></form>"},
+ {"name": "Only hint text", "html": "<form><input type=\"text\" name=\"a\" placeholder=\"Postcode\"></form>"},
+ {"name": "Label before a button, not a field", "html": "<form><label>Search</label><button type=\"submit\">Go</button><input type=\"text\" name=\"q\"></form>"}
+]
