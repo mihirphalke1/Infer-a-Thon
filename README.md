@@ -357,8 +357,8 @@ Runs are saved in `.landmark/` here, or `~/.landmark` when installed. Set `LANDM
 - **Mihir Phalke**, [@mihirphalke1](https://github.com/mihirphalke1)
 - **Aakanksha Singh**, [@aakanksha-singh-hub](https://github.com/aakanksha-singh-hub)
 
-## Licence and AI disclosure
+## Licence
 
 Landmark's code is under the [MIT License](LICENSE). Parts by other people are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Superlinked has permission to republish this project as an example.
 
-OpenAI Codex and Anthropic's Claude Code helped with research, design, code, tests and writing. While Landmark runs, the SIE models above are the only AI it uses.
+
